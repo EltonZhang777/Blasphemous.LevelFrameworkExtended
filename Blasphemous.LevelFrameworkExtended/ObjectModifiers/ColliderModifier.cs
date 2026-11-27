@@ -16,6 +16,7 @@ public class ColliderModifer : FillableObjectModifier, IModifier
     /// For droppable platforms, choose layer "OneWayDown"
     /// </summary>
     private string _layer;
+    private float _angle;
 
     /// <summary>
     /// Specify the size of the collider (offset set to zero)
@@ -34,6 +35,17 @@ public class ColliderModifer : FillableObjectModifier, IModifier
     }
 
     /// <summary>
+    /// Specify the size, offset, and local Z rotation of a separate collider
+    /// </summary>
+    public ColliderModifer(string layer, Vector2 size, Vector2 offset, float angle)
+    {
+        _size = size;
+        _offset = offset;
+        _layer = layer;
+        _angle = angle;
+    }
+
+    /// <summary>
     /// Adds a collider component and sets the layer to `Floor`
     /// </summary>
     public void Apply(GameObject obj, ObjectData data)
@@ -42,7 +54,20 @@ public class ColliderModifer : FillableObjectModifier, IModifier
 
         obj.name = $"{data.id}";
         obj.layer = LayerMask.NameToLayer(_layer);
-        BoxCollider2D collider = obj.AddComponent<BoxCollider2D>();
+        GameObject colliderObject = obj;
+        if (!Mathf.Approximately(_angle, 0f))
+        {
+            foreach (Collider2D existing in obj.GetComponents<Collider2D>())
+                existing.enabled = false;
+
+            colliderObject = new GameObject($"{data.id}_Collider");
+            colliderObject.transform.SetParent(obj.transform, false);
+            colliderObject.transform.localRotation = Quaternion.Euler(0f, 0f, _angle);
+            colliderObject.layer = obj.layer;
+        }
+
+        BoxCollider2D collider = colliderObject.GetComponent<BoxCollider2D>()
+            ?? colliderObject.AddComponent<BoxCollider2D>();
         collider.size = _size;
         collider.offset = _offset;
 
