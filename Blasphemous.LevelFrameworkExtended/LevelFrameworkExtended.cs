@@ -1,6 +1,7 @@
 using Blasphemous.Framework.Levels.Loaders;
 using Blasphemous.Framework.Levels.Modifiers;
 using Blasphemous.LevelFrameworkExtended.Components;
+using Blasphemous.LevelFrameworkExtended.ObjectLoaders;
 using Blasphemous.LevelFrameworkExtended.ObjectModifiers;
 using Blasphemous.ModdingAPI;
 using System.Collections.Generic;
@@ -15,6 +16,12 @@ public class LevelFrameworkExtended : BlasMod
 #region LevelObject Creators
     private static readonly List<LevelObject> _creators =
     [
+        #region Modifications
+        new LevelObject("empty",
+            new EmptyObjectLoader(),
+            new EmptyModifier()),
+        #endregion Modifications
+
         #region Spikes
         // spikes
         new LevelObject("spikes-jondo-tiny",
