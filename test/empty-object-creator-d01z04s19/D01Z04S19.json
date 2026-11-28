@@ -1,0 +1,64 @@
+{
+  "additions": [
+    {
+      "type": "empty",
+      "id": "empty-safe-failure",
+      "scene": "decoration",
+      "path": "MIDDLEGROUND/AfterPlayer/Walls/penitent-station-spritesheet_20",
+      "properties": [
+        "opaque = ignored-for-additions"
+      ]
+    }
+  ],
+  "modifications": [
+    {
+      "type": "empty",
+      "id": "empty-editor-mode-control",
+      "scene": "decoration",
+      "path": "MIDDLEGROUND/AfterPlayer/AltarExterior/penitent-station-spritesheet_12",
+      "position": {
+        "x": -139,
+        "y": -94,
+        "z": 0
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 20
+      },
+      "scale": {
+        "x": 1.5,
+        "y": 1.5,
+        "z": 1
+      },
+      "properties": [
+        "opaque = ignored-by-empty"
+      ]
+    },
+    {
+      "type": "empty",
+      "id": "empty-activation-check",
+      "scene": "decoration",
+      "path": "MIDDLEGROUND/AfterPlayer/Walls/penitent-station-spritesheet_20",
+      "position": {
+        "x": -151,
+        "y": -97,
+        "z": 0
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 15
+      },
+      "scale": {
+        "x": 3,
+        "y": 3,
+        "z": 1
+      },
+      "properties": [
+        "opaque = ignored-by-empty"
+      ]
+    }
+  ],
+  "deletions": []
+}

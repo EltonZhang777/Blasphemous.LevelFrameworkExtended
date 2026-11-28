@@ -8,4 +8,6 @@ This context describes the additional level objects and editing behavior provide
 
 **Blood-platform graph**：一种 `platform-blood-graph` LevelEdit addition，用节点、可重复的 initial 节点和显式 `-->` 有向边定义一条由普通 `FaithPlatform` 实例组成的路线。节点 transform 是最终绝对值；`ObjectData.id` 只作为诊断 batch 标签。
 
-**Empty modification**: A Level Framework modification with `type: "empty"` that preserves the Original Object's name and applies only the base transform and active state.
+**Original Object**: A Level Framework target that already exists in the baseline Unity scene; modifications and deletions locate it by `scene` and `path`.
+
+**Empty modification**: A modification with the exact type id `empty` that preserves the Original Object's name and lets Level Framework's `BaseModifier` apply only the requested transform and active state, without object-specific behavior.
