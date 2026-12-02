@@ -1,6 +1,7 @@
 using Blasphemous.Framework.Levels.Loaders;
 using Blasphemous.Framework.Levels.Modifiers;
 using Blasphemous.LevelFrameworkExtended.Components;
+using Blasphemous.LevelFrameworkExtended.ObjectLoaders;
 using Blasphemous.LevelFrameworkExtended.ObjectModifiers;
 using Blasphemous.ModdingAPI;
 using Gameplay.GameControllers.Environment.AreaEffects;
@@ -16,6 +17,12 @@ public class LevelFrameworkExtended : BlasMod
     #region LevelObject Creators
     private static readonly List<LevelObject> _creators =
     [
+        #region Modifications
+        new LevelObject("empty",
+            new EmptyObjectLoader(),
+            new EmptyModifier()),
+        #endregion Modifications
+
         #region Spikes
         // spikes
         new LevelObject("spikes-jondo-tiny",
@@ -232,6 +239,9 @@ public class LevelFrameworkExtended : BlasMod
         new LevelObject("platform-droppable-Garden-1",
             new SceneLoader("D03Z03S05_LOGIC", "LOGIC/{0}/{0}"),
             new ColliderModifer("OneWayDown", new Vector2(2f, 1f), new Vector2(0f, -0.3f))),
+        new LevelObject("platform-blood-graph",
+            new BloodPlatformGraphTemplate(),
+            new BloodPlatformGraphModifier()),
         #endregion Droppable Platforms
 
         #region Solid Objects
