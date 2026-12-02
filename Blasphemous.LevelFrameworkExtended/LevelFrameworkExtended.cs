@@ -262,9 +262,6 @@ public class LevelFrameworkExtended : BlasMod
         new LevelObject("platform-Rooftop3",
             new SceneLoader("D06Z01S25_DECO", "MIDDLEGROUND/{0}/Floor/roofts-spritesheet_0"),
             new ColliderModifer("Floor", new Vector2(8.375f, 2.0125f), new Vector2(0f, -0.15f))),
-        new LevelObject("platform-Rooftop3-1",
-            new SceneLoader("D06Z01S25_DECO", "MIDDLEGROUND/{0}/Floor/roofts-spritesheet_0"),
-            new ColliderModifer("Floor", new Vector2(8.375f, 2.0125f), new Vector2(0f, -0.15f))),
         new LevelObject("platform-Rooftop3-2",
             new SceneLoader("D07Z01S01_DECO", "AfterPlayer/Floor/{0}"),
             new ColliderModifer("Floor", new Vector2(3.71875f, 0.59375f), new Vector2(-0.015625f, -0.453125f))),
@@ -453,6 +450,11 @@ public class LevelFrameworkExtended : BlasMod
             new SceneLoader("D19Z01S01_DECO", "MIDDLEGROUND/AfterPlayer/Floor/combat-arena-spritesheet_24"),
             new ColliderModifer("OneWayDown", new Vector2(4.1875f, 0.46875f), new Vector2(0f, -0.140625f))),
         #endregion Solid Objects
+        #region Background Textures
+        new LevelObject("background-roofts-spritesheet-1",
+            new SceneLoader("D06Z01S25_DECO", "MIDDLEGROUND/{0}/Floor/roofts-spritesheet_1"),
+            new NoModifier("roofts-spritesheet_1")),
+        #endregion Background Textures
         //Dalin's work
         //Wip:ShelfModifer
         #region Shelf
