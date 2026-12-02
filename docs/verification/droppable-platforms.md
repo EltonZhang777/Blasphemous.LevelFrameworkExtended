@@ -10,7 +10,9 @@
 
 - Worktree：`C:\Users\28090\Documents\GitHub\Blasphemous.LevelFrameworkExtended\.wt\issue-19-worker-4`
 - 分支：`issue-19-ticket-31`
-- 实机验证 HEAD：`6c54e2ba1182f0e6e79c7afab6a979ef0d67b167`
+- 实机验证 HEAD（合并前）：`6c54e2ba1182f0e6e79c7afab6a979ef0d67b167`
+- 最终集成代码 HEAD：`61169fd662a2ddc07ac338b41a397347db134be8`（`merge: sync ticket 31 with PR 14 integration base`）
+- 集成分支基线：`origin/codex/pr-14-new-object-bf-jondo` = `b7d3e3746f11329b03eda184c334e49651980a61`，已包含最新 `origin/dev` = `cbc45d1695c478c70ae815e87359bb40ef96f4dc`
 - Debug 插件：`LevelFrameworkExtended.dll`，32768 bytes，SHA-256 `CD53E9432282F75DAA968F6279622BB516258635AEE86B941F99278309A21CFC`
 - 夹具：`test/all-levelobjects-droppable-platforms/D08Z01S01.json`，1458 bytes，SHA-256 `C13653071D2D7C7874BE862B8A9E6DD02DB770F7B6738882CE5688A6D9C0CFF1`
 - Profile：`C:\Users\28090\Desktop\Games\Games\versions_of_blasphemous_1\渎神_mod测试_开发中mod`
@@ -35,6 +37,28 @@
 - BepInEx 第 187-195 行：八个平台全部成功加载
 - BepInEx 第 248-252 行：`D08Z01S01` 加载并激活
 - BepInEx 第 262 行：`LoadSnapShot -- NO DATA FOR platform-droppable-Theborder2`，首次加载无持久化数据，属正常提示
+
+## 最终 HEAD 绑定与集成
+
+最终集成分支把 `origin/codex/pr-14-new-object-bf-jondo` 普通合并进 `issue-19-ticket-31`，merge commit 为 `61169fd662a2ddc07ac338b41a397347db134be8`。该目标分支已经包含最新 `origin/dev`，因此合并同时带入 `empty`、`BloodPlatformGraph` 和当前 dev 注册架构。
+
+冲突解决原则：
+
+- `LevelFrameworkExtended.cs` 的 droppable 区域采用 #30 的六个修正注册，并保留集成分支新增的 `platform-blood-graph`；没有保留目标分支里旧的 `ColliderModifer` 版本，避免同名 creator 重复注册。
+- `CameraAssistedPanPatches.cs` 采用集成分支的 `CameraAssistedPan_OnDestroy_Patch`；它用 `LevelObject.IsLoadingSceneObject` 在临时场景对象加载期间跳过 `OnDestroy`。合并前的空字段 prefix 已由该实现取代，没有同时保留两个 Harmony patch。
+- 其余 `empty`、`BloodPlatformGraph`、`FaithPlatform` 和测试夹具变化全部按目标分支保留。
+
+最终 HEAD 与实机验证 HEAD 的源码绑定：
+
+| 证据项 | 实机验证 HEAD `6c54e2b` | 最终代码 HEAD `61169fd` | 结论 |
+|---|---|---|---|
+| 六个修正注册块（Verdical-Graveryard、Theborder、Theborder2、Garden、Garden2、Garden-1） | 存在 | 存在，逐块文本一致 | 相同 |
+| `MovingPlatformModifier.cs` | blob `96eeb25de905d2a6c5e5ad8160a787f2b3f1b3f5` | 同 blob | 相同 |
+| 八平台夹具 | blob `deb7b466c8a1fbdaede9881cebdce86217fdac0d`，SHA-256 `C1365307...C0CFF1` | 同 blob、同 SHA-256 | 相同 |
+| Debug 碰撞证据日志 | `OnLevelLoaded` 内局部 `#if DEBUG` | 整个 override 位于 `#if DEBUG` | Debug 行为一致；Release 不含该日志 |
+| CameraAssistedPan 防护 | 空字段 prefix | `IsLoadingSceneObject` prefix | 实现不同，防护窗口等价 |
+
+因此，玩家对八个平台外观、站立、下穿和 `Theborder2` 往返移动的观察可以绑定到相同的平台注册、modifier 和夹具；但最终合并后的二进制没有再次启动游戏做第二轮实机 smoke，见“证据限制”。
 
 ## 碰撞记录
 
@@ -87,8 +111,8 @@
 ## 实现说明与偏差
 
 - #30 的实现决策要求 `Theborder2` 使用 `NoModifier`；本实现改用 `MovingPlatformModifier`。源平台 `GEO_BlockOWD_Moving4` 的 `StartRunning=0`，原场景由外部 lever 调用 `Use()` 启动。Modifier 只恢复被 `MovingPlatformDestination.Update()` 禁用的目的地节点、设置唯一 ID 并调用一次 `Use()`，不添加 collider；日志确认 collider 数量仍为 1。
-- `CameraAssistedPan_DestroyBeforeStart_Patch` 是窄范围 prefix：仅当 `CameraManager`、`ProCamera2D` 或 `CameraPlayerOffset` 为空时跳过 `OnDestroy`，用于临时场景对象在 `Start()` 前被销毁的情况；字段完整的正常对象仍执行原 `OnDestroy`。
-- 以上偏差和 patch 已通过玩家实机验收，未改变八个 registration 的 collider 数量。
+- 合并前使用 `CameraAssistedPan_DestroyBeforeStart_Patch`：仅当 `CameraManager`、`ProCamera2D` 或 `CameraPlayerOffset` 为空时跳过 `OnDestroy`，用于临时场景对象在 `Start()` 前被销毁的情况；字段完整的正常对象仍执行原 `OnDestroy`。最终 HEAD 改用集成分支的 `CameraAssistedPan_OnDestroy_Patch`，只在 `LevelObject.IsLoadingSceneObject` 为 true 时跳过 `OnDestroy`；两者都覆盖临时场景卸载窗口，最终实现不再读取三个私有字段。
+- `MovingPlatformModifier` 与合并前的相机空字段 patch 已通过玩家实机验收，且未改变八个 registration 的 collider 数量。最终 HEAD 的相机 patch 换成集成分支实现后尚未再次实机 smoke；该实现仍需在最终二进制审核中保留为未复测边界。
 
 ## 证据日志审批记录
 
@@ -117,7 +141,20 @@ dotnet build Blasphemous.LevelFrameworkExtended\Blasphemous.LevelFrameworkExtend
 
 结果均为 `0 errors`；仅有 6 个 `NU1900` 网络源不可达警告。实机验证后的审查修复只把 `OnLevelLoaded` 整体放入 `#if DEBUG`，移除 Release 空 override。修复前运行时 DLL `CD53E943...` 与修复后 Debug DLL `15D4F2B1...` 的 `LevelFrameworkExtended` 类型 IL 经 `ilspycmd -il` 比较完全一致；Release DLL 不再包含 `OnLevelLoaded` 或 `DROPPABLE_EVIDENCE`。
 
+2026-12-03 在最终集成代码 HEAD `61169fd662a2ddc07ac338b41a397347db134be8` 上执行：
+
+```powershell
+dotnet build Blasphemous.LevelFrameworkExtended\Blasphemous.LevelFrameworkExtended.csproj --configuration Debug --nologo -p:SolutionDir='C:\Users\28090\Documents\GitHub\Blasphemous.LevelFrameworkExtended\.wt\issue-19-worker-4\'
+dotnet build Blasphemous.LevelFrameworkExtended\Blasphemous.LevelFrameworkExtended.csproj --configuration Release --nologo -p:SolutionDir='C:\Users\28090\Documents\GitHub\Blasphemous.LevelFrameworkExtended\.wt\issue-19-worker-4\'
+dotnet test test\BloodPlatformGraph.Tests\BloodPlatformGraph.Tests.csproj --configuration Debug --nologo -p:SolutionDir='C:\Users\28090\Documents\GitHub\Blasphemous.LevelFrameworkExtended\.wt\issue-19-worker-4\'
+```
+
+- Debug 构建：`0 errors`，6 个 `NU1900` 网络源不可达警告；DLL 83456 bytes，SHA-256 `81CD30E01232768688A4BD072CD7A2C8E043D1A60675D5FF3B64723E761BB59A`。
+- Release 构建：`0 errors`，6 个 `NU1900` 警告；DLL 79872 bytes，SHA-256 `18A13A367DB99A5E83DF4706C54BA7E3DDCDB4BD533D4645D177032A2AF25E55`。
+- 测试：沙箱内 VSTest 在 90 秒内无法连接 testhost；测试仅解析内存图数据，不访问外部服务或用户数据。按仓库规范在普通非管理员 PowerShell（沙箱外）重跑，`BloodPlatformGraph.Tests` 33 项全部通过，0 failed、0 skipped。
+
 ## 证据限制
 
 - 玩家观察是整体确认，未提供逐对象的单独文字描述或截图；本记录如实把该整体确认映射到八行，不把启动日志当作视觉或下穿证据。
 - 碰撞数值来自 Debug 日志和注册代码；`Theborder2` 的往返移动和 `Garden2` 的可见表面边界由玩家观察确认，不能由日志单独证明。
+- 实机验证发生在合并前的 `6c54e2b`。最终 HEAD `61169fd` 合并了目标分支的 dev 架构，并把相机防护从空字段 prefix 换成 `IsLoadingSceneObject` prefix；八个平台注册、modifier 和夹具源码相同，但最终合并二进制尚未再次启动游戏验证。该缺口必须在 #31 或 PR 审核中明确保留，不能把旧 session 当作最终二进制的 smoke 证据。
