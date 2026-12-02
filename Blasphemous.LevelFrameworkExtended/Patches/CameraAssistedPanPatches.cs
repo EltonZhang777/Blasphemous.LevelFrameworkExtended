@@ -1,22 +1,15 @@
-using Com.LuisPedroFonseca.ProCamera2D;
+using Blasphemous.LevelFrameworkExtended.Components;
 using Gameplay.GameControllers.Camera;
 using HarmonyLib;
 
 namespace Blasphemous.LevelFrameworkExtended.Patches;
 
-/// <summary>
-/// Temporary scene objects can be destroyed before their Start method initializes the camera.
-/// </summary>
+/// <summary>Guards camera cleanup while a source scene object is loading.</summary>
 [HarmonyPatch(typeof(CameraAssistedPan), "OnDestroy")]
-internal static class CameraAssistedPan_DestroyBeforeStart_Patch
+internal static class CameraAssistedPan_OnDestroy_Patch
 {
-    private static bool Prefix(
-        CameraManager ____cameraManager,
-        ProCamera2D ____proCamera2D,
-        CameraPlayerOffset ____cameraPlayerOffset)
-    {
-        return ____cameraManager != null
-            && ____proCamera2D != null
-            && ____cameraPlayerOffset != null;
-    }
+    // The temporary source-scene pan has no valid camera context during SceneLoader cleanup.
+    /// <summary>Runs the original cleanup only outside a scene object load.</summary>
+    [HarmonyPrefix]
+    private static bool Prefix() => !LevelObject.IsLoadingSceneObject;
 }
