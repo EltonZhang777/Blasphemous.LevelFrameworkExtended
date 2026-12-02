@@ -15,8 +15,8 @@ public class ColliderModifer : FillableObjectModifier, IModifier
     /// For solid collider, choose layer "Floor". 
     /// For droppable platforms, choose layer "OneWayDown"
     /// </summary>
-    private string _layer;
-    private float _angle;
+    private readonly string _layer;
+    private readonly float _angle;
 
     /// <summary>
     /// Specify the size of the collider (offset set to zero)
