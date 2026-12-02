@@ -79,7 +79,7 @@ public class LevelFrameworkExtended : BlasMod
             new NoModifier("platform-droppable-Theborder")),
         new LevelObject("platform-droppable-Theborder2",
             new SceneLoader("D03Z02S02_LOGIC", "LOGIC/{0}/GEO_BlockOWD_Moving4"),
-            new NoModifier("platform-droppable-Theborder2")),
+            new MovingPlatformModifier()),
         new LevelObject("platform-droppable-Garden",
             new SceneLoader("D04Z01S01_LOGIC", "LOGIC/INTERACTABLES/GEO_ElusiveBlock_Deco_Wood (64x32)"),
             new NoModifier("platform-droppable-Garden")),
