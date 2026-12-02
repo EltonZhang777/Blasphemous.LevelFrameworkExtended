@@ -7,7 +7,7 @@ namespace Blasphemous.LevelFrameworkExtended.ObjectLoaders;
 /// <summary>
 /// Loads a base object and attaches another scene object to it.
 /// </summary>
-public class CompositeLoader : ILoader
+internal sealed class CompositeLoader : ILoader
 {
     private readonly ILoader _base;
     private readonly ILoader _addition;
@@ -27,17 +27,13 @@ public class CompositeLoader : ILoader
     /// <inheritdoc/>
     public IEnumerator Apply()
     {
-        IEnumerator baseRoutine = _base.Apply();
-        while (baseRoutine.MoveNext())
-            yield return baseRoutine.Current;
+        yield return _base.Apply();
 
         Result = _base.Result;
         if (Result == null)
             yield break;
 
-        IEnumerator additionRoutine = _addition.Apply();
-        while (additionRoutine.MoveNext())
-            yield return additionRoutine.Current;
+        yield return _addition.Apply();
 
         if (_addition.Result == null)
             yield break;

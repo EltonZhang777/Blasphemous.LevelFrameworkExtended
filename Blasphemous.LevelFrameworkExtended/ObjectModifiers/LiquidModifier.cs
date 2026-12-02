@@ -7,7 +7,7 @@ namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers;
 /// <summary>
 /// Sizes the liquid contact collider on the loaded area effect.
 /// </summary>
-public class LiquidModifier : IModifier
+internal sealed class LiquidModifier : IModifier
 {
     private static readonly Vector2 _size = new(2f, 0.7f);
 
@@ -22,9 +22,5 @@ public class LiquidModifier : IModifier
 
         collider.isTrigger = false;
         collider.size = _size;
-
-        BoxCollider2D trigger = obj.AddComponent<BoxCollider2D>();
-        trigger.isTrigger = true;
-        trigger.size = _size;
     }
 }
