@@ -12,7 +12,7 @@ namespace Blasphemous.LevelFrameworkExtended;
 public class LevelFrameworkExtended : BlasMod
 {
 
-#region LevelObject Creators
+    #region LevelObject Creators
     private static readonly List<LevelObject> _creators =
     [
         #region Spikes
@@ -149,7 +149,7 @@ public class LevelFrameworkExtended : BlasMod
 
         
     ];
-#endregion LevelObject Creators
+    #endregion LevelObject Creators
 
     internal LevelFrameworkExtended() : base(ModInfo.MOD_ID, ModInfo.MOD_NAME, ModInfo.MOD_AUTHOR, ModInfo.MOD_VERSION) { }
 
@@ -159,4 +159,67 @@ public class LevelFrameworkExtended : BlasMod
         foreach (LevelObject entry in _creators)
             entry.Register(provider);
     }
+
+    ///<inheritdoc/>
+    protected override void OnLevelLoaded(string oldLevel, string newLevel)
+    {
+#if DEBUG
+        if (newLevel == "D08Z01S01")
+            LogDroppablePlatformColliders();
+#endif
+    }
+
+#if DEBUG
+    private static readonly string[] _droppablePlatformObjectNames =
+    [
+        "test_levelobject_1",
+        "test_levelobject_2",
+        "platform-droppable-Verdical-Graveryard",
+        "platform-droppable-Theborder",
+        "platform-droppable-Theborder2",
+        "platform-droppable-Garden",
+        "test_levelobject_7",
+        "platform-droppable-Garden-1"
+    ];
+
+    private static void LogDroppablePlatformColliders()
+    {
+        foreach (string objectName in _droppablePlatformObjectNames)
+        {
+            GameObject obj = GameObject.Find(objectName);
+            if (obj == null)
+            {
+                ModLog.Error($"DROPPABLE_EVIDENCE missing_object={objectName}");
+                continue;
+            }
+
+            Collider2D[] colliders = obj.GetComponentsInChildren<Collider2D>(true);
+            int activeCount = 0;
+            foreach (Collider2D collider in colliders)
+            {
+                if (collider.enabled && collider.gameObject.activeInHierarchy)
+                    activeCount++;
+            }
+
+            ModLog.Info(
+                $"DROPPABLE_EVIDENCE object={objectName} position={obj.transform.position} " +
+                $"active_colliders={activeCount} total_colliders={colliders.Length}");
+
+            foreach (Collider2D collider in colliders)
+            {
+                string geometry = collider switch
+                {
+                    BoxCollider2D box => $"size={box.size} offset={box.offset}",
+                    CircleCollider2D circle => $"radius={circle.radius} offset={circle.offset}",
+                    _ => $"bounds_size={collider.bounds.size} bounds_center={collider.bounds.center}"
+                };
+
+                ModLog.Info(
+                    $"DROPPABLE_EVIDENCE_COLLIDER object={objectName} type={collider.GetType().Name} " +
+                    $"enabled={collider.enabled} active={collider.gameObject.activeInHierarchy} " +
+                    $"trigger={collider.isTrigger} layer={collider.gameObject.layer} {geometry}");
+            }
+        }
+    }
+#endif
 }

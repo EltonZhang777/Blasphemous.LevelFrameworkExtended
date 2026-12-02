@@ -9,7 +9,7 @@ namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers;
 /// <summary>
 /// Modifier for straight moving platforms cloned from a temporary scene
 /// </summary>
-public class MovingPlatformModifier : IModifier
+internal sealed class MovingPlatformModifier : IModifier
 {
     /// <summary>
     /// Restores the destination that may have disabled itself before cloning

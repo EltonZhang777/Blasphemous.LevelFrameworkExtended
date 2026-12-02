@@ -1,3 +1,4 @@
+using Com.LuisPedroFonseca.ProCamera2D;
 using Gameplay.GameControllers.Camera;
 using HarmonyLib;
 
@@ -10,9 +11,9 @@ namespace Blasphemous.LevelFrameworkExtended.Patches;
 internal static class CameraAssistedPan_DestroyBeforeStart_Patch
 {
     private static bool Prefix(
-        object ____cameraManager,
-        object ____proCamera2D,
-        object ____cameraPlayerOffset)
+        CameraManager ____cameraManager,
+        ProCamera2D ____proCamera2D,
+        CameraPlayerOffset ____cameraPlayerOffset)
     {
         return ____cameraManager != null
             && ____proCamera2D != null
