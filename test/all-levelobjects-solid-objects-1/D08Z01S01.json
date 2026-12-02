@@ -64,33 +64,6 @@
       }
     },
     {
-      "type": "platform-solid-Church1",
-      "id": "test_levelobject_8",
-      "position": {
-        "x": -60.0,
-        "y": 10,
-        "z": 0
-      }
-    },
-    {
-      "type": "platform-solid-Church2",
-      "id": "test_levelobject_9",
-      "position": {
-        "x": -54.286,
-        "y": 10,
-        "z": 0
-      }
-    },
-    {
-      "type": "platform-solid-Church3",
-      "id": "test_levelobject_10",
-      "position": {
-        "x": -48.571,
-        "y": 10,
-        "z": 0
-      }
-    },
-    {
       "type": "platform-solid-SewerpuzzleReward",
       "id": "test_levelobject_11",
       "position": {

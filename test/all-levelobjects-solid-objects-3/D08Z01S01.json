@@ -37,15 +37,6 @@
       }
     },
     {
-      "type": "platform-boss-SisterBridge-1",
-      "id": "test_levelobject_5",
-      "position": {
-        "x": -73.333,
-        "y": 10,
-        "z": 0
-      }
-    },
-    {
       "type": "platform-Tree1",
       "id": "test_levelobject_6",
       "position": {
@@ -329,15 +320,6 @@
       "id": "test_levelobject_37",
       "position": {
         "x": -27.273,
-        "y": 16,
-        "z": 0
-      }
-    },
-    {
-      "type": "platform-圣三一",
-      "id": "test_levelobject_38",
-      "position": {
-        "x": -20.0,
         "y": 16,
         "z": 0
       }
