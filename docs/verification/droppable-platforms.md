@@ -4,23 +4,24 @@
 
 ## 结论
 
-2026-12-02 在 `D08Z01S01` 使用八平台夹具完成玩家实机验证。玩家确认八个平台的外观、站立、下落/下穿全部正常；`Theborder2` 自动往返移动；`Garden2` 碰撞只覆盖可见行走面；无可见异常或崩溃。启动证据与玩家观察分开记录。
+2026-12-02 在 `D08Z01S01` 使用八平台夹具完成玩家实机验证。玩家确认八个平台的外观、站立、下落/下穿全部正常；`Theborder2` 自动往返移动；`Garden2` 碰撞只覆盖可见行走面；无可见异常或崩溃。启动证据与玩家观察分开记录。八个平台源码与夹具已绑定到最终分支；最终合并二进制尚未再次实机 smoke，因此本记录对 #31 的结论是 `PARTIAL`：除最终二进制复测外，没有已知功能缺口。
 
 ## 验证输入
 
 - Worktree：`C:\Users\28090\Documents\GitHub\Blasphemous.LevelFrameworkExtended\.wt\issue-19-worker-4`
 - 分支：`issue-19-ticket-31`
 - 实机验证 HEAD（合并前）：`6c54e2ba1182f0e6e79c7afab6a979ef0d67b167`
-- 最终集成代码 HEAD：`61169fd662a2ddc07ac338b41a397347db134be8`（`merge: sync ticket 31 with PR 14 integration base`）
+- 合并基线代码 HEAD：`61169fd662a2ddc07ac338b41a397347db134be8`（`merge: sync ticket 31 with PR 14 integration base`）
+- PR HEAD：使用当前 `issue-19-ticket-31` 分支最终提交；精确 40 位 SHA 由 issue/PR 交接记录，不在本文档内重复硬编码
 - 集成分支基线：`origin/codex/pr-14-new-object-bf-jondo` = `b7d3e3746f11329b03eda184c334e49651980a61`，已包含最新 `origin/dev` = `cbc45d1695c478c70ae815e87359bb40ef96f4dc`
 - Debug 插件：`LevelFrameworkExtended.dll`，32768 bytes，SHA-256 `CD53E9432282F75DAA968F6279622BB516258635AEE86B941F99278309A21CFC`
-- 夹具：`test/all-levelobjects-droppable-platforms/D08Z01S01.json`，1458 bytes，SHA-256 `C13653071D2D7C7874BE862B8A9E6DD02DB770F7B6738882CE5688A6D9C0CFF1`
+- 夹具：`test/all-levelobjects-droppable-platforms/D08Z01S01.json`，Git blob `deb7b466c8a1fbdaede9881cebdce86217fdac0d`；工作树 CRLF 文件 1536 bytes，SHA-256 `FCBA824A582F56AADA79ACF579EDDBD1B8CDDB93D5C737E8EAD5C5125276C40E`
 - Profile：`C:\Users\28090\Desktop\Games\Games\versions_of_blasphemous_1\渎神_mod测试_开发中mod`
-- Profile 夹具：`Modding/levels/Level Framework Extended/D08Z01S01.json`，SHA-256 与仓库夹具一致
+- Profile 夹具：`Modding/levels/Level Framework Extended/D08Z01S01.json`，LF 文件 1458 bytes，SHA-256 `C13653071D2D7C7874BE862B8A9E6DD02DB770F7B6738882CE5688A6D9C0CFF1`；与仓库夹具的 Git blob 相同，JSON 语义逐项一致，仅工作树换行不同
 - Test session：`044398b1407c43b996290fdf0e3f0b84`
 - 进程：PID `29496`，启动于 2026-12-02 19:24:48（Asia/Shanghai）
 
-夹具不在 CLI 构建包内；CLI 部署包只包含插件、依赖和 D01/D04/D17 的 level edits。`D08Z01S01.json` 是按测试计划单独放入 profile 的测试夹具，hash 已在上方记录。
+夹具不在 CLI 构建包内；CLI 部署包只包含插件、依赖和 D01/D04/D17 的 level edits。`D08Z01S01.json` 是按测试计划单独放入 profile 的测试夹具。测试时使用的项目内副本已移到 `.tmp/droppable-platforms-local-fixture-backup-20261203.json`，仓库只保留根目录的既有夹具；两者的 Git blob 相同。
 
 ## 启动证据
 
@@ -54,11 +55,11 @@
 |---|---|---|---|
 | 六个修正注册块（Verdical-Graveryard、Theborder、Theborder2、Garden、Garden2、Garden-1） | 存在 | 存在，逐块文本一致 | 相同 |
 | `MovingPlatformModifier.cs` | blob `96eeb25de905d2a6c5e5ad8160a787f2b3f1b3f5` | 同 blob | 相同 |
-| 八平台夹具 | blob `deb7b466c8a1fbdaede9881cebdce86217fdac0d`，SHA-256 `C1365307...C0CFF1` | 同 blob、同 SHA-256 | 相同 |
-| Debug 碰撞证据日志 | `OnLevelLoaded` 内局部 `#if DEBUG` | 整个 override 位于 `#if DEBUG` | Debug 行为一致；Release 不含该日志 |
+| 八平台夹具 | 根夹具 blob `deb7b466c8a1fbdaede9881cebdce86217fdac0d` | 同 blob | 相同；profile 为同 blob 的 LF checkout `C1365307...C0CFF1` |
+| Debug 碰撞证据日志 | `OnLevelLoaded` 内局部 `#if DEBUG` | 验收后已移除 | 证据已留档；不改变八个平台行为 |
 | CameraAssistedPan 防护 | 空字段 prefix | `IsLoadingSceneObject` prefix | 实现不同，防护窗口等价 |
 
-因此，玩家对八个平台外观、站立、下穿和 `Theborder2` 往返移动的观察可以绑定到相同的平台注册、modifier 和夹具；但最终合并后的二进制没有再次启动游戏做第二轮实机 smoke，见“证据限制”。
+因此，玩家对八个平台外观、站立、下穿和 `Theborder2` 往返移动的观察可以绑定到相同的平台注册、modifier 和夹具；验收完成后移除了仅用于采集碰撞数值的 Debug logger，并删除项目内重复夹具。最终合并后的二进制没有再次启动游戏做第二轮实机 smoke，见“证据限制”。
 
 ## 碰撞记录
 
@@ -119,7 +120,7 @@
 - `source`：Issue #31 acceptance “Record each platform's visual result, collider count, and final collider size and offset.”；root 2026-12-02 对八个对象运行时碰撞数量/size/offset 的明确要求。
 - `action`：添加 Debug-only `D08Z01S01` droppable platform collider evidence logging。
 - `normalized_target`：`C:\Users\28090\Documents\GitHub\Blasphemous.LevelFrameworkExtended\.wt\issue-19-worker-4\Blasphemous.LevelFrameworkExtended\LevelFrameworkExtended.cs` 的 `#if DEBUG` 区域。
-- `lifetime`：task（仅本次 #30/#31 验收；Release 不包含该日志）。
+- `lifetime`：task（仅本次 #30/#31 验收；Release 不包含该日志；证据采集完成后已从最终代码移除）。
 - `invalidators`：D08 fixture 变更、验证后 HEAD 变化，或验收不再要求该碰撞数据。
 
 ## Spec 偏差审批记录
@@ -141,7 +142,7 @@ dotnet build Blasphemous.LevelFrameworkExtended\Blasphemous.LevelFrameworkExtend
 
 结果均为 `0 errors`；仅有 6 个 `NU1900` 网络源不可达警告。实机验证后的审查修复只把 `OnLevelLoaded` 整体放入 `#if DEBUG`，移除 Release 空 override。修复前运行时 DLL `CD53E943...` 与修复后 Debug DLL `15D4F2B1...` 的 `LevelFrameworkExtended` 类型 IL 经 `ilspycmd -il` 比较完全一致；Release DLL 不再包含 `OnLevelLoaded` 或 `DROPPABLE_EVIDENCE`。
 
-2026-12-03 在最终集成代码 HEAD `61169fd662a2ddc07ac338b41a397347db134be8` 上执行：
+2026-12-03 在合并基线 `61169fd662a2ddc07ac338b41a397347db134be8` 及其 reviewer cleanup 提交上执行：
 
 ```powershell
 dotnet build Blasphemous.LevelFrameworkExtended\Blasphemous.LevelFrameworkExtended.csproj --configuration Debug --nologo -p:SolutionDir='C:\Users\28090\Documents\GitHub\Blasphemous.LevelFrameworkExtended\.wt\issue-19-worker-4\'
@@ -149,12 +150,13 @@ dotnet build Blasphemous.LevelFrameworkExtended\Blasphemous.LevelFrameworkExtend
 dotnet test test\BloodPlatformGraph.Tests\BloodPlatformGraph.Tests.csproj --configuration Debug --nologo -p:SolutionDir='C:\Users\28090\Documents\GitHub\Blasphemous.LevelFrameworkExtended\.wt\issue-19-worker-4\'
 ```
 
-- Debug 构建：`0 errors`，6 个 `NU1900` 网络源不可达警告；DLL 83456 bytes，SHA-256 `81CD30E01232768688A4BD072CD7A2C8E043D1A60675D5FF3B64723E761BB59A`。
-- Release 构建：`0 errors`，6 个 `NU1900` 警告；DLL 79872 bytes，SHA-256 `18A13A367DB99A5E83DF4706C54BA7E3DDCDB4BD533D4645D177032A2AF25E55`。
+- Debug 构建：`0 errors`，6 个 `NU1900` 网络源不可达警告。
+- Release 构建：`0 errors`，6 个 `NU1900` 警告。
 - 测试：沙箱内 VSTest 在 90 秒内无法连接 testhost；测试仅解析内存图数据，不访问外部服务或用户数据。按仓库规范在普通非管理员 PowerShell（沙箱外）重跑，`BloodPlatformGraph.Tests` 33 项全部通过，0 failed、0 skipped。
+- 审查清理：删除任务期 Debug evidence logger（避免正常 D08 Debug 运行产生 8 条假 `missing_object` 错误），并删除项目内重复夹具；平台注册、`MovingPlatformModifier` 和根夹具未改变。
 
 ## 证据限制
 
 - 玩家观察是整体确认，未提供逐对象的单独文字描述或截图；本记录如实把该整体确认映射到八行，不把启动日志当作视觉或下穿证据。
 - 碰撞数值来自 Debug 日志和注册代码；`Theborder2` 的往返移动和 `Garden2` 的可见表面边界由玩家观察确认，不能由日志单独证明。
-- 实机验证发生在合并前的 `6c54e2b`。最终 HEAD `61169fd` 合并了目标分支的 dev 架构，并把相机防护从空字段 prefix 换成 `IsLoadingSceneObject` prefix；八个平台注册、modifier 和夹具源码相同，但最终合并二进制尚未再次启动游戏验证。该缺口必须在 #31 或 PR 审核中明确保留，不能把旧 session 当作最终二进制的 smoke 证据。
+- 实机验证发生在合并前的 `6c54e2b`。最终分支在 `61169fd` 合并了目标分支的 dev 架构，并把相机防护从空字段 prefix 换成 `IsLoadingSceneObject` prefix；八个平台注册、modifier 和夹具 blob 相同，但最终合并二进制尚未再次启动游戏验证。该缺口必须在 #31 或 PR 审核中明确保留，不能把旧 session 当作最终二进制的 smoke 证据。
