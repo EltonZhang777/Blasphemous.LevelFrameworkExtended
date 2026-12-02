@@ -1,0 +1,123 @@
+# Droppable Platforms 手工验证（#30 / #31）
+
+适用范围：#30 的八个 droppable platform 注册与 #31 的视觉、站立、下穿验收。
+
+## 结论
+
+2026-12-02 在 `D08Z01S01` 使用八平台夹具完成玩家实机验证。玩家确认八个平台的外观、站立、下落/下穿全部正常；`Theborder2` 自动往返移动；`Garden2` 碰撞只覆盖可见行走面；无可见异常或崩溃。启动证据与玩家观察分开记录。
+
+## 验证输入
+
+- Worktree：`C:\Users\28090\Documents\GitHub\Blasphemous.LevelFrameworkExtended\.wt\issue-19-worker-4`
+- 分支：`issue-19-ticket-31`
+- 实机验证 HEAD：`6c54e2ba1182f0e6e79c7afab6a979ef0d67b167`
+- Debug 插件：`LevelFrameworkExtended.dll`，32768 bytes，SHA-256 `CD53E9432282F75DAA968F6279622BB516258635AEE86B941F99278309A21CFC`
+- 夹具：`test/all-levelobjects-droppable-platforms/D08Z01S01.json`，1458 bytes，SHA-256 `C13653071D2D7C7874BE862B8A9E6DD02DB770F7B6738882CE5688A6D9C0CFF1`
+- Profile：`C:\Users\28090\Desktop\Games\Games\versions_of_blasphemous_1\渎神_mod测试_开发中mod`
+- Profile 夹具：`Modding/levels/Level Framework Extended/D08Z01S01.json`，SHA-256 与仓库夹具一致
+- Test session：`044398b1407c43b996290fdf0e3f0b84`
+- 进程：PID `29496`，启动于 2026-12-02 19:24:48（Asia/Shanghai）
+
+夹具不在 CLI 构建包内；CLI 部署包只包含插件、依赖和 D01/D04/D17 的 level edits。`D08Z01S01.json` 是按测试计划单独放入 profile 的测试夹具，hash 已在上方记录。
+
+## 启动证据
+
+- 快照状态：`complete`
+- 捕获条件：`process_exited`
+- 进程状态：`exited`
+- Startup state：`mod_loaded`
+- Ready state：`ready`
+- BepInEx 日志：381 行，31409 bytes，SHA-256 `9D3B771ABA678A8BC43E843CADA58AB8933D67A6B0B43FECC15BA561C4695AFC`
+- Unity 日志：959 行，49859 bytes，SHA-256 `45D082D704120B98865985EA2815C67E46577D9C5F95CCF8480632CD3B4359E2`
+- BepInEx 第 25 行：`Loading [Level Framework Extended 0.1.0]`
+- BepInEx 第 44 行：`Registering mod: Blasphemous.LevelFrameworkExtended (0.1.0)`
+- BepInEx 第 95-102 行：八个平台 creator 全部注册
+- BepInEx 第 187-195 行：八个平台全部成功加载
+- BepInEx 第 248-252 行：`D08Z01S01` 加载并激活
+- BepInEx 第 262 行：`LoadSnapShot -- NO DATA FOR platform-droppable-Theborder2`，首次加载无持久化数据，属正常提示
+
+## 碰撞记录
+
+玩家实机验证时，Debug 构建在进入 `D08Z01S01` 后记录以下数据。所有对象均为一个启用的 `BoxCollider2D`，`trigger=False`，layer `13`（`OneWayDown`）。
+
+| 对象（日志名） | 类型 ID | 位置 | active/total | size | offset |
+|---|---|---|---:|---|---|
+| `test_levelobject_1` | `platform-droppable-library` | `(-100, 10, 0)` | 1/1 | `(2, 1)` | `(0, -0.3)` |
+| `test_levelobject_2` | `platform-droppable-brotherhood` | `(-60, 10, 0)` | 1/1 | `(2, 1)` | `(0, -0.3)` |
+| `platform-droppable-Verdical-Graveryard` | 同左 | `(-20, 10, 0)` | 1/1 | `(2, 1)` | `(0, 0.5)` |
+| `platform-droppable-Theborder` | 同左 | `(-100, 13, 0)` | 1/1 | `(2, 1)` | `(0, 0.5)` |
+| `platform-droppable-Theborder2` | 同左 | `(-59.9, 13, 0)` | 1/1 | `(2, 1)` | `(1, 0.5)` |
+| `platform-droppable-Garden` | 同左 | `(-20, 13, 0)` | 1/1 | `(2, 1)` | `(0, 0.5)` |
+| `test_levelobject_7` | `platform-droppable-Garden2` | `(-100, 16, 0)` | 1/1 | `(2.9, 0.9)` 日志格式 | `(0, 0)` |
+| `platform-droppable-Garden-1` | 同左 | `(-20, 16, 0)` | 1/1 | `(4, 1)` | `(0, 0.5)` |
+
+`Garden2` 的日志使用 `Vector2.ToString()`，显示为 `(2.9, 0.9)`；注册代码中的最终值为 `size=(2.9375, 0.9375)`、`offset=(0, 0)`。上表保留日志格式，精确值以代码值和玩家确认的可见行走面为准。
+
+## 玩家观察
+
+本轮玩家以“测试项全部通过”确认以下清单；未报告任何单项例外或可见崩溃。该确认覆盖八个对象的外观、站立、下落/下穿，以及 `Theborder2` 和 `Garden2` 的两个专项检查。
+
+| 对象 | 外观 | 站立 | 下落/下穿 | 备注 |
+|---|---|---|---|---|
+| library | 通过 | 通过 | 通过 | 无异常 |
+| brotherhood | 通过 | 通过 | 通过 | 无异常 |
+| Verdical-Graveryard | 通过 | 通过 | 通过 | 无异常 |
+| Theborder | 通过 | 通过 | 通过 | 无异常 |
+| Theborder2 | 通过 | 通过 | 通过 | 自动左右往返移动 |
+| Garden | 通过 | 通过 | 通过 | 无异常 |
+| Garden2 | 通过 | 通过 | 通过 | 碰撞只覆盖可见行走面 |
+| Garden-1 | 通过 | 通过 | 通过 | 无异常 |
+
+本轮 session 的玩家原话记录：
+
+- “测试项全部通过。未关闭游戏”
+- “我已手动关闭，可采集，继续任务”
+
+早前同分支轮次还报告过“8个平台的碰撞箱，可下落和其他交互等全部正常。”该句只作为历史背景，不作为本轮 session `044398b1407c43b996290fdf0e3f0b84` 的证据。
+
+## 日志诊断
+
+- 未出现 `StraightMovingPlatform` 异常、`NullReferenceException` 或 `DROPPABLE_EVIDENCE missing_object`。
+- `CameraAssistedPan` 的临时场景卸载异常未再出现。
+- 以下日志属于本 profile 的其他 Mod/夹具，不是本次八个平台：
+  - `Failed to load level edit file ... Editor Mode\D03Z01S02.json`：Editor Mode 的旧文件解析错误。
+  - `There is no creator to handle empty objects`：其他 level edit 的 `empty` addition 没有 creator。
+  - Editor Mode 的 `Room import partial` 诊断。
+
+## 实现说明与偏差
+
+- #30 的实现决策要求 `Theborder2` 使用 `NoModifier`；本实现改用 `MovingPlatformModifier`。源平台 `GEO_BlockOWD_Moving4` 的 `StartRunning=0`，原场景由外部 lever 调用 `Use()` 启动。Modifier 只恢复被 `MovingPlatformDestination.Update()` 禁用的目的地节点、设置唯一 ID 并调用一次 `Use()`，不添加 collider；日志确认 collider 数量仍为 1。
+- `CameraAssistedPan_DestroyBeforeStart_Patch` 是窄范围 prefix：仅当 `CameraManager`、`ProCamera2D` 或 `CameraPlayerOffset` 为空时跳过 `OnDestroy`，用于临时场景对象在 `Start()` 前被销毁的情况；字段完整的正常对象仍执行原 `OnDestroy`。
+- 以上偏差和 patch 已通过玩家实机验收，未改变八个 registration 的 collider 数量。
+
+## 证据日志审批记录
+
+- `source`：Issue #31 acceptance “Record each platform's visual result, collider count, and final collider size and offset.”；root 2026-12-02 对八个对象运行时碰撞数量/size/offset 的明确要求。
+- `action`：添加 Debug-only `D08Z01S01` droppable platform collider evidence logging。
+- `normalized_target`：`C:\Users\28090\Documents\GitHub\Blasphemous.LevelFrameworkExtended\.wt\issue-19-worker-4\Blasphemous.LevelFrameworkExtended\LevelFrameworkExtended.cs` 的 `#if DEBUG` 区域。
+- `lifetime`：task（仅本次 #30/#31 验收；Release 不包含该日志）。
+- `invalidators`：D08 fixture 变更、验证后 HEAD 变化，或验收不再要求该碰撞数据。
+
+## Spec 偏差审批记录
+
+- `source`：用户 2026-12-02 在本线程明确回复 “A”，批准 #30/#31 的两项受控偏差及提交。
+- `action`：接受 `platform-droppable-Theborder2` 使用 `MovingPlatformModifier` 而非父 spec 的 `NoModifier`；接受 `CameraAssistedPan_DestroyBeforeStart_Patch` 的全局空字段 `OnDestroy` 防护。
+- `normalized_target`：`C:\Users\28090\Documents\GitHub\Blasphemous.LevelFrameworkExtended\.wt\issue-19-worker-4` 的 `Blasphemous.LevelFrameworkExtended/LevelFrameworkExtended.cs`、`ObjectModifiers/MovingPlatformModifier.cs`、`Patches/CameraAssistedPanPatches.cs`。
+- `lifetime`：task（仅本次 #30/#31 验收；不改写父 issue 文本）。
+- `invalidators`：`GEO_BlockOWD_Moving4` 源对象或启动方式变更、`CameraAssistedPan.OnDestroy` 行为变更、父 spec 正式修订，或本分支重新验证。
+
+## 构建与审查后修复
+
+2026-12-02 在 `issue-19-ticket-31` 上执行：
+
+```powershell
+dotnet build Blasphemous.LevelFrameworkExtended\Blasphemous.LevelFrameworkExtended.csproj --configuration Debug --nologo -p:SolutionDir='C:\Users\28090\Documents\GitHub\Blasphemous.LevelFrameworkExtended\.wt\issue-19-worker-4\'
+dotnet build Blasphemous.LevelFrameworkExtended\Blasphemous.LevelFrameworkExtended.csproj --configuration Release --nologo -p:SolutionDir='C:\Users\28090\Documents\GitHub\Blasphemous.LevelFrameworkExtended\.wt\issue-19-worker-4\'
+```
+
+结果均为 `0 errors`；仅有 6 个 `NU1900` 网络源不可达警告。实机验证后的审查修复只把 `OnLevelLoaded` 整体放入 `#if DEBUG`，移除 Release 空 override。修复前运行时 DLL `CD53E943...` 与修复后 Debug DLL `15D4F2B1...` 的 `LevelFrameworkExtended` 类型 IL 经 `ilspycmd -il` 比较完全一致；Release DLL 不再包含 `OnLevelLoaded` 或 `DROPPABLE_EVIDENCE`。
+
+## 证据限制
+
+- 玩家观察是整体确认，未提供逐对象的单独文字描述或截图；本记录如实把该整体确认映射到八行，不把启动日志当作视觉或下穿证据。
+- 碰撞数值来自 Debug 日志和注册代码；`Theborder2` 的往返移动和 `Garden2` 的可见表面边界由玩家观察确认，不能由日志单独证明。

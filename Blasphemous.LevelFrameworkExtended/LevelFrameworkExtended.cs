@@ -160,16 +160,14 @@ public class LevelFrameworkExtended : BlasMod
             entry.Register(provider);
     }
 
+#if DEBUG
     ///<inheritdoc/>
     protected override void OnLevelLoaded(string oldLevel, string newLevel)
     {
-#if DEBUG
         if (newLevel == "D08Z01S01")
             LogDroppablePlatformColliders();
-#endif
     }
 
-#if DEBUG
     private static readonly string[] _droppablePlatformObjectNames =
     [
         "test_levelobject_1",
