@@ -1,6 +1,7 @@
 using Blasphemous.Framework.Levels.Loaders;
 using Blasphemous.Framework.Levels.Modifiers;
 using Blasphemous.LevelFrameworkExtended.Components;
+using Blasphemous.LevelFrameworkExtended.ObjectLoaders;
 using Blasphemous.LevelFrameworkExtended.ObjectModifiers;
 using Blasphemous.ModdingAPI;
 using System.Collections.Generic;
@@ -126,8 +127,21 @@ public class LevelFrameworkExtended : BlasMod
             new NoModifier("shelf02")),
         new LevelObject("shelf03",
             new SceneLoader("D01BZ02S01_DECO","MIDDLEGROUND/AfterPlayer/Props/Shelfs/Shelf03"),
-            new NoModifier("shelf03"))
+            new NoModifier("shelf03")),
         #endregion Shelf
+
+        #region Liquid
+        new LevelObject("Liquid-Mud of TheHolyLand",
+            new CompositeLoader(
+                new SceneLoader("D01Z01S02_LOGIC", "TRAPS/MudAreaEffect (2)"),
+                new SceneLoader("D01Z01S02_DECO", "MIDDLEGROUND/AfterPlayer/Mud/forest-spritesheet_34 (8)")),
+            new LiquidModifier()),
+        new LevelObject("Liquid-Water of Cistern",
+            new CompositeLoader(
+                new SceneLoader("D01Z05S03_LOGIC", "TRAPS/MudAreaEffect (1)"),
+                new SceneLoader("D01Z05S03_DECO", "MIDDLEGROUND/BeforePlayer/PoolPiece")),
+            new LiquidModifier())
+        #endregion Liquid
 
         
     ];

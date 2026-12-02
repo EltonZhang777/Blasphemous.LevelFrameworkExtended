@@ -1,0 +1,24 @@
+{
+  "additions": [
+    {
+      "type": "Liquid-Mud of TheHolyLand",
+      "id": "liquid_mud",
+      "position": {
+        "x": -90,
+        "y": 8,
+        "z": 0
+      }
+    },
+    {
+      "type": "Liquid-Water of Cistern",
+      "id": "liquid_water",
+      "position": {
+        "x": -84,
+        "y": 8,
+        "z": 0
+      }
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}
