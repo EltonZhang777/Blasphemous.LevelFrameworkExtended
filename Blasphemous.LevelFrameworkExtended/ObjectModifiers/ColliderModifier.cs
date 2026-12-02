@@ -16,7 +16,7 @@ public class ColliderModifer : FillableObjectModifier, IModifier
     /// For droppable platforms, choose layer "OneWayDown"
     /// </summary>
     private readonly string _layer;
-    private readonly float _angle;
+    private readonly float _angleDegrees;
 
     /// <summary>
     /// Specify the size of the collider (offset set to zero)
@@ -37,12 +37,10 @@ public class ColliderModifer : FillableObjectModifier, IModifier
     /// <summary>
     /// Specify the size, offset, and local Z rotation of a separate collider
     /// </summary>
-    public ColliderModifer(string layer, Vector2 size, Vector2 offset, float angle)
+    public ColliderModifer(string layer, Vector2 size, Vector2 offset, float angleDegrees)
+        : this(layer, size, offset)
     {
-        _size = size;
-        _offset = offset;
-        _layer = layer;
-        _angle = angle;
+        _angleDegrees = angleDegrees;
     }
 
     /// <summary>
@@ -55,14 +53,23 @@ public class ColliderModifer : FillableObjectModifier, IModifier
         obj.name = $"{data.id}";
         obj.layer = LayerMask.NameToLayer(_layer);
         GameObject colliderObject = obj;
-        if (!Mathf.Approximately(_angle, 0f))
+        if (!Mathf.Approximately(_angleDegrees, 0f))
         {
             foreach (Collider2D existing in obj.GetComponents<Collider2D>())
                 existing.enabled = false;
 
-            colliderObject = new GameObject($"{data.id}_Collider");
-            colliderObject.transform.SetParent(obj.transform, false);
-            colliderObject.transform.localRotation = Quaternion.Euler(0f, 0f, _angle);
+            Transform existingCollider = obj.transform.Find($"{data.id}_Collider");
+            if (existingCollider == null)
+            {
+                colliderObject = new GameObject($"{data.id}_Collider");
+                colliderObject.transform.SetParent(obj.transform, false);
+            }
+            else
+            {
+                colliderObject = existingCollider.gameObject;
+            }
+
+            colliderObject.transform.localRotation = Quaternion.Euler(0f, 0f, _angleDegrees);
             colliderObject.layer = obj.layer;
         }
 
