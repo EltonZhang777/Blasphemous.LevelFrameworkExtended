@@ -58,15 +58,15 @@ public class ColliderModifer : FillableObjectModifier, IModifier
             foreach (Collider2D existing in obj.GetComponents<Collider2D>())
                 existing.enabled = false;
 
-            Transform existingCollider = obj.transform.Find($"{data.id}_Collider");
-            if (existingCollider == null)
+            Transform existingColliderTransform = obj.transform.Find($"{data.id}_Collider");
+            if (existingColliderTransform == null)
             {
                 colliderObject = new GameObject($"{data.id}_Collider");
                 colliderObject.transform.SetParent(obj.transform, false);
             }
             else
             {
-                colliderObject = existingCollider.gameObject;
+                colliderObject = existingColliderTransform.gameObject;
             }
 
             colliderObject.transform.localRotation = Quaternion.Euler(0f, 0f, _angleDegrees);
