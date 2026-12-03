@@ -1,0 +1,15 @@
+{
+  "additions": [
+    {
+      "type": "background-roofts-spritesheet-1",
+      "id": "test_levelobject_1",
+      "position": {
+        "x": -80.0,
+        "y": 10,
+        "z": 0
+      }
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}
