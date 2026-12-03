@@ -73,15 +73,6 @@
       }
     },
     {
-      "type": "spikes-wasteland",
-      "id": "test_levelobject_009",
-      "position": {
-        "x": -54,
-        "y": 10.5,
-        "z": 0
-      }
-    },
-    {
       "type": "spikes-wasteland-inside-house",
       "id": "test_levelobject_010",
       "position": {
@@ -627,33 +618,6 @@
       "position": {
         "x": -24,
         "y": 30.5,
-        "z": 0
-      }
-    },
-    {
-      "type": "platform-solid-Church1",
-      "id": "test_levelobject_071",
-      "position": {
-        "x": -102,
-        "y": 35.5,
-        "z": 0
-      }
-    },
-    {
-      "type": "platform-solid-Church2",
-      "id": "test_levelobject_072",
-      "position": {
-        "x": -96,
-        "y": 35.5,
-        "z": 0
-      }
-    },
-    {
-      "type": "platform-solid-Church3",
-      "id": "test_levelobject_073",
-      "position": {
-        "x": -90,
-        "y": 35.5,
         "z": 0
       }
     },
@@ -1517,15 +1481,6 @@
       "id": "test_levelobject_169",
       "position": {
         "x": -102,
-        "y": 70.5,
-        "z": 0
-      }
-    },
-    {
-      "type": "platform-圣三一",
-      "id": "test_levelobject_170",
-      "position": {
-        "x": -96,
         "y": 70.5,
         "z": 0
       }

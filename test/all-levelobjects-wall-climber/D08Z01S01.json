@@ -10,15 +10,6 @@
       }
     },
     {
-      "type": "platform-三结秘舌-纵置",
-      "id": "test_levelobject_2",
-      "position": {
-        "x": -73.333,
-        "y": 10,
-        "z": 0
-      }
-    },
-    {
       "type": "WallClimber-Mountain2",
       "id": "test_levelobject_3",
       "position": {
