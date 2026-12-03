@@ -639,11 +639,15 @@ public class LevelFrameworkExtended : BlasMod
 
         #region Liquid
         new LevelObject("Liquid-Mud of TheHolyLand",
-            new SceneLoader("D01Z01S02_DECO", "MIDDLEGROUND/{0}/Mud/forest-spritesheet_34 (8)"),
-            new NoModifier("Liquid-Mud of TheHolyLand")),
+            new CompositeLoader(
+                new SceneLoader("D01Z01S02_LOGIC", "TRAPS/MudAreaEffect (2)"),
+                new SceneLoader("D01Z01S02_DECO", "MIDDLEGROUND/{0}/Mud/forest-spritesheet_34 (8)")),
+            new LiquidModifier()),
         new LevelObject("Liquid-Water of Cistern",
-            new SceneLoader("D01Z05S03_DECO", "MIDDLEGROUND/BeforePlayer/PoolPiece"),
-            new NoModifier("Liquid-Water of Cistern")),
+            new CompositeLoader(
+                new SceneLoader("D01Z05S03_LOGIC", "TRAPS/MudAreaEffect (1)"),
+                new SceneLoader("D01Z05S03_DECO", "MIDDLEGROUND/BeforePlayer/PoolPiece")),
+            new LiquidModifier()),
         #endregion Liquid
         
         #region Chest And Collectible

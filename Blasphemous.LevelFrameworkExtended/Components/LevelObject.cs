@@ -1,6 +1,7 @@
 using Blasphemous.Framework.Levels;
 using Blasphemous.Framework.Levels.Loaders;
 using Blasphemous.Framework.Levels.Modifiers;
+using Blasphemous.LevelFrameworkExtended.ObjectLoaders;
 using Blasphemous.ModdingAPI;
 using System.Collections;
 using UnityEngine;
@@ -37,8 +38,8 @@ internal class LevelObject(string id, ILoader loader, IModifier modifier)
         /// <summary>Runs the wrapped loader and tracks active scene loads.</summary>
         public IEnumerator Apply()
         {
-            bool isSceneLoader = inner is SceneLoader;
-            if (isSceneLoader)
+            bool loadsSceneObject = inner is SceneLoader || inner is CompositeLoader;
+            if (loadsSceneObject)
                 IsLoadingSceneObject = true;
 
             try
@@ -47,7 +48,7 @@ internal class LevelObject(string id, ILoader loader, IModifier modifier)
             }
             finally
             {
-                if (isSceneLoader)
+                if (loadsSceneObject)
                     IsLoadingSceneObject = false;
             }
         }
