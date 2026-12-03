@@ -4,40 +4,46 @@
 
 ## 结论
 
-2026-12-02 在 `D08Z01S01` 使用八平台夹具完成玩家实机验证。玩家确认八个平台的外观、站立、下落/下穿全部正常；`Theborder2` 自动往返移动；`Garden2` 碰撞只覆盖可见行走面；无可见异常或崩溃。启动证据与玩家观察分开记录。八个平台源码与夹具已绑定到最终分支；最终合并二进制尚未再次实机 smoke，因此本记录对 #31 的结论是 `PARTIAL`：除最终二进制复测外，没有已知功能缺口。
+2026-12-03 在 `D08Z01S01` 使用八平台夹具完成最终合并二进制的玩家实机复测。玩家确认八个平台的外观、站立、下落/下穿全部正常；`Theborder2` 自动往返移动；`Garden2` 碰撞只覆盖可见行走面；无可见异常或崩溃。启动状态为 `mod_loaded` / `ready`，八个 creator 全部注册并成功加载，日志未发现目标平台异常。启动证据与玩家观察分开记录。本记录对 #31 的结论是 `PASS`；除玩家未提供逐对象截图这一证据粒度限制外，没有已知功能或启动缺口。
 
 ## 验证输入
 
 - Worktree：`C:\Users\28090\Documents\GitHub\Blasphemous.LevelFrameworkExtended\.wt\issue-19-worker-4`
 - 分支：`issue-19-ticket-31`
-- 实机验证 HEAD（合并前）：`6c54e2ba1182f0e6e79c7afab6a979ef0d67b167`
+- 最终实机验证代码 HEAD：`f9d4e28c07a0143f425e20fd946e34481dd842a8`
+- 早前实机验证 HEAD（合并前）：`6c54e2ba1182f0e6e79c7afab6a979ef0d67b167`
 - 合并基线代码 HEAD：`61169fd662a2ddc07ac338b41a397347db134be8`（`merge: sync ticket 31 with PR 14 integration base`）
-- PR HEAD：使用当前 `issue-19-ticket-31` 分支最终提交；精确 40 位 SHA 由 issue/PR 交接记录，不在本文档内重复硬编码
+- PR HEAD：本记录更新前为 `f9d4e28c07a0143f425e20fd946e34481dd842a8`；文档补录后的最终精确 40 位 SHA 由 issue/PR 交接记录
 - 集成分支基线：`origin/codex/pr-14-new-object-bf-jondo` = `b7d3e3746f11329b03eda184c334e49651980a61`，已包含最新 `origin/dev` = `cbc45d1695c478c70ae815e87359bb40ef96f4dc`
-- Debug 插件：`LevelFrameworkExtended.dll`，32768 bytes，SHA-256 `CD53E9432282F75DAA968F6279622BB516258635AEE86B941F99278309A21CFC`
+- 最终 Debug 插件：`Modding/plugins/LevelFrameworkExtended.dll`，81920 bytes，SHA-256 `63ACFBA17368A27FC785EA51B3D6B4645E2F81F69D2D528F2F5954D76036B387`
+- 早前 Debug 插件：32768 bytes，SHA-256 `CD53E9432282F75DAA968F6279622BB516258635AEE86B941F99278309A21CFC`
 - 夹具：`test/all-levelobjects-droppable-platforms/D08Z01S01.json`，Git blob `deb7b466c8a1fbdaede9881cebdce86217fdac0d`；工作树 CRLF 文件 1536 bytes，SHA-256 `FCBA824A582F56AADA79ACF579EDDBD1B8CDDB93D5C737E8EAD5C5125276C40E`
 - Profile：`C:\Users\28090\Desktop\Games\Games\versions_of_blasphemous_1\渎神_mod测试_开发中mod`
 - Profile 夹具：`Modding/levels/Level Framework Extended/D08Z01S01.json`，LF 文件 1458 bytes，SHA-256 `C13653071D2D7C7874BE862B8A9E6DD02DB770F7B6738882CE5688A6D9C0CFF1`；与仓库夹具的 Git blob 相同，JSON 语义逐项一致，仅工作树换行不同
-- Test session：`044398b1407c43b996290fdf0e3f0b84`
-- 进程：PID `29496`，启动于 2026-12-02 19:24:48（Asia/Shanghai）
+- 最终 Test session：`007393404e684374a1537a307027e618`
+- 早前 Test session：`044398b1407c43b996290fdf0e3f0b84`
 
-夹具不在 CLI 构建包内；CLI 部署包只包含插件、依赖和 D01/D04/D17 的 level edits。`D08Z01S01.json` 是按测试计划单独放入 profile 的测试夹具。测试时使用的项目内副本已移到 `.tmp/droppable-platforms-local-fixture-backup-20261203.json`，仓库只保留根目录的既有夹具；两者的 Git blob 相同。
+夹具不在 CLI 构建包内；CLI 部署包只包含插件、依赖和 D01/D04/D17 的 level edits。`D08Z01S01.json` 是按测试计划单独放入 profile 的测试夹具。测试时使用的项目内副本已移到 `.tmp/droppable-platforms-local-fixture-backup-20261203.json`，仓库只保留根目录的既有夹具；两者的 Git blob 相同。最终复测完成后，profile 已恢复原有 7-door D08 夹具，SHA-256 为 `2CB6C250F68325B32759D425035819D2E6E1B5A84A3176C9D556E5C170AC1CB8`。
 
 ## 启动证据
+
+最终复测 session `007393404e684374a1537a307027e618`：
 
 - 快照状态：`complete`
 - 捕获条件：`process_exited`
 - 进程状态：`exited`
 - Startup state：`mod_loaded`
 - Ready state：`ready`
-- BepInEx 日志：381 行，31409 bytes，SHA-256 `9D3B771ABA678A8BC43E843CADA58AB8933D67A6B0B43FECC15BA561C4695AFC`
-- Unity 日志：959 行，49859 bytes，SHA-256 `45D082D704120B98865985EA2815C67E46577D9C5F95CCF8480632CD3B4359E2`
+- BepInEx 日志：549 行，43692 bytes，SHA-256 `7A63828FEB65F2A506140864BA764B68265363A5527F97DC79B47B7D78EC2011`
+- Unity 日志：1073 行，60539 bytes，SHA-256 `739C2B563E1F9703AFB73A3A2AD384E2FC16CFDBEB0B0ADCEF71036FC19D07CA`
 - BepInEx 第 25 行：`Loading [Level Framework Extended 0.1.0]`
 - BepInEx 第 44 行：`Registering mod: Blasphemous.LevelFrameworkExtended (0.1.0)`
-- BepInEx 第 95-102 行：八个平台 creator 全部注册
-- BepInEx 第 187-195 行：八个平台全部成功加载
-- BepInEx 第 248-252 行：`D08Z01S01` 加载并激活
-- BepInEx 第 262 行：`LoadSnapShot -- NO DATA FOR platform-droppable-Theborder2`，首次加载无持久化数据，属正常提示
+- BepInEx 第 144-151 行：八个平台 creator 全部注册
+- BepInEx 第 396-404 行：八个平台全部成功加载
+- BepInEx 第 457-472 行：`D08Z01S01` 加载并激活；`platform-droppable-Theborder2` 首次加载无持久化数据
+- 日志未发现 `StraightMovingPlatform` 异常、`NullReferenceException` 或 `CameraAssistedPan` 异常
+
+早前合并前 smoke 的启动证据保留如下：session `044398b1407c43b996290fdf0e3f0b84`，Startup state `mod_loaded`、Ready state `ready`；BepInEx 日志 381 行、31409 bytes、SHA-256 `9D3B771ABA678A8BC43E843CADA58AB8933D67A6B0B43FECC15BA561C4695AFC`；Unity 日志 959 行、49859 bytes、SHA-256 `45D082D704120B98865985EA2815C67E46577D9C5F95CCF8480632CD3B4359E2`。
 
 ## 最终 HEAD 绑定与集成
 
@@ -59,7 +65,7 @@
 | Debug 碰撞证据日志 | `OnLevelLoaded` 内局部 `#if DEBUG` | 验收后已移除 | 证据已留档；不改变八个平台行为 |
 | CameraAssistedPan 防护 | 空字段 prefix | `IsLoadingSceneObject` prefix | 实现不同，防护窗口等价 |
 
-因此，玩家对八个平台外观、站立、下穿和 `Theborder2` 往返移动的观察可以绑定到相同的平台注册、modifier 和夹具；验收完成后移除了仅用于采集碰撞数值的 Debug logger，并删除项目内重复夹具。最终合并后的二进制没有再次启动游戏做第二轮实机 smoke，见“证据限制”。
+因此，玩家对八个平台外观、站立、下穿和 `Theborder2` 往返移动的观察可以绑定到相同的平台注册、modifier 和夹具；验收完成后移除了仅用于采集碰撞数值的 Debug logger，并删除项目内重复夹具。随后又以最终合并代码 `f9d4e28c07a0143f425e20fd946e34481dd842a8` 构建并部署 DLL `63ACFBA1...36B387`，完成本轮最终实机复测；文档补录只改变验证记录，不改变已复测的插件代码。
 
 ## 碰撞记录
 
@@ -80,7 +86,7 @@
 
 ## 玩家观察
 
-本轮玩家以“测试项全部通过”确认以下清单；未报告任何单项例外或可见崩溃。该确认覆盖八个对象的外观、站立、下落/下穿，以及 `Theborder2` 和 `Garden2` 的两个专项检查。
+最终复测中，玩家以“全部通过”确认以下清单；用户同时明确要求在其批准前不得合并 PR #48。该确认覆盖八个对象的外观、站立、下落/下穿，以及 `Theborder2` 和 `Garden2` 的两个专项检查。
 
 | 对象 | 外观 | 站立 | 下落/下穿 | 备注 |
 |---|---|---|---|---|
@@ -95,10 +101,9 @@
 
 本轮 session 的玩家原话记录：
 
-- “测试项全部通过。未关闭游戏”
-- “我已手动关闭，可采集，继续任务”
+- “全部通过，但在我明确批准前暂不合并 PR”
 
-早前同分支轮次还报告过“8个平台的碰撞箱，可下落和其他交互等全部正常。”该句只作为历史背景，不作为本轮 session `044398b1407c43b996290fdf0e3f0b84` 的证据。
+早前 session `044398b1407c43b996290fdf0e3f0b84` 报告过“测试项全部通过。未关闭游戏”，更早轮次还报告过“8个平台的碰撞箱，可下落和其他交互等全部正常。”这些只作为历史背景；最终结论以 session `007393404e684374a1537a307027e618` 的复测为准。
 
 ## 日志诊断
 
@@ -113,7 +118,7 @@
 
 - #30 的实现决策要求 `Theborder2` 使用 `NoModifier`；本实现改用 `MovingPlatformModifier`。源平台 `GEO_BlockOWD_Moving4` 的 `StartRunning=0`，原场景由外部 lever 调用 `Use()` 启动。Modifier 只恢复被 `MovingPlatformDestination.Update()` 禁用的目的地节点、设置唯一 ID 并调用一次 `Use()`，不添加 collider；日志确认 collider 数量仍为 1。
 - 合并前使用 `CameraAssistedPan_DestroyBeforeStart_Patch`：仅当 `CameraManager`、`ProCamera2D` 或 `CameraPlayerOffset` 为空时跳过 `OnDestroy`，用于临时场景对象在 `Start()` 前被销毁的情况；字段完整的正常对象仍执行原 `OnDestroy`。最终 HEAD 改用集成分支的 `CameraAssistedPan_OnDestroy_Patch`，只在 `LevelObject.IsLoadingSceneObject` 为 true 时跳过 `OnDestroy`；两者都覆盖临时场景卸载窗口，最终实现不再读取三个私有字段。
-- `MovingPlatformModifier` 与合并前的相机空字段 patch 已通过玩家实机验收，且未改变八个 registration 的 collider 数量。最终 HEAD 的相机 patch 换成集成分支实现后尚未再次实机 smoke；该实现仍需在最终二进制审核中保留为未复测边界。
+- `MovingPlatformModifier` 和最终相机 patch 均已随最终合并二进制通过本轮玩家实机复测，且未改变八个 registration 的 collider 数量。
 
 ## 证据日志审批记录
 
@@ -155,8 +160,14 @@ dotnet test test\BloodPlatformGraph.Tests\BloodPlatformGraph.Tests.csproj --conf
 - 测试：沙箱内 VSTest 在 90 秒内无法连接 testhost；测试仅解析内存图数据，不访问外部服务或用户数据。按仓库规范在普通非管理员 PowerShell（沙箱外）重跑，`BloodPlatformGraph.Tests` 33 项全部通过，0 failed、0 skipped。
 - 审查清理：删除任务期 Debug evidence logger（避免正常 D08 Debug 运行产生 8 条假 `missing_object` 错误），并删除项目内重复夹具；平台注册、`MovingPlatformModifier` 和根夹具未改变。
 
+2026-12-03 在最终实机代码 HEAD `f9d4e28c07a0143f425e20fd946e34481dd842a8` 上复跑：
+
+- Debug 构建：`0 errors`，6 个 `NU1900` 网络源不可达警告；DLL 81920 bytes，SHA-256 `63ACFBA17368A27FC785EA51B3D6B4645E2F81F69D2D528F2F5954D76036B387`，与最终部署并实机通过的 DLL 相同。
+- Release 构建：`0 errors`，6 个 `NU1900` 网络源不可达警告；DLL 79872 bytes，SHA-256 `500770A7343250A6E9D0621D6D3DC7C803D0755200D01E94AEF00C5B939BD289`。
+- 沙箱内 VSTest 仍在 90 秒后因无法连接 testhost 中止；按仓库规范在普通非管理员 PowerShell（沙箱外）重跑后，`BloodPlatformGraph.Tests` 33 passed、0 failed、0 skipped，用时 29 ms。
+
 ## 证据限制
 
 - 玩家观察是整体确认，未提供逐对象的单独文字描述或截图；本记录如实把该整体确认映射到八行，不把启动日志当作视觉或下穿证据。
 - 碰撞数值来自 Debug 日志和注册代码；`Theborder2` 的往返移动和 `Garden2` 的可见表面边界由玩家观察确认，不能由日志单独证明。
-- 实机验证发生在合并前的 `6c54e2b`。最终分支在 `61169fd` 合并了目标分支的 dev 架构，并把相机防护从空字段 prefix 换成 `IsLoadingSceneObject` prefix；八个平台注册、modifier 和夹具 blob 相同，但最终合并二进制尚未再次启动游戏验证。该缺口必须在 #31 或 PR 审核中明确保留，不能把旧 session 当作最终二进制的 smoke 证据。
+- 最终 smoke 使用代码 HEAD `f9d4e28c07a0143f425e20fd946e34481dd842a8` 构建的 DLL `63ACFBA17368A27FC785EA51B3D6B4645E2F81F69D2D528F2F5954D76036B387`。之后只补录本文档；若文档提交后的最终 HEAD 构建产生不同 DLL 哈希，应以 issue/PR 记录的最新构建证据为准并重新核对。
