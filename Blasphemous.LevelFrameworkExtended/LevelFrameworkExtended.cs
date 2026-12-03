@@ -730,7 +730,7 @@ public class LevelFrameworkExtended : BlasMod
             new NoModifier("Door-Church")),
         new LevelObject("Door-stone",
             new SceneLoader("D01BZ09S01_DECO", "MIDDLEGROUND/AfterPlayer/Gameplay/Doors"),
-            new DoorObjectModifier("Door-stone",
+            new CenteredColliderModifier("Door-stone",
                 new[]
                 {
                     new Rect(-405.375f, -41.3125f, 1.1875f, 1.375f)
@@ -739,7 +739,7 @@ public class LevelFrameworkExtended : BlasMod
                 "pilgrims-hide-out-spritesheet_3@-404.25,-42.8125")),
         new LevelObject("Door-brotherhood",
             new SceneLoader("D01Z01S07_DECO", "MIDDLEGROUND/AfterPlayer/Gameplay/Doors"),
-            new DoorObjectModifier("Door-brotherhood",
+            new CenteredColliderModifier("Door-brotherhood",
                 new Rect[0],
                 new[]
                 {
@@ -757,7 +757,7 @@ public class LevelFrameworkExtended : BlasMod
                 "brotherhood-entrance-spritesheet_0@-803.8125,13.09375")),
         new LevelObject("Door-aerbeiluo",
             new SceneLoader("D01Z02S01_DECO", "MIDDLEGROUND/AfterPlayer/Gameplay/Doors"),
-            new DoorObjectModifier("Door-aerbeiluo",
+            new CenteredColliderModifier("Door-aerbeiluo",
                 new[]
                 {
                     new Rect(-492.71875f, 14.25f, 5.34375f, 1.5625f)
@@ -768,7 +768,7 @@ public class LevelFrameworkExtended : BlasMod
                 "village-sprite-sheet_17 (1)@-488.6875,12.71875")),
         new LevelObject("Door-inner-aerbeiluo",
             new SceneLoader("D01Z02S02_DECO", "MIDDLEGROUND/AfterPlayer/Gameplay/Doors"),
-            new DoorObjectModifier("Door-inner-aerbeiluo",
+            new CenteredColliderModifier("Door-inner-aerbeiluo",
                 new[]
                 {
                     new Rect(-490.284f, 13.0625f, 1.375f, 2.5f)
@@ -777,7 +777,7 @@ public class LevelFrameworkExtended : BlasMod
                 "village-inside-house-spritesheet_13@-486.78125,11.1875")),
         new LevelObject("Door-wallhole",
             new SceneLoader("D01Z02S02_DECO", "MIDDLEGROUND/AfterPlayer/WallHole"),
-            new DoorObjectModifier("Door-wallhole",
+            new CenteredColliderModifier("Door-wallhole",
                 new[]
                 {
                     new Rect(-471.123f, -3f, 1.625f, 1.814f)
@@ -786,7 +786,7 @@ public class LevelFrameworkExtended : BlasMod
                 "village-inside-house-spritesheet_30@-470.3125,-3.78125")),
         new LevelObject("Door-aerbeiluo2",
             new SceneLoader("D01Z02S03_DECO", "MIDDLEGROUND/AfterPlayer/Gameplay/Doors"),
-            new DoorObjectModifier("Door-aerbeiluo2",
+            new CenteredColliderModifier("Door-aerbeiluo2",
                 new[]
                 {
                     new Rect(-472.5938f, 20.85f, 5.3126f, 1.4f)
@@ -796,7 +796,7 @@ public class LevelFrameworkExtended : BlasMod
                 "village-sprite-sheet_18@-468.03125,19.5")),
         new LevelObject("Door-地下",
             new SceneLoader("D01Z02S03_DECO", "MIDDLEGROUND/AfterPlayer/Gameplay/Doors"),
-            new DoorObjectModifier("Door-地下",
+            new CenteredColliderModifier("Door-地下",
                 new[]
                 {
                     new Rect(-472.5938f, 13.2f, 5.3126f, 1.1125f)

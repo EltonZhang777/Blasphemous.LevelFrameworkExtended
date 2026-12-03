@@ -5,24 +5,24 @@ using UnityEngine;
 namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers;
 
 /// <summary>
-/// Centers a door group and adds static collision for its solid areas
+/// Centers a grouped object and adds static collision for its solid areas
 /// </summary>
-public class DoorObjectModifier : IModifier
+public class CenteredColliderModifier : IModifier
 {
     private readonly CenterObjectModifier _center;
     private readonly Rect[] _solidAreas;
     private readonly Vector2[][] _solidPolygons;
 
     /// <summary>
-    /// Creates a door modifier with solid areas in the source object's local space
+    /// Creates a centered collider modifier with solid areas in the source object's local space
     /// </summary>
-    public DoorObjectModifier(string name, Rect[] solidAreas, params string[] children)
+    public CenteredColliderModifier(string name, Rect[] solidAreas, params string[] children)
         : this(name, solidAreas, new Vector2[][] { }, children) { }
 
     /// <summary>
-    /// Creates a door modifier with rectangular and polygonal solid areas in the source object's local space
+    /// Creates a centered collider modifier with rectangular and polygonal solid areas in the source object's local space
     /// </summary>
-    public DoorObjectModifier(string name, Rect[] solidAreas, Vector2[][] solidPolygons, params string[] children)
+    public CenteredColliderModifier(string name, Rect[] solidAreas, Vector2[][] solidPolygons, params string[] children)
     {
         _center = new CenterObjectModifier(name, children);
         _solidAreas = solidAreas;
