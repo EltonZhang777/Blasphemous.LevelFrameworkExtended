@@ -55,9 +55,9 @@
 - `CameraAssistedPanPatches.cs` 采用集成分支的 `CameraAssistedPan_OnDestroy_Patch`；它用 `LevelObject.IsLoadingSceneObject` 在临时场景对象加载期间跳过 `OnDestroy`。合并前的空字段 prefix 已由该实现取代，没有同时保留两个 Harmony patch。
 - 其余 `empty`、`BloodPlatformGraph`、`FaithPlatform` 和测试夹具变化全部按目标分支保留。
 
-最终 HEAD 与实机验证 HEAD 的源码绑定：
+合并前实机 HEAD 与集成分支基线的源码绑定：
 
-| 证据项 | 实机验证 HEAD `6c54e2b` | 最终代码 HEAD `61169fd` | 结论 |
+| 证据项 | 合并前实机 HEAD `6c54e2b` | 集成分支基线 `61169fd` | 结论 |
 |---|---|---|---|
 | 六个修正注册块（Verdical-Graveryard、Theborder、Theborder2、Garden、Garden2、Garden-1） | 存在 | 存在，逐块文本一致 | 相同 |
 | `MovingPlatformModifier.cs` | blob `96eeb25de905d2a6c5e5ad8160a787f2b3f1b3f5` | 同 blob | 相同 |
@@ -72,7 +72,7 @@
 玩家实机验证时，Debug 构建在进入 `D08Z01S01` 后记录以下数据。所有对象均为一个启用的 `BoxCollider2D`，`trigger=False`，layer `13`（`OneWayDown`）。
 
 | 对象（日志名） | 类型 ID | 位置 | active/total | size | offset |
-|---|---|---|---:|---|---|
+|---|---|---|---|---|---|
 | `test_levelobject_1` | `platform-droppable-library` | `(-100, 10, 0)` | 1/1 | `(2, 1)` | `(0, -0.3)` |
 | `test_levelobject_2` | `platform-droppable-brotherhood` | `(-60, 10, 0)` | 1/1 | `(2, 1)` | `(0, -0.3)` |
 | `platform-droppable-Verdical-Graveryard` | 同左 | `(-20, 10, 0)` | 1/1 | `(2, 1)` | `(0, 0.5)` |
