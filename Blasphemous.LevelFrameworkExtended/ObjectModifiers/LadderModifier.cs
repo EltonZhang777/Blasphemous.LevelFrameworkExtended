@@ -8,18 +8,37 @@ namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers;
 /// <summary>
 /// Modifier for ladders
 /// </summary>
-public class LadderModifier : FillableObjectModifier, IModifier
+public class LadderModifier : FillableObjectModifier, IModifier, IPropertiesContract
 {
     private readonly float _segmentLength;
 
     /// <summary>
     /// Destroys original SpriteRender, 
     /// then creates a series of SpriteRenderers for each segment of the ladder, 
-    /// before creating the one actual hitbox
+    /// before creating the one actual hitbox.
+    /// This overload parses the properties itself and exists for callers that do not go through
+    /// the registration path.
     /// </summary>
     public void Apply(GameObject obj, ObjectData data)
     {
-        LadderProperties props = LadderProperties.Parse(data.properties);
+        PropertiesParseResult parsed = PropertiesParser.Parse(data.properties);
+        PropertiesDiagnosticLog.Report(data.id, parsed.Diagnostics);
+        Apply(obj, data, parsed);
+    }
+
+    /// <summary>
+    /// Destroys original SpriteRender, 
+    /// then creates a series of SpriteRenderers for each segment of the ladder, 
+    /// before creating the one actual hitbox, using already parsed properties.
+    /// </summary>
+    /// <param name="obj">The loaded object to modify.</param>
+    /// <param name="data">The level data of the object.</param>
+    /// <param name="parsed">Pairs produced by <see cref="PropertiesParser"/> before this call.</param>
+    public void Apply(GameObject obj, ObjectData data, PropertiesParseResult parsed)
+    {
+        PropertiesBindResult<LadderProperties> bound = PropertiesBinder.Bind<LadderProperties>(parsed);
+        PropertiesDiagnosticLog.Report(data.id, bound.Diagnostics);
+        LadderProperties props = bound.Value ?? new LadderProperties();
 
         obj.name = $"LadderTrigger_{data.id}";
         obj.layer = LayerMask.NameToLayer("Ladder");

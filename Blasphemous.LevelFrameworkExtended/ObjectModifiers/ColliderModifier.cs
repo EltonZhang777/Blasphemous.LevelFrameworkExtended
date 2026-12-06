@@ -8,7 +8,7 @@ namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers;
 /// <summary>
 /// Modifier for solid objects that cannot be passed by TPO
 /// </summary>
-public class ColliderModifer : FillableObjectModifier, IModifier
+public class ColliderModifer : FillableObjectModifier, IModifier, IPropertiesContract
 {
     /// <summary>
     /// The layer of the collider. 
@@ -44,11 +44,28 @@ public class ColliderModifer : FillableObjectModifier, IModifier
     }
 
     /// <summary>
-    /// Adds a collider component and sets the layer to `Floor`
+    /// Adds a collider component and sets the layer to `Floor`.
+    /// This overload parses the properties itself and exists for callers that do not go through
+    /// the registration path.
     /// </summary>
     public void Apply(GameObject obj, ObjectData data)
     {
-        FillableProperties props = FillableProperties.Parse(data.properties);
+        PropertiesParseResult parsed = PropertiesParser.Parse(data.properties);
+        PropertiesDiagnosticLog.Report(data.id, parsed.Diagnostics);
+        Apply(obj, data, parsed);
+    }
+
+    /// <summary>
+    /// Adds a collider component and sets the layer to `Floor`, using already parsed properties.
+    /// </summary>
+    /// <param name="obj">The loaded object to modify.</param>
+    /// <param name="data">The level data of the object.</param>
+    /// <param name="parsed">Pairs produced by <see cref="PropertiesParser"/> before this call.</param>
+    public void Apply(GameObject obj, ObjectData data, PropertiesParseResult parsed)
+    {
+        PropertiesBindResult<FillableProperties> bound = PropertiesBinder.Bind<FillableProperties>(parsed);
+        PropertiesDiagnosticLog.Report(data.id, bound.Diagnostics);
+        FillableProperties props = bound.Value ?? new FillableProperties();
 
         obj.name = $"{data.id}";
         obj.layer = LayerMask.NameToLayer(_layer);
