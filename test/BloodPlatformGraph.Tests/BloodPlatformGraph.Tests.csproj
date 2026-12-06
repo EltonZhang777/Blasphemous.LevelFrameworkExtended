@@ -31,4 +31,10 @@
              Link="PropertiesBinder.cs" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\properties-contract-d08z01s01\D08Z01S01.json"
+          Link="fixtures\D08Z01S01.json"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
