@@ -1,10 +1,12 @@
 using Blasphemous.Framework.Levels;
 using Blasphemous.Framework.Levels.Loaders;
 using Blasphemous.Framework.Levels.Modifiers;
+using Blasphemous.ModdingAPI;
 using System.Collections;
 using System.Collections.Generic;
 using Framework.Managers;
 using Gameplay.GameControllers.Enemies.Framework.IA;
+using Gameplay.GameControllers.Enemies.MeltedLady.Attack;
 using Gameplay.GameControllers.Entities;
 using Tools.Level.Layout;
 using UnityEngine;
@@ -51,7 +53,7 @@ internal static class EnemySpawnObjects
         new LevelObject("enemy-EN23", new SceneLoader("D05Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (3)"), new EnemySpawnModifier("FlyingPortrait", 0.10f)),
         new LevelObject("enemy-EN24", new SceneLoader("D01BZ01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (6)"), new EnemySpawnModifier("ShieldMaiden", 0.10f)),
         new LevelObject("enemy-EN26", new SceneLoader("D04Z02S05_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("ViciousDasher", 0.10f)),
-        new LevelObject("enemy-EN27", new SceneLoader("D02Z03S06_LOGIC", "CHARACTERS/ENEMIES/SPAWN (6)"), new EnemySpawnModifier("MeltedLady", 0.18f)),
+        new LevelObject("enemy-EN27", new SceneLoader("D02Z03S06_LOGIC", "CHARACTERS/ENEMIES/SPAWN (6)"), new MeltedLadySpawnModifier("MeltedLady", 0.18f)),
         new LevelObject("enemy-EN28", new SceneLoader("D02Z01S03_LOGIC", "CHARACTERS/ENEMIES/SPAWN (3)"), new EnemySpawnModifier("UndergroundCaveSwimmer", 0.10f)),
         new LevelObject("enemy-EN29", new SceneLoader("D04Z01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("CowardTrapper", 0.10f)),
         new LevelObject("enemy-EN31", new SceneLoader("D06Z01S06_LOGIC", "CHARACTERS/ENEMIES/SPAWN (6)"), new EnemySpawnModifier("LanceAngel", 0.94f)),
@@ -60,7 +62,7 @@ internal static class EnemySpawnObjects
         new LevelObject("enemy-EV01", new SceneLoader("D02Z01S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("FlagellantVariant_B", 1.83f)),
         new LevelObject("enemy-EV02", new SceneLoader("D04Z02S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (1)"), new EnemySpawnModifier("AcolyteVariant_B", 1.78f)),
         new LevelObject("enemy-EV03", new SceneLoader("D01BZ01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (17)"), new EnemySpawnModifier("BellGhostVariant_B", 0.10f)),
-        new LevelObject("enemy-EV05", new SceneLoader("D05Z01S06", "CHARACTERS/ENEMIES/SPAWN (7)"), new EnemySpawnModifier("HeadThrower", 0.34f)), // target summoned by HeadThrower
+        new LevelObject("enemy-EV05", new SceneLoader("D05Z01S06_LOGIC", "CHARACTERS/ENEMIES/SPAWN (7)"), new EnemySpawnModifier("HeadThrower", 0.34f)), // target summoned by HeadThrower
         new LevelObject("enemy-EV08", new SceneLoader("D01Z01S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (8)"), new EnemySpawnModifier("MudCrawler", 0.10f)),
         new LevelObject("enemy-EV10", new SceneLoader("D01Z01S01_LOGIC", "ENEMIES/SPAWN (15)"), new EnemySpawnModifier("WheelCarrier", 0.11f)),
         new LevelObject("enemy-EV11", new SceneLoader("D01Z01S01_LOGIC", "ENEMIES/SPAWN"), new EnemySpawnModifier("Fool", 0.12f)),
@@ -69,7 +71,7 @@ internal static class EnemySpawnObjects
         new LevelObject("enemy-EV14", new SceneLoader("D02Z03S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("Chime Ringer", 0.10f)),
         new LevelObject("enemy-EV15", new SceneLoader("D02Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("WallEnemySnow", 0.70f)),
         new LevelObject("enemy-EV17", new SceneLoader("D03Z01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN_PATROLLING (3)"), new EnemySpawnModifier("PatrollingFlyingEnemy", 0.10f)),
-        new LevelObject("enemy-EV18", new SceneLoader("D05Z01S07_LOGIC", "CHARACTERS/ENEMIES/SPAWN (4)"), new EnemySpawnModifier("InkLady", 0.18f)),
+        new LevelObject("enemy-EV18", new SceneLoader("D05Z01S07_LOGIC", "CHARACTERS/ENEMIES/SPAWN (4)"), new MeltedLadySpawnModifier("InkLady", 0.18f)),
         new LevelObject("enemy-EV19", new SceneLoader("D09BZ01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (1)"), new EnemySpawnModifier("LionHead", 0.15f)),
         new LevelObject("enemy-EV20", new SceneLoader("D05Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("GoldenCorpse", 0.12f)),
         new LevelObject("enemy-EV21", new SceneLoader("D02Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (1)"), new EnemySpawnModifier("WalkingTomb_King", 0.16f)),
@@ -84,7 +86,7 @@ internal static class EnemySpawnObjects
 }
 
 /// <summary>Configures a cloned spawn point: enemy name, lift and deferred activation.</summary>
-internal sealed class EnemySpawnModifier : IModifier
+internal class EnemySpawnModifier : IModifier
 {
     private readonly string _entityName;
     private readonly float _lift;
@@ -104,7 +106,10 @@ internal sealed class EnemySpawnModifier : IModifier
 
         EnemySpawnPoint point = obj.GetComponent<EnemySpawnPoint>();
         if (point == null)
+        {
+            ModLog.Warn($"Object '{obj.name}' has no {nameof(EnemySpawnPoint)}, so enemy '{_entityName}' cannot be spawned from it");
             return;
+        }
 
         // Keep the enemy inactive; EnemySpawnActivator activates it one frame later.
         point.SpawnEnabledEnemy = false;
@@ -117,9 +122,18 @@ internal sealed class EnemySpawnModifier : IModifier
         EnemySpawnMarker marker = obj.AddComponent<EnemySpawnMarker>();
         marker.EnemyId = data.id;
         marker.Lift = _lift;
+        ConfigureMarker(marker);
 
         foreach (SpriteRenderer renderer in obj.GetComponentsInChildren<SpriteRenderer>(true))
             renderer.enabled = false;
+    }
+
+    /// <summary>
+    /// Stores this modifier's own configuration on the marker. Subclasses that need more
+    /// than a name and a lift override this instead of the whole placement pipeline.
+    /// </summary>
+    protected virtual void ConfigureMarker(EnemySpawnMarker marker)
+    {
     }
 }
 
@@ -131,6 +145,12 @@ internal sealed class EnemySpawnMarker : MonoBehaviour
 
     /// <summary>Gets or sets the vertical offset applied when placing the enemy.</summary>
     internal float Lift { get; set; } = 0.1f;
+
+    /// <summary>Gets or sets how many teleport points to attach; zero when the enemy needs none.</summary>
+    internal int TeleportPointCount { get; set; }
+
+    /// <summary>Gets or sets the radius the teleport points are spread on.</summary>
+    internal float TeleportPointRadius { get; set; }
 }
 
 /// <summary>
@@ -156,15 +176,50 @@ internal sealed class EnemySpawnActivator : MonoBehaviour
         {
             EnemySpawnPoint point = markers[i].GetComponent<EnemySpawnPoint>();
             if (point == null || point.SpawnedEnemy == null)
+            {
+                ModLog.Warn($"Enemy '{markers[i].EnemyId}' could not be activated: " +
+                    (point == null ? $"its spawn point lost its {nameof(EnemySpawnPoint)}" : "no enemy was created for it"));
                 continue;
+            }
 
+            // Must run before the behaviour is enabled: MeltedLadyBehaviour.OnStart looks the
+            // points up once and switches the enemy off when it finds none.
             float lift = markers[i].Lift > 0f ? markers[i].Lift : 0.1f;
             point.SpawnedEnemy.transform.position = point.transform.position + new Vector3(0f, lift, 0f);
+            CreateTeleportPoints(markers[i], point.SpawnedEnemy);
             point.SpawnedEnemy.gameObject.SetActive(true);
             WakeLateSpawn(point.SpawnedEnemy);
         }
 
         Destroy(gameObject);
+    }
+
+    /// <summary>
+    /// Attaches the teleport points the marker asks for. They are children of the enemy, so
+    /// they leave with it and a re-entered level never accumulates orphans.
+    /// </summary>
+    private static void CreateTeleportPoints(EnemySpawnMarker marker, Enemy enemy)
+    {
+        int count = marker.TeleportPointCount;
+        if (count <= 0)
+        {
+            return;
+        }
+
+        float radius = marker.TeleportPointRadius;
+        for (int i = 0; i < count; i++)
+        {
+            float angle = 2f * Mathf.PI * i / count;
+            GameObject point = new GameObject($"{enemy.name}TeleportPoint{i}");
+            point.transform.SetParent(enemy.transform, false);
+            point.transform.localPosition = new Vector3(
+                Mathf.Cos(angle) * radius,
+                Mathf.Sin(angle) * radius,
+                0f);
+
+            // The vanilla points all keep the random spread at zero; it stays off here too.
+            point.AddComponent<MeltedLadyTeleportPoint>();
+        }
     }
 
     /// <summary>
