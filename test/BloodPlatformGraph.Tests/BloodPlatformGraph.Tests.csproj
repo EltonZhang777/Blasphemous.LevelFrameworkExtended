@@ -9,6 +9,27 @@
     <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
 
+  <!--
+    UnityEngine reference-assembly stubs and the Level Framework are net35-only assets, so NuGet refuses to
+    resolve them as PackageReference for this net8.0 project (NU1202). PackageDownload restores the exact
+    package versions without adding them to the compile asset set; the assemblies are then referenced
+    directly, which keeps this project self-sufficient: `dotnet test` on the test project alone restores
+    what it needs instead of depending on a prior solution restore of the mod project.
+
+    Keep these versions in step with the PackageReference versions in
+    Blasphemous.LevelFrameworkExtended/Blasphemous.LevelFrameworkExtended.csproj; MSBuild cannot share them
+    across the two projects without a common props file, so a bump there must be mirrored here.
+  -->
+  <PropertyGroup>
+    <GameLibsVersion>4.0.67</GameLibsVersion>
+    <FrameworkLevelsVersion>0.2.0</FrameworkLevelsVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageDownload Include="Blasphemous.GameLibs" Version="[$(GameLibsVersion)]" />
+    <PackageDownload Include="Blasphemous.Framework.Levels" Version="[$(FrameworkLevelsVersion)]" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.4.1" />
@@ -18,9 +39,31 @@
     </PackageReference>
   </ItemGroup>
 
+  <!-- The framework types LiquidModifier implements and receives. -->
+  <ItemGroup>
+    <Reference Include="LevelFramework">
+      <HintPath>$(NuGetPackageRoot)\blasphemous.framework.levels\$(FrameworkLevelsVersion)\lib\net35\LevelFramework.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- The UnityEngine reference-assembly stubs LiquidModifier compiles against. See docs/adr/0003-link-unity-bound-modifier-source-into-net8-tests.md. -->
+  <ItemGroup>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(NuGetPackageRoot)\blasphemous.gamelibs\$(GameLibsVersion)\lib\net35\UnityEngine.CoreModule.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="UnityEngine.Physics2DModule">
+      <HintPath>$(NuGetPackageRoot)\blasphemous.gamelibs\$(GameLibsVersion)\lib\net35\UnityEngine.Physics2DModule.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
   <ItemGroup>
     <Compile Include="..\..\Blasphemous.LevelFrameworkExtended\ObjectModifiers\Properties\BloodPlatformGraph.cs"
              Link="BloodPlatformGraph.cs" />
+    <Compile Include="..\..\Blasphemous.LevelFrameworkExtended\ObjectModifiers\LiquidModifier.cs"
+             Link="LiquidModifier.cs" />
   </ItemGroup>
 
 </Project>
