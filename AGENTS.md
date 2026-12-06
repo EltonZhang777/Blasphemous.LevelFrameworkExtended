@@ -35,3 +35,7 @@ Use the default five canonical triage labels. See `docs/agents/triage-labels.md`
 ### Domain docs
 
 Single-context layout with root `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.
+
+### Level Framework source
+
+Locate the Level Framework source from a worktree. See `docs/agents/level-framework-source.md`.
