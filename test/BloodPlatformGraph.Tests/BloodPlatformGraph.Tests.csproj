@@ -27,6 +27,8 @@
              Link="FillableProperties.cs" />
     <Compile Include="..\..\Blasphemous.LevelFrameworkExtended\ObjectModifiers\Properties\LadderProperties.cs"
              Link="LadderProperties.cs" />
+    <Compile Include="..\..\Blasphemous.LevelFrameworkExtended\ObjectModifiers\Properties\PropertiesBinder.cs"
+             Link="PropertiesBinder.cs" />
   </ItemGroup>
 
 </Project>

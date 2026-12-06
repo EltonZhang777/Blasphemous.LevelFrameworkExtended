@@ -171,7 +171,13 @@ public enum PropertiesDiagnosticKind
     /// <summary>The array element is <see langword="null"/>.</summary>
     NullElement,
     /// <summary>An earlier element declares the same name ignoring case; the later one wins.</summary>
-    DuplicateName
+    DuplicateName,
+    /// <summary>The target type declares no such name; the pair was ignored. Stage two only.</summary>
+    UnknownKey,
+    /// <summary>One property's value could not be converted; the others still bind. Stage two only.</summary>
+    FieldBindFailed,
+    /// <summary>No instance could be produced at all. Stage two only.</summary>
+    DocumentBindFailed
 }
 
 /// <summary>One problem found while parsing properties.</summary>
