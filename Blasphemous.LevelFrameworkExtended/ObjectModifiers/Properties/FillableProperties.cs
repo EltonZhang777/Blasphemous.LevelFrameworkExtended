@@ -1,3 +1,4 @@
+#nullable disable
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using Newtonsoft.Json.Linq;
@@ -91,18 +92,16 @@ public class FillableProperties
     public float? Right { get; set; }
 
     /// <summary>
-    /// Parses a string[] property array into typed FillableProperties using Newtonsoft.Json
+    /// Parses a string[] property array into typed FillableProperties using Newtonsoft.Json.
+    /// Splitting is delegated to <see cref="PropertiesParser"/>; this method only forwards the
+    /// parsed pairs to the Newtonsoft binder.
     /// </summary>
     public static FillableProperties Parse(string[] raw)
     {
         JObject jObj = [];
-        foreach (string arg in raw)
-        {
-            int sep = arg.IndexOf('=');
-            string key = arg.Substring(0, sep).Trim().ToLower();
-            string value = arg.Substring(sep + 1).Trim().ToLower();
-            jObj[key] = value;
-        }
+        foreach (PropertiesEntry entry in PropertiesParser.Parse(raw).Entries)
+            jObj[entry.Name] = entry.Value;
+
         return jObj.ToObject<FillableProperties>();
     }
 }

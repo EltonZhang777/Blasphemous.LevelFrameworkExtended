@@ -21,6 +21,12 @@
   <ItemGroup>
     <Compile Include="..\..\Blasphemous.LevelFrameworkExtended\ObjectModifiers\Properties\BloodPlatformGraph.cs"
              Link="BloodPlatformGraph.cs" />
+    <Compile Include="..\..\Blasphemous.LevelFrameworkExtended\ObjectModifiers\Properties\PropertiesParser.cs"
+             Link="PropertiesParser.cs" />
+    <Compile Include="..\..\Blasphemous.LevelFrameworkExtended\ObjectModifiers\Properties\FillableProperties.cs"
+             Link="FillableProperties.cs" />
+    <Compile Include="..\..\Blasphemous.LevelFrameworkExtended\ObjectModifiers\Properties\LadderProperties.cs"
+             Link="LadderProperties.cs" />
   </ItemGroup>
 
 </Project>
