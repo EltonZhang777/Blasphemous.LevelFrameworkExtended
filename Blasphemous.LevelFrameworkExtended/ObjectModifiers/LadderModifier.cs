@@ -13,11 +13,8 @@ public class LadderModifier : FillableObjectModifier, IModifier, IPropertiesCont
     private readonly float _segmentLength;
 
     /// <summary>
-    /// Destroys original SpriteRender, 
-    /// then creates a series of SpriteRenderers for each segment of the ladder, 
-    /// before creating the one actual hitbox.
-    /// This overload parses the properties itself and exists for callers that do not go through
-    /// the registration path.
+    /// Parses this object's properties, reports their diagnostics and delegates.
+    /// This overload exists for callers that do not go through the registration path.
     /// </summary>
     public void Apply(GameObject obj, ObjectData data)
     {
@@ -27,8 +24,8 @@ public class LadderModifier : FillableObjectModifier, IModifier, IPropertiesCont
     }
 
     /// <summary>
-    /// Destroys original SpriteRender, 
-    /// then creates a series of SpriteRenderers for each segment of the ladder, 
+    /// Destroys original SpriteRender,
+    /// then creates a series of SpriteRenderers for each segment of the ladder,
     /// before creating the one actual hitbox, using already parsed properties.
     /// </summary>
     /// <param name="obj">The loaded object to modify.</param>

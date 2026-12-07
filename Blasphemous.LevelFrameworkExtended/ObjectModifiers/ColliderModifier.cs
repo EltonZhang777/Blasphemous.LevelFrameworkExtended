@@ -44,9 +44,8 @@ public class ColliderModifer : FillableObjectModifier, IModifier, IPropertiesCon
     }
 
     /// <summary>
-    /// Adds a collider component and sets the layer to `Floor`.
-    /// This overload parses the properties itself and exists for callers that do not go through
-    /// the registration path.
+    /// Parses this object's properties, reports their diagnostics and delegates.
+    /// This overload exists for callers that do not go through the registration path.
     /// </summary>
     public void Apply(GameObject obj, ObjectData data)
     {
