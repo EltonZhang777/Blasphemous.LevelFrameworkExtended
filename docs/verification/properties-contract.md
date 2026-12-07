@@ -40,7 +40,7 @@ Snapshot session `8e5314bc524949b199d07e615e5f8c5d`：
 - Startup state：`mod_loaded`
 - Ready state：`ready`
 - BepInEx 日志：768 行，72795 bytes，SHA-256 `357C5CFB01E97730E9DF0EBB0D2A0A96E855D647084A7849E11CC1A578F07596`
-- Unity 日志：1675 行，101150 bytes，SHA-256 `01961450D23F6BB14C13F4D703801CF3E9CEADED1D0C014A2650BFE4DFD01AA`
+- Unity 日志：1675 行，101150 bytes，SHA-256 `01961450D23F6BB14C13F4D703801CF3E9CE9ADED1D0C014A2650BFE4DFD01AA`
 - BepInEx 第 25 行：`Loading [Level Framework Extended 0.1.0]`
 - BepInEx 第 44 行：`Registering mod: Blasphemous.LevelFrameworkExtended (0.1.0)`
 - BepInEx 第 85/124/125/146/153/154 行：夹具所需的六个 creator 全部注册
@@ -172,6 +172,29 @@ creator，用它会让「未标记不受影响」这项验收自相矛盾。
   modifier 决定，不在解析层。
 - 既有 238 个对象注册未改动。
 
+## 构建与离线验证
+
+本轮实机复测使用的命令，取自 worktree
+`C:\Users\28090\Documents\GitHub\Blasphemous.LevelFrameworkExtended\.wt\issue-60-properties-contract`：
+
+```powershell
+# 实机部署前的构建（CLI run 内部执行的就是这两步）
+dotnet build Blasphemous.LevelFrameworkExtended.sln -c Debug --no-incremental
+
+# 仓库外测试副本（仓库目录内直接 dotnet test 会因 testhost.x86 拿不到父进程句柄而中止）
+dotnet vstest <复制后的>\BloodPlatformGraph.Tests.dll
+```
+
+结果：
+
+- Debug 构建：`0 Warning(s)`、`0 Error(s)`。
+- 测试：`Failed: 0, Passed: 161, Skipped: 0, Total: 161`。
+- 构建与测试在 `f4e5c0d` 与 `3776afc4` 上结果相同，因为两者之间只增加本文档。
+
+`dotnet test` 在仓库目录内会以 `Test Run Aborted` 结束，原因是 `testhost.x86` 无法取得父进程句柄
+（`System.ComponentModel.Win32Exception (5): Access is denied` @ `ProcessHelper.SetExitCallback`）。
+这是本机环境限制，不是代码问题；上述测试数字取自仓库外副本。
+
 ## 证据限制
 
 - 观察由玩家口述，未提供逐对象截图。节数结论有一半独立佐证来自 Editor Mode 的对象计数日志，
@@ -179,5 +202,48 @@ creator，用它会让「未标记不受影响」这项验收自相矛盾。
 - 一次启动只覆盖一个场景。其余三个既有 level edit（D01Z04S18 / D04Z03S01 / D17Z01S01 /
   D17Z01S05）在本次启动中随包部署但未被单独巡视；它们不含 properties 的语法变化，离线语料
   测试也不覆盖它们的运行期行为。
-- 本记录绑定 HEAD `f4e5c0d429f4c156ebfdd09fcc5dc75f22520371`。此后的验证文档补录只改变记录，
-  不改变已复测的插件代码。
+- **未标记 creator 的「行为与变更前一致」是推理而非对照实验**（#64 AC3）。未标记样本
+  `spikes-jondo-tiny` 的 modifier 是 vendored `SpikeModifier`，源码中从不读取
+  `ObjectData.properties`，因此「零诊断、正常出现」就是变更前的行为。本记录没有为此跑一次变更前
+  的基线启动，也不宣称做过。
+- 本记录绑定构建 HEAD `f4e5c0d429f4c156ebfdd09fcc5dc75f22520371`。当前分支 HEAD 为
+  `3776afc4f28c354b840b4f3b8eb641914b5f5ebf`，两者之间只增加本文档，不涉及任何参与编译的路径：
+  `git diff --name-only f4e5c0d..3776afc4` 只输出 `docs/verification/properties-contract.md`，
+  `git diff f4e5c0d:Blasphemous.LevelFrameworkExtended 3776afc4:Blasphemous.LevelFrameworkExtended`
+  为空，即生产源码逐字节相同。因此本文档所记录的实机行为对当前 HEAD 的生产代码成立。
+- 已部署插件 SHA-256 `9E9FBE1F58F140E9F8FCCF7126C7BD9BF2333911FBA699A601D7956FE048B6CF`
+  （95232 bytes）由部署 session 的 manifest 记录，与该次 `publish` 目录产物一致。**本地重建无法
+  复现该字节**：在同一 worktree 于 `f4e5c0d` 与 `3776afc4` 分别执行 `dotnet build
+  Blasphemous.LevelFrameworkExtended.sln -c Debug --no-incremental`，四次构建稳定产出
+  `E3CE4DBD…1CF5`（当前 HEAD）或 `BF6A4DF1…1912`（`f4e5c0d` 独立 worktree），均不等于部署值，
+  且同一目录内多次构建彼此一致。这说明该项目的 Debug 构建在本机不可字节复现（单次构建内确定性，
+  跨构建环境不确定），因此本记录**不主张**部署 DLL 与任一 HEAD 的重建字节相等；可主张的是部署
+  manifest 记录的字节、以及两个 HEAD 之间生产源码逐字节相同。
+
+## 审批记录
+
+本次验证包含**一次**真实游戏启动，其启动批准在会话线程中获得，逐项记录如下。
+
+### 启动批准
+
+- `source`：用户在本会话中明确回复「批准启动」，回应的是协调者在启动前提交的 #64 验证方案与
+  启动请求（方案含夹具设计、六个对象、观察项、Computer Use 适用性评估与方式选择）。
+- `action`：构建 Debug 插件、部署到 profile `渎神_mod测试_开发中mod`、并向该 profile 的
+  `Blasphemous.exe` 启动一次游戏进行实机观察。
+- `normalized_target`：`C:\Users\28090\Desktop\Games\Games\versions_of_blasphemous_1\渎神_mod测试_开发中mod`，
+  Test session `8e5314bc524949b199d07e615e5f8c5d`，进程 PID 17448。
+- `lifetime`：单次启动。该批准不覆盖第二次启动；若需重测必须重新取得批准。
+- `invalidators`：夹具变更、验证后 HEAD 的生产源码变化、或 profile 被重建。
+- 观察方式：玩家亲自验证（player-performed in-game verification），由用户在启动前明确选定；
+  未使用 Computer Use。
+
+### Spec 偏差审批记录
+
+- `source`：本会话中协调者就 #62 的枚举校验向用户说明「会让 `object_method = 42` 的行为与今天
+  不同」，并询问是否超出 #60 范围；用户未提出反对并批准继续。
+- `action`：接受 `PropertiesBinder` 对「成功绑定但成员未声明」的枚举值拒绝并产出
+  `FieldBindFailed`，而 `#60`/`#62` 原文只要求「未知枚举值」不抛出、不要求拒绝已绑定的数值文本。
+- `normalized_target`：`Blasphemous.LevelFrameworkExtended/ObjectModifiers/Properties/PropertiesBinder.cs`
+  的 `FindUndefinedEnum` 与调用点；对应测试 `NumericEnumTextIsRejectedAsAnUndeclaredMember`。
+- `lifetime`：随本票落地，直到被 ADR 或后续票据修改。
+- `invalidators`：引入 `[Flags]` 枚举、或后续票据要求接受未声明的数值枚举文本。

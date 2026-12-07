@@ -1,7 +1,6 @@
 #nullable disable
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
-using Newtonsoft.Json.Linq;
 
 namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers.Properties;
 
@@ -54,16 +53,16 @@ public class LadderProperties
     public float? Bottom { get; set; }
 
     /// <summary>
-    /// Parses a string[] property array into typed LadderProperties using Newtonsoft.Json.
-    /// Splitting is delegated to <see cref="PropertiesParser"/>; this method only forwards the
-    /// parsed pairs to the Newtonsoft binder.
+    /// Parses a string[] property array into typed LadderProperties.
+    /// Both stages are delegated to <see cref="PropertiesParser"/> and
+    /// <see cref="PropertiesBinder"/>, so this entry point shares their behaviour: it never throws,
+    /// it reports an unknown name as a warning and a value that cannot bind as an error, and a
+    /// value that fails keeps this type's declared default. The diagnostics are discarded here
+    /// because this signature has nowhere to return them; use <see cref="PropertiesBinder"/> when
+    /// they matter.
     /// </summary>
     public static LadderProperties Parse(string[] raw)
     {
-        JObject jObj = [];
-        foreach (PropertiesEntry entry in PropertiesParser.Parse(raw).Entries)
-            jObj[entry.Name] = entry.Value;
-
-        return jObj.ToObject<LadderProperties>();
+        return PropertiesBinder.Bind<LadderProperties>(raw).Value ?? new LadderProperties();
     }
 }

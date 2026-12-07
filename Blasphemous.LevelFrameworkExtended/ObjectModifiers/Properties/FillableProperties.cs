@@ -1,7 +1,6 @@
 #nullable disable
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
-using Newtonsoft.Json.Linq;
 
 namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers.Properties;
 
@@ -92,16 +91,16 @@ public class FillableProperties
     public float? Right { get; set; }
 
     /// <summary>
-    /// Parses a string[] property array into typed FillableProperties using Newtonsoft.Json.
-    /// Splitting is delegated to <see cref="PropertiesParser"/>; this method only forwards the
-    /// parsed pairs to the Newtonsoft binder.
+    /// Parses a string[] property array into typed FillableProperties.
+    /// Both stages are delegated to <see cref="PropertiesParser"/> and
+    /// <see cref="PropertiesBinder"/>, so this entry point shares their behaviour: it never throws,
+    /// it reports an unknown name as a warning and a value that cannot bind as an error, and a
+    /// value that fails keeps this type's declared default. The diagnostics are discarded here
+    /// because this signature has nowhere to return them; use <see cref="PropertiesBinder"/> when
+    /// they matter.
     /// </summary>
     public static FillableProperties Parse(string[] raw)
     {
-        JObject jObj = [];
-        foreach (PropertiesEntry entry in PropertiesParser.Parse(raw).Entries)
-            jObj[entry.Name] = entry.Value;
-
-        return jObj.ToObject<FillableProperties>();
+        return PropertiesBinder.Bind<FillableProperties>(raw).Value ?? new FillableProperties();
     }
 }

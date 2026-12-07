@@ -156,6 +156,50 @@ public class PropertiesParseWrappersTests
         Assert.Null(props.Top);
     }
 
+    // The wrappers delegate both stages, so they inherit the binder's no-throw guarantee. Before
+    // that delegation they bound with a raw ToObject and threw JsonReaderException on unparsable
+    // numbers, which is one of the defects ADR 0004 lists as fixed.
+    [Theory]
+    [InlineData("top = abc")]
+    [InlineData("top = 10 = 20")]
+    [InlineData("object_method = bogus")]
+    [InlineData("left = 1.5.5")]
+    public void FillableNeverThrowsOnAValueThatCannotBind(string row)
+    {
+        FillableProperties props = FillableProperties.Parse(new[] { row });
+
+        Assert.Equal(FillableProperties.ObjectMethod.Single, props.Method);
+        Assert.Null(props.Top);
+        Assert.Null(props.Left);
+    }
+
+    [Theory]
+    [InlineData("top = abc")]
+    [InlineData("object_method = bogus")]
+    [InlineData("bottom = 1e")]
+    public void LadderNeverThrowsOnAValueThatCannotBind(string row)
+    {
+        LadderProperties props = LadderProperties.Parse(new[] { row });
+
+        Assert.Equal(LadderProperties.ObjectMethod.Single, props.Method);
+        Assert.Null(props.Top);
+        Assert.Null(props.Bottom);
+    }
+
+    [Fact]
+    public void FillableIgnoresAnUnknownNameInsteadOfFailing()
+    {
+        FillableProperties props = FillableProperties.Parse(new[]
+        {
+            "object_method = fill",
+            "not_declared_here = 1",
+            "left = -989"
+        });
+
+        Assert.Equal(FillableProperties.ObjectMethod.Fill, props.Method);
+        Assert.Equal(-989f, props.Left!.Value);
+    }
+
     [Fact]
     public void FillableUsesDefaultsForEmptyInput()
     {
