@@ -8,7 +8,8 @@ Run this step from a worktree root. It derives the canonical checkout root from 
 
 ```powershell
 $canonicalRoot = Split-Path -Parent (git rev-parse --path-format=absolute --git-common-dir)
-$target = Join-Path $canonicalRoot '.references/Blasphemous.Framework.Levels'
+$relativeTarget = '.references/Blasphemous.Framework.Levels'
+$target = Join-Path $canonicalRoot $relativeTarget
 $pin = '34c69ad099bcea1dcdae2972b2b00a392c216715'
 ```
 
@@ -16,21 +17,28 @@ In a linked worktree, `--git-common-dir` reports the canonical checkout's `.git`
 
 The step also binds `$pin` to the commit of the vendored release. That one binding is the only place the commit appears as an operative value: the version anchor below records the same release, and the recovery checkout reads `$pin` rather than repeating the literal.
 
+`$relativeTarget` is bound once here and is the only place the vendored path appears as an operative value. The target below is the canonical root joined with that binding, and the recovery step rebuilds the expected target from the same two values instead of repeating the literal, so the two cannot drift apart.
+
 ## Assert that the source is present
 
-Run this assertion from the same worktree root, after the resolution step. It accepts the two approved shapes and prints `PRESENT <dir>` with the directory that actually holds the sources, or `MISSING <target>` when neither shape qualifies.
+Run this assertion from the same worktree root, after the resolution step. It accepts the two approved shapes and prints `PRESENT <dir>` with the directory that actually holds the sources, or `MISSING <target>` when neither shape qualifies. It re-reads `$target` by name first, the same way the recovery step does, so running it in a fresh console reports a stale session instead of emitting a blank `MISSING` line or a binding error.
 
 ```powershell
-$probe = 'LevelFramework.cs', 'ObjectData.cs'
-$sourceRoot = $null
-foreach ($base in @($target, (Join-Path $target 'Blasphemous.Framework.Levels'))) {
-  if (-not (Test-Path -LiteralPath $base -PathType Container)) { continue }
-  if (@($probe | Where-Object { -not (Test-Path -LiteralPath (Join-Path $base $_) -PathType Leaf) }).Count -eq 0) {
-    $sourceRoot = $base
-    break
+$target = Get-Variable -Name target -ValueOnly -ErrorAction SilentlyContinue
+if (-not $target) {
+  Write-Output 'STALE SESSION: rerun the resolution step in this shell, then rerun this step.'
+} else {
+  $probe = 'LevelFramework.cs', 'ObjectData.cs'
+  $sourceRoot = $null
+  foreach ($base in @($target, (Join-Path $target 'Blasphemous.Framework.Levels'))) {
+    if (-not (Test-Path -LiteralPath $base -PathType Container)) { continue }
+    if (@($probe | Where-Object { -not (Test-Path -LiteralPath (Join-Path $base $_) -PathType Leaf) }).Count -eq 0) {
+      $sourceRoot = $base
+      break
+    }
   }
+  if ($sourceRoot) { Write-Output "PRESENT $sourceRoot" } else { Write-Output "MISSING $target" }
 }
-if ($sourceRoot) { Write-Output "PRESENT $sourceRoot" } else { Write-Output "MISSING $target" }
 ```
 
 The assertion tests file presence only. Do not add file counts, byte counts, `HEAD`, or tags to it: those describe the copy that happens to be on disk today and belong in the known-state section below, not in the pass condition.
@@ -68,45 +76,57 @@ This is the same release the project compiles against. `Blasphemous.LevelFramewo
 
 Run this acquisition step only when the assertion reported `MISSING`. It reuses an existing copy when the assertion already found one, refuses to clone over a directory that exists but did not satisfy the assertion, and otherwise performs the one fixed fetch that populates the canonical checkout. It writes only inside the canonical checkout and authorizes no other network request.
 
-It reads `$canonicalRoot`, `$target`, and `$pin` from the resolution step and `$sourceRoot` from the assertion step, so all three blocks must run in one PowerShell session, not merely from one directory. The first four lines re-read those variables by name rather than assuming they exist, so a new console reports a stale session instead of failing partway; that read also keeps the block working under `Set-StrictMode`. The block then refuses to run unless the resolved target is exactly the vendored directory inside the canonical checkout, so a wrong working directory cannot redirect the clone.
+It reads `$canonicalRoot`, `$relativeTarget`, `$target`, and `$pin` from the resolution step and `$sourceRoot` from the assertion step, so all three blocks must run in one PowerShell session, not merely from one directory. The opening lines re-read those variables by name rather than assuming they exist, so a new console reports a stale session instead of failing partway; that read also keeps the block working under `Set-StrictMode`. The whole step is one `if`/`elseif`/`else` chain with no `return` statements, so every refusal path is also the end of the block: the fetch cannot be reached by pasting the guards and the fetch separately, or by running the block one statement at a time.
 
 ```powershell
 $canonicalRoot = Get-Variable -Name canonicalRoot -ValueOnly -ErrorAction SilentlyContinue
+$relativeTarget = Get-Variable -Name relativeTarget -ValueOnly -ErrorAction SilentlyContinue
 $target = Get-Variable -Name target -ValueOnly -ErrorAction SilentlyContinue
 $pin = Get-Variable -Name pin -ValueOnly -ErrorAction SilentlyContinue
 $sourceRoot = Get-Variable -Name sourceRoot -ValueOnly -ErrorAction SilentlyContinue
-if (-not $canonicalRoot -or -not $target -or -not $pin) {
+if (-not $canonicalRoot -or -not $relativeTarget -or -not $target -or -not $pin) {
   Write-Output 'STALE SESSION: rerun the resolution and assertion steps in this shell, then rerun this step.'
-  return
-}
-if ($canonicalRoot -match '[/\\]\.references[/\\]') {
-  Write-Output "WRONG CWD $canonicalRoot"
-  return
-}
-$expected = Join-Path $canonicalRoot '.references/Blasphemous.Framework.Levels'
-if ($target -ne $expected) {
-  Write-Output "REFUSED $target"
-  return
-}
-if ($sourceRoot) {
-  Write-Output "REUSED $sourceRoot"
-} elseif (Test-Path -LiteralPath $target) {
-  Write-Output "OCCUPIED $target"
-  Write-Output 'The target exists but the presence assertion did not pass. Do not clone over it and do not repair it in place; report the blocker.'
 } else {
-  git clone https://github.com/BrandenEK/Blasphemous.Framework.Levels.git $target
-  if ($LASTEXITCODE -ne 0) { Write-Output "CLONE FAILED $target"; return }
-  git -C $target checkout --detach $pin
-  if ($LASTEXITCODE -ne 0) { Write-Output "CHECKOUT FAILED $target"; return }
-  $landed = git -C $target rev-parse HEAD
-  if ($landed -ne $pin) { Write-Output "WRONG REVISION $landed"; return }
-  Write-Output "ACQUIRED $target"
+  $liveRoot = Split-Path -Parent (git rev-parse --path-format=absolute --git-common-dir)
+  $expected = Join-Path $liveRoot $relativeTarget
+  if ($canonicalRoot -match '[/\\]\.references[/\\]') {
+    Write-Output "WRONG CWD $canonicalRoot"
+  } elseif ($target -ne $expected) {
+    Write-Output "REFUSED $target"
+  } elseif ($sourceRoot -and $sourceRoot -ne $target -and $sourceRoot -ne (Join-Path $target 'Blasphemous.Framework.Levels')) {
+    Write-Output "REFUSED $sourceRoot"
+  } elseif ($sourceRoot) {
+    Write-Output "REUSED $sourceRoot"
+  } elseif (Test-Path -LiteralPath $target) {
+    Write-Output "OCCUPIED $target"
+    Write-Output 'The target exists but the presence assertion did not pass: either an interrupted acquisition left it, or something else is there. Do not clone over it and do not repair it in place. Report the blocker, and have a human remove the target before the next acquisition attempt.'
+  } else {
+    git clone --no-checkout https://github.com/BrandenEK/Blasphemous.Framework.Levels.git $target
+    if ($LASTEXITCODE -ne 0) {
+      Write-Output "CLONE FAILED $target"
+    } else {
+      git -C $target checkout --detach $pin
+      if ($LASTEXITCODE -ne 0) {
+        Write-Output "CHECKOUT FAILED $target"
+      } else {
+        Write-Output "ACQUIRED $target"
+      }
+    }
+  }
 }
 ```
 
+The clone uses `--no-checkout` deliberately. A plain `git clone` checks out the default branch first, so a failed `checkout --detach` would leave a full working tree at the upstream default-branch `HEAD` sitting at the target — and because the assertion tests file presence only, it would bless that unpinned tree as the pinned source, and every later session would read it. With `--no-checkout` the default branch never lands in the working tree, so the only outcome of a failed acquisition is a target that holds `.git` alone and still fails the assertion.
+
+Two refusals carry the containment guarantee. `WRONG CWD` matches a canonical root that itself sits under a `.references` directory, which is what a locator run from inside the vendored copy produces; it is checked first because the derived target in that case would otherwise be self-consistent and pass the next test. `REFUSED` then re-derives the canonical root and the target from the live git context and rejects any `$target` that is not exactly the expected path, and any `$sourceRoot` that is not one of the two accepted shapes under the target. Both compare against values recomputed from git in this step, not against a copy of the resolution step's own expression, so a stale binding or a rebound variable is caught rather than echoed back.
+
 This step is not part of routine orientation and must not be run when the assertion already passed: reacquiring over a present copy would disturb a read-only boundary. A fresh clone produces the second accepted shape, so rerun the assertion afterwards.
 
-`CLONE FAILED`, `CHECKOUT FAILED`, and `WRONG REVISION` are the same stop-and-report blocker as a failed assertion: the copy is not the pinned source, so do not read it as one. `STALE SESSION`, `WRONG CWD`, and `REFUSED` mean the block declined to run; fix the working directory or rerun the earlier steps in the same session, and report the blocker if the condition persists.
+`CLONE FAILED` and `CHECKOUT FAILED` are the same stop-and-report blocker as a failed assertion: the copy is not the pinned source, so do not read it as one. `STALE SESSION`, `WRONG CWD`, and `REFUSED` mean the block declined to run; fix the working directory or rerun the earlier steps in the same session, and report the blocker if the condition persists.
+
+On `CHECKOUT FAILED` the target holds a `.git` alone with no checked-out files, because the clone above ran with `--no-checkout`. The presence assertion still reports `MISSING` for it, so the state cannot be mistaken for the pinned source and the next run reports it as `OCCUPIED` rather than silently accepting it. Both `CLONE FAILED` and `CHECKOUT FAILED` require a human to remove the leftover target before the next acquisition attempt; the guide authorizes no in-place repair and no automatic cleanup of the vendored path.
+
+The checkout's exit code is the sole revision check. A `git checkout --detach <commit>` that exits zero has moved `HEAD` to that commit, so a separate `git rev-parse HEAD` read-back would add a branch that cannot fail. The successful path `ACQUIRED` therefore prints only after the checkout returned zero, and it is the one output that means the target is on `$pin`.
 
 ## Offline reading surface
 
