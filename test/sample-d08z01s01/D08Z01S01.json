@@ -73,8 +73,8 @@
       }
     },
     {
-      "type": "spikes-wasteland",
-      "id": "spikes-wasteland",
+      "type": "spikes-wasteland-inside-house",
+      "id": "spikes-wasteland-inside-house",
       "position": {
         "x": -91,
         "y": 13.5,
@@ -134,8 +134,8 @@
       }
     },
     {
-      "type": "platform-solid-brotherhood",
-      "id": "platform-solid-brotherhood",
+      "type": "platform-solid-brotherhood1",
+      "id": "platform-solid-brotherhood1",
       "position": {
         "x": -24,
         "y": 19.5,
@@ -149,33 +149,6 @@
         "left = -24",
         "right = -16"
       ]
-    },
-    {
-      "type": "platform-solid-Church1",
-      "id": "platform-solid-Church1",
-      "position": {
-        "x": -36,
-        "y": 13.5,
-        "z": 0
-      }
-    },
-    {
-      "type": "platform-solid-Church2",
-      "id": "platform-solid-Church2",
-      "position": {
-        "x": -102,
-        "y": 16.5,
-        "z": 0
-      }
-    },
-    {
-      "type": "platform-solid-Church3",
-      "id": "platform-solid-Church3",
-      "position": {
-        "x": -91,
-        "y": 16.5,
-        "z": 0
-      }
     },
     {
       "type": "platform-solid-SewerpuzzleReward",
