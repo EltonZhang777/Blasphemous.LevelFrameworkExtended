@@ -17,6 +17,9 @@ public class LevelFrameworkExtended : BlasMod
     #region LevelObject Creators
     private static readonly List<LevelObject> _creators =
     [
+        .. EnemySpawnObjects.CreateAll(),
+        .. ElderBrotherObjects.CreateAll(),
+
         #region Modifications
         new LevelObject("empty",
             new EmptyObjectLoader(),
@@ -859,4 +862,11 @@ public class LevelFrameworkExtended : BlasMod
         foreach (LevelObject entry in _creators)
             entry.Register(provider);
     }
+
+    ///<inheritdoc/>
+    protected override void OnLevelLoaded(string oldLevel, string newLevel)
+    {
+        EnemySpawnActivator.Ensure();
+    }
 }
+
