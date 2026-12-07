@@ -4,6 +4,12 @@ This context describes the additional level objects and editing behavior provide
 
 ## Level Objects
 
+**Type id**: The string a level edit uses to name an Object Creator. It is the mod's public interface to level editors, and Level Framework resolves it case-sensitively, so two ids that differ only in casing are two different objects.
+
+**Family**: The leading segment of a type id, naming the object's scene role rather than its Unity component. `platform`, `ladder`, `spikes` and `traps` are families.
+
+**Region token**: The segment of a type id that names where the object belongs, taken from the game's own English map name. `jondo` and `grievanceAscends` are region tokens.
+
 **Ground collectible**: A Level Framework `item-ground` object based on the game's `ACT_Collectible` component, collected by entering interaction range and pressing the usual interaction button. It grants its configured inventory reward once, then remains unavailable for collection.
 
 **Blood-platform graph**：一种 `platform-blood-graph` LevelEdit addition，用节点、可重复的 initial 节点和显式 `-->` 有向边定义一条由普通 `FaithPlatform` 实例组成的路线。节点 transform 是最终绝对值；`ObjectData.id` 只作为诊断 batch 标签。
@@ -13,3 +19,11 @@ This context describes the additional level objects and editing behavior provide
 **Original Object**: A Level Framework target that already exists in the baseline Unity scene; modifications and deletions locate it by `scene` and `path`.
 
 **Empty modification**: A modification with the exact type id `empty` that preserves the Original Object's name and lets Level Framework's `BaseModifier` apply only the requested transform and active state, without object-specific behavior.
+
+## Moving Platforms
+
+**Moving-platform destination**: The world position a moving platform travels to, supplied per registration rather than fixed by the destination marker of the cloned scene.
+
+**Motion-gated platform**: A moving platform that is permitted to move only while a named flag is true; while the flag is false it holds its current position and resumes from that point.
+
+**Static moving platform**: A moving platform whose movement component is never initialised, so it stays where it is placed. It is a placement device, not a paused platform.
