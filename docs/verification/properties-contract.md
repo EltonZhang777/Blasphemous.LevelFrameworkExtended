@@ -8,7 +8,13 @@
 modifier 自身逻辑之前、以及畸形属性行能否不再拖垮关卡加载，只能在真实运行时证明一次。本记录
 就是那一次。
 
-结论：`PASS`。三条验收项全部在实机确认，且与离线测试的预期逐项一致。
+结论：`PASS`，但三条验收项的证据强度不同，逐条标注如下，不合并成一个笼统的通过：
+
+| #64 验收项 | 证据强度 | 依据 |
+|---|---|---|
+| 标记 creator 解析 properties 并按配置产出 placement/sizing | **实机观察 + 日志** | 玩家观察；BepInEx 上四条诊断分布；Editor Mode 对象计数独立佐证节数 |
+| 畸形属性行记一条 error 且关卡仍加载 | **日志** | BepInEx 第 460 行 error 与第 455 行关卡加载并存 |
+| 未标记 creator 行为与变更前一致 | **源码推理**（非对照观察） | 该 modifier 从不读取 `properties`；**没有**跑变更前基线启动 |
 
 ## 验证输入
 
@@ -188,12 +194,42 @@ dotnet vstest <复制后的>\BloodPlatformGraph.Tests.dll
 结果：
 
 - Debug 构建：`0 Warning(s)`、`0 Error(s)`。
-- 测试：`Failed: 0, Passed: 161, Skipped: 0, Total: 161`。
-- 构建与测试在 `f4e5c0d` 与 `3776afc4` 上结果相同，因为两者之间只增加本文档。
+- 测试：`Failed: 0, Passed: 161, Skipped: 0, Total: 161`（这是**启动当时** `f4e5c0d` 的数字）。
+- 当前 HEAD `0ecf571` 的同一套命令为 **`Failed: 0, Passed: 169`**；多出的 8 条是本次评审后补的
+  包装器回归测试，不改变生产行为。
 
 `dotnet test` 在仓库目录内会以 `Test Run Aborted` 结束，原因是 `testhost.x86` 无法取得父进程句柄
 （`System.ComponentModel.Win32Exception (5): Access is denied` @ `ProcessHelper.SetExitCallback`）。
 这是本机环境限制，不是代码问题；上述测试数字取自仓库外副本。
+
+## 与当前 HEAD 的关系
+
+本记录记录的实机观察发生在启动 HEAD `f4e5c0d429f4c156ebfdd09fcc5dc75f22520371`。当前分支 HEAD
+为 `0ecf571d937bf653eab98ad14a4a1307b30cec30`，中间有两次提交。逐项核对二者在**运行时路径**上
+的关系：
+
+| 文件 | `f4e5c0d..0ecf571` | 是否在运行时路径 |
+|---|---|---|
+| `ObjectModifiers/Properties/PropertiesBinder.cs` | 未改 | 是（两个消费者直接调用） |
+| `ObjectModifiers/Properties/PropertiesContractDecorator.cs` | 未改 | 是（注册期装饰器） |
+| `ObjectModifiers/Properties/PropertiesDiagnosticLog.cs` | 未改 | 是 |
+| `ObjectModifiers/Properties/IPropertiesContract.cs` | 未改 | 是 |
+| `Components/LevelObject.cs` | 未改 | 是（注册钩子） |
+| `ObjectModifiers/ColliderModifier.cs` | 未改 | 是 |
+| `ObjectModifiers/LadderModifier.cs` | 未改 | 是 |
+| `ObjectModifiers/Properties/PropertiesParser.cs` | **仅删末尾空行**（文件末字节 `\n` 移除，无代码变化） | 是 |
+| `ObjectModifiers/Properties/FillableProperties.cs` | `Parse` 改为委托 `PropertiesBinder` | **否**（生产代码零调用方，见下） |
+| `ObjectModifiers/Properties/LadderProperties.cs` | 同上 | **否**（同上） |
+| `docs/verification/properties-contract.md` | 记录本身 | 否 |
+| `test/**`（3 个文件） | 测试补充 | 否 |
+
+`FillableProperties.Parse` 与 `LadderProperties.Parse` 在 `Blasphemous.LevelFrameworkExtended/`
+下检索无任何调用点；运行时的两个消费者走的是 `ColliderModifier.cs:66` 与 `LadderModifier.cs:39`
+的 `PropertiesBinder.Bind<T>(parsed)`。因此那次启动所执行的代码路径，在当前 HEAD 上没有被修改过
+（`PropertiesParser.cs` 只有末尾换行差异）。
+
+据此，本记录对当前 HEAD 的运行时行为成立；但**这不是一次对 `0ecf571` 的重新实机验证**，本记录不
+宣称做过。
 
 ## 证据限制
 
@@ -206,19 +242,19 @@ dotnet vstest <复制后的>\BloodPlatformGraph.Tests.dll
   `spikes-jondo-tiny` 的 modifier 是 vendored `SpikeModifier`，源码中从不读取
   `ObjectData.properties`，因此「零诊断、正常出现」就是变更前的行为。本记录没有为此跑一次变更前
   的基线启动，也不宣称做过。
-- 本记录绑定构建 HEAD `f4e5c0d429f4c156ebfdd09fcc5dc75f22520371`。当前分支 HEAD 为
-  `3776afc4f28c354b840b4f3b8eb641914b5f5ebf`，两者之间只增加本文档，不涉及任何参与编译的路径：
-  `git diff --name-only f4e5c0d..3776afc4` 只输出 `docs/verification/properties-contract.md`，
-  `git diff f4e5c0d:Blasphemous.LevelFrameworkExtended 3776afc4:Blasphemous.LevelFrameworkExtended`
-  为空，即生产源码逐字节相同。因此本文档所记录的实机行为对当前 HEAD 的生产代码成立。
+- 本记录记录的实机观察绑定启动 HEAD `f4e5c0d429f4c156ebfdd09fcc5dc75f22520371`。当前 HEAD
+  `0ecf571d937bf653eab98ad14a4a1307b30cec30` 与该启动在运行时路径上的对应关系见上一节
+  「与当前 HEAD 的关系」：八个运行时文件未改，两个 `Parse` 包装器的修改落在生产代码零调用方的
+  路径上，`PropertiesParser.cs` 仅少一个末尾换行。因此本记录不冒充对 `0ecf571` 的新一轮实机
+  验证，但也未被那次修改证伪。
 - 已部署插件 SHA-256 `9E9FBE1F58F140E9F8FCCF7126C7BD9BF2333911FBA699A601D7956FE048B6CF`
   （95232 bytes）由部署 session 的 manifest 记录，与该次 `publish` 目录产物一致。**本地重建无法
-  复现该字节**：在同一 worktree 于 `f4e5c0d` 与 `3776afc4` 分别执行 `dotnet build
-  Blasphemous.LevelFrameworkExtended.sln -c Debug --no-incremental`，四次构建稳定产出
-  `E3CE4DBD…1CF5`（当前 HEAD）或 `BF6A4DF1…1912`（`f4e5c0d` 独立 worktree），均不等于部署值，
+  复现该字节**：在同一 worktree 于 `f4e5c0d` 与 `0ecf571` 分别执行 `dotnet build
+  Blasphemous.LevelFrameworkExtended.sln -c Debug --no-incremental`，多次构建稳定产出
+  `E3CE4DBD…1CF5`（当前 HEAD `0ecf571`）或 `BF6A4DF1…1912`（`f4e5c0d` 独立 worktree），均不等于部署值，
   且同一目录内多次构建彼此一致。这说明该项目的 Debug 构建在本机不可字节复现（单次构建内确定性，
   跨构建环境不确定），因此本记录**不主张**部署 DLL 与任一 HEAD 的重建字节相等；可主张的是部署
-  manifest 记录的字节、以及两个 HEAD 之间生产源码逐字节相同。
+  manifest 记录的字节。
 
 ## 审批记录
 
