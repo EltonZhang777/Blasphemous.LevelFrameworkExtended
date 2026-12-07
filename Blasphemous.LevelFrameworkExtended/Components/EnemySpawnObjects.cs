@@ -6,7 +6,6 @@ using System.Collections;
 using System.Collections.Generic;
 using Framework.Managers;
 using Gameplay.GameControllers.Enemies.Framework.IA;
-using Gameplay.GameControllers.Enemies.MeltedLady.Attack;
 using Gameplay.GameControllers.Entities;
 using Tools.Level.Layout;
 using UnityEngine;
@@ -146,11 +145,16 @@ internal sealed class EnemySpawnMarker : MonoBehaviour
     /// <summary>Gets or sets the vertical offset applied when placing the enemy.</summary>
     internal float Lift { get; set; } = 0.1f;
 
-    /// <summary>Gets or sets how many teleport points to attach; zero when the enemy needs none.</summary>
-    internal int TeleportPointCount { get; set; }
-
-    /// <summary>Gets or sets the radius the teleport points are spread on.</summary>
-    internal float TeleportPointRadius { get; set; }
+    /// <summary>
+    /// Gets or sets a hook that runs once the enemy exists but before it is enabled.
+    /// </summary>
+    /// <remarks>
+    /// An enemy that needs something attached to it before its behaviour starts can
+    /// attach it here. The behaviour of several enemies looks its surroundings up
+    /// exactly once on <c>Start</c> and disables the entity when the lookup is empty,
+    /// so anything they depend on has to be in place before <c>SetActive(true)</c>.
+    /// </remarks>
+    internal System.Action<Enemy> OnEnemyReady { get; set; }
 }
 
 /// <summary>
@@ -182,44 +186,18 @@ internal sealed class EnemySpawnActivator : MonoBehaviour
                 continue;
             }
 
-            // Must run before the behaviour is enabled: MeltedLadyBehaviour.OnStart looks the
-            // points up once and switches the enemy off when it finds none.
             float lift = markers[i].Lift > 0f ? markers[i].Lift : 0.1f;
             point.SpawnedEnemy.transform.position = point.transform.position + new Vector3(0f, lift, 0f);
-            CreateTeleportPoints(markers[i], point.SpawnedEnemy);
+
+            // Runs while the enemy is still disabled. Anything a behaviour looks up on
+            // Start has to exist by now, because it only gets that one look.
+            markers[i].OnEnemyReady?.Invoke(point.SpawnedEnemy);
+
             point.SpawnedEnemy.gameObject.SetActive(true);
             WakeLateSpawn(point.SpawnedEnemy);
         }
 
         Destroy(gameObject);
-    }
-
-    /// <summary>
-    /// Attaches the teleport points the marker asks for. They are children of the enemy, so
-    /// they leave with it and a re-entered level never accumulates orphans.
-    /// </summary>
-    private static void CreateTeleportPoints(EnemySpawnMarker marker, Enemy enemy)
-    {
-        int count = marker.TeleportPointCount;
-        if (count <= 0)
-        {
-            return;
-        }
-
-        float radius = marker.TeleportPointRadius;
-        for (int i = 0; i < count; i++)
-        {
-            float angle = 2f * Mathf.PI * i / count;
-            GameObject point = new GameObject($"{enemy.name}TeleportPoint{i}");
-            point.transform.SetParent(enemy.transform, false);
-            point.transform.localPosition = new Vector3(
-                Mathf.Cos(angle) * radius,
-                Mathf.Sin(angle) * radius,
-                0f);
-
-            // The vanilla points all keep the random spread at zero; it stays off here too.
-            point.AddComponent<MeltedLadyTeleportPoint>();
-        }
     }
 
     /// <summary>

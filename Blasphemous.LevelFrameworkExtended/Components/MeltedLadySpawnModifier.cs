@@ -1,3 +1,7 @@
+using Gameplay.GameControllers.Enemies.MeltedLady.Attack;
+using Gameplay.GameControllers.Entities;
+using UnityEngine;
+
 namespace Blasphemous.LevelFrameworkExtended.Components;
 
 /// <summary>
@@ -7,9 +11,11 @@ namespace Blasphemous.LevelFrameworkExtended.Components;
 /// the spawn configuration instead of the level data.
 /// </summary>
 /// <remarks>
-/// This modifier only declares the layout: <see cref="EnemySpawnModifier"/> stores it on
-/// <see cref="EnemySpawnMarker"/> while the enemy does not exist yet, and
-/// <see cref="EnemySpawnActivator"/> creates the points once it does.
+/// This modifier only declares the layout. <see cref="EnemySpawnModifier"/> stores it on
+/// <see cref="EnemySpawnMarker"/> while the enemy does not exist yet, and the activator
+/// invokes <see cref="EnemySpawnMarker.OnEnemyReady"/> once it does. The creation itself
+/// also lives here rather than in the activator, so the shared spawn pipeline never has
+/// to know what a teleport point is.
 /// </remarks>
 internal sealed class MeltedLadySpawnModifier : EnemySpawnModifier
 {
@@ -47,7 +53,27 @@ internal sealed class MeltedLadySpawnModifier : EnemySpawnModifier
     /// <inheritdoc/>
     protected override void ConfigureMarker(EnemySpawnMarker marker)
     {
-        marker.TeleportPointCount = _teleportPoints;
-        marker.TeleportPointRadius = _teleportRadius;
+        marker.OnEnemyReady = AttachTeleportPoints;
+    }
+
+    /// <summary>
+    /// Attaches the teleport points the layout asks for. They are children of the enemy, so
+    /// they leave with it and a re-entered level never accumulates orphans.
+    /// </summary>
+    private void AttachTeleportPoints(Enemy enemy)
+    {
+        for (int i = 0; i < _teleportPoints; i++)
+        {
+            float angle = 2f * Mathf.PI * i / _teleportPoints;
+            GameObject teleportPoint = new GameObject($"{enemy.name}TeleportPoint{i}");
+            teleportPoint.transform.SetParent(enemy.transform, false);
+            teleportPoint.transform.localPosition = new Vector3(
+                Mathf.Cos(angle) * _teleportRadius,
+                Mathf.Sin(angle) * _teleportRadius,
+                0f);
+
+            // The vanilla points all keep the random spread at zero; it stays off here too.
+            teleportPoint.AddComponent<MeltedLadyTeleportPoint>();
+        }
     }
 }
