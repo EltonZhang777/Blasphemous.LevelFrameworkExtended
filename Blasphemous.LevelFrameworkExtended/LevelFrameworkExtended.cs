@@ -17,6 +17,9 @@ public class LevelFrameworkExtended : BlasMod
     #region LevelObject Creators
     private static readonly List<LevelObject> _creators =
     [
+        .. EnemySpawnObjects.CreateAll(),
+        .. ElderBrotherObjects.CreateAll(),
+
         #region Modifications
         new LevelObject("empty",
             new EmptyObjectLoader(),
@@ -642,12 +645,12 @@ public class LevelFrameworkExtended : BlasMod
             new CompositeLoader(
                 new SceneLoader("D01Z01S02_LOGIC", "TRAPS/MudAreaEffect (2)"),
                 new SceneLoader("D01Z01S02_DECO", "MIDDLEGROUND/{0}/Mud/forest-spritesheet_34 (8)")),
-            new LiquidModifier()),
+            new LiquidModifier(new Vector2(2f, 0.7f))),
         new LevelObject("Liquid-Water of Cistern",
             new CompositeLoader(
                 new SceneLoader("D01Z05S03_LOGIC", "TRAPS/MudAreaEffect (1)"),
                 new SceneLoader("D01Z05S03_DECO", "MIDDLEGROUND/BeforePlayer/PoolPiece")),
-            new LiquidModifier()),
+            new LiquidModifier(new Vector2(2f, 0.7f))),
         #endregion Liquid
         
         #region Chest And Collectible
@@ -859,4 +862,11 @@ public class LevelFrameworkExtended : BlasMod
         foreach (LevelObject entry in _creators)
             entry.Register(provider);
     }
+
+    ///<inheritdoc/>
+    protected override void OnLevelLoaded(string oldLevel, string newLevel)
+    {
+        EnemySpawnActivator.Ensure();
+    }
 }
+
