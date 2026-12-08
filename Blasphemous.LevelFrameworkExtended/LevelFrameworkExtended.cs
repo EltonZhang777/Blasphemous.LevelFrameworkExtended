@@ -653,7 +653,7 @@ public class LevelFrameworkExtended : BlasMod
         #region Chest And Collectible
         new LevelObject("chest-gold-cistern",
             new SceneLoader("D01Z05S06_LOGIC", "LOGIC/INTERACTABLES/ACT_Wooden Chest"),//可能会用到{0}、{2}，下同
-            new NoModifier("Golden-Chest")),
+            new ChestModifier()),
         new LevelObject("collectible",
             new SceneLoader("D01Z04S11_LOGIC", "LOGIC/{0}/{0}/{2}"),
             new NoModifier("Collectible")), 
