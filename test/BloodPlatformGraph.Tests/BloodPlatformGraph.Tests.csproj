@@ -59,11 +59,28 @@
     </Reference>
   </ItemGroup>
 
+  <!-- Sources compiled into this project. Each entry links one production file that stays free of the
+       assemblies above unless the file genuinely needs them; see docs/adr/0003-link-unity-bound-modifier-source-into-net8-tests.md. -->
   <ItemGroup>
     <Compile Include="..\..\Blasphemous.LevelFrameworkExtended\ObjectModifiers\Properties\BloodPlatformGraph.cs"
              Link="BloodPlatformGraph.cs" />
     <Compile Include="..\..\Blasphemous.LevelFrameworkExtended\ObjectModifiers\LiquidModifier.cs"
              Link="LiquidModifier.cs" />
+    <Compile Include="..\..\Blasphemous.LevelFrameworkExtended\ObjectModifiers\Properties\PropertiesParser.cs"
+             Link="PropertiesParser.cs" />
+    <Compile Include="..\..\Blasphemous.LevelFrameworkExtended\ObjectModifiers\Properties\FillableProperties.cs"
+             Link="FillableProperties.cs" />
+    <Compile Include="..\..\Blasphemous.LevelFrameworkExtended\ObjectModifiers\Properties\LadderProperties.cs"
+             Link="LadderProperties.cs" />
+    <Compile Include="..\..\Blasphemous.LevelFrameworkExtended\ObjectModifiers\Properties\PropertiesBinder.cs"
+             Link="PropertiesBinder.cs" />
+  </ItemGroup>
+
+  <!-- Fixtures the tests read from the output directory rather than from the repository. -->
+  <ItemGroup>
+    <None Include="..\properties-contract-d08z01s01\D08Z01S01.json"
+          Link="fixtures\D08Z01S01.json"
+          CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

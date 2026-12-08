@@ -2,6 +2,7 @@ using Blasphemous.Framework.Levels;
 using Blasphemous.Framework.Levels.Loaders;
 using Blasphemous.Framework.Levels.Modifiers;
 using Blasphemous.LevelFrameworkExtended.ObjectLoaders;
+using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Properties;
 using Blasphemous.ModdingAPI;
 using System.Collections;
 using UnityEngine;
@@ -22,10 +23,18 @@ internal class LevelObject(string id, ILoader loader, IModifier modifier)
     public IModifier modifier = modifier;
 
     /// <summary>Registers this object creator with the mod service provider.</summary>
+    /// <remarks>
+    /// A modifier that adopts <see cref="IPropertiesContract"/> is wrapped so its properties are
+    /// parsed before its own logic runs. Every other modifier is registered exactly as before, so
+    /// an unmarked creator cannot enter that path.
+    /// </remarks>
     /// <param name="provider">The provider that stores object creators.</param>
     public void Register(ModServiceProvider provider)
     {
-        provider.RegisterObjectCreator(id, new ObjectCreator(new SceneLoaderScope(loader), modifier));
+        IModifier registered = modifier is IPropertiesContract consumer
+            ? new PropertiesContractDecorator(consumer)
+            : modifier;
+        provider.RegisterObjectCreator(id, new ObjectCreator(new SceneLoaderScope(loader), registered));
     }
 
     /// <summary>Tracks scene loading while delegating to the wrapped loader.</summary>
