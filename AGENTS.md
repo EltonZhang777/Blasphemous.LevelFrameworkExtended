@@ -39,3 +39,7 @@ Single-context layout with root `GLOSSARY.md` and `docs/adr/`. See `docs/agents/
 ### Level Framework source
 
 Locate the Level Framework source from a worktree. See `docs/agents/level-framework-source.md`.
+
+### LevelEdit field semantics
+
+Establish how a `LevelEdit` / `ObjectData` field behaves before asserting anything about it. See `docs/agents/leveledit-field-semantics.md`.
