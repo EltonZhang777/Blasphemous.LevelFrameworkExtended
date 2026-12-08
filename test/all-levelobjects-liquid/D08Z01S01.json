@@ -1,7 +1,7 @@
 {
   "additions": [
     {
-      "type": "Liquid-Mud of TheHolyLand",
+      "type": "liquid-mud-of-theholyland",
       "id": "test_levelobject_1",
       "position": {
         "x": -48.0,
@@ -10,7 +10,7 @@
       }
     },
     {
-      "type": "Liquid-Water of Cistern",
+      "type": "liquid-water-of-cistern",
       "id": "test_levelobject_2",
       "position": {
         "x": -56.0,

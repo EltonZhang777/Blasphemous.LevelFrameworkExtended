@@ -14,7 +14,7 @@ namespace Blasphemous.LevelFrameworkExtended.Components;
 
 /// <summary>
 /// Level objects that spawn one enemy per JSON entry, for example:
-/// <code>{ "type": "enemy-EV27", "id": "angel-1", "position": { "x": 370, "y": 133 } }</code>
+/// <code>{ "type": "enemy-chainedAngel", "id": "angel-1", "position": { "x": 370, "y": 133 } }</code>
 /// The spawn point is cloned from the enemy's vanilla scene, so the enemy prefab
 /// reference is already serialized on it. <see cref="EnemySpawnActivator"/> places
 /// and enables the enemy one frame later, after the level's colliders exist.
@@ -26,60 +26,72 @@ internal static class EnemySpawnObjects
     {
         return new LevelObject[]
         {
-        new LevelObject("enemy-EN01", new SceneLoader("D01BZ01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("NewFlagellant", 0.10f)),
-        new LevelObject("enemy-EN02", new SceneLoader("D01BZ01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (10)"), new EnemySpawnModifier("Acolyte", 1.78f)),
-        new LevelObject("enemy-EN03", new SceneLoader("D03Z01S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("Bell Carrier", 1.64f)),
-        new LevelObject("enemy-EN04", new SceneLoader("D02Z01S05_LOGIC", "CHARACTERS/ENEMIES/SPAWN (8)"), new EnemySpawnModifier("BellGhost", 0.10f)),
-        new LevelObject("enemy-EN05", new SceneLoader("D01BZ01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (9)"), new EnemySpawnModifier("Stoners", 1.21f)),
-        new LevelObject("enemy-EN07", new SceneLoader("D03Z03S03_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("GhostKnight", 0.10f)),
-        new LevelObject("enemy-EN08", new SceneLoader("D01Z05S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (3)"), new EnemySpawnModifier("ReekLeader", 0.14f)), // target summoned by ReekLeader
-        new LevelObject("enemy-EN09", new SceneLoader("D05Z01S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("HeadThrower", 0.34f)),
-        new LevelObject("enemy-EN10", new SceneLoader("D05Z01S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("HeadThrower", 0.34f)), // target summoned by HeadThrower
-        new LevelObject("enemy-EN11", new SceneLoader("D03Z03S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("RangedWallEnemy", 0.70f)),
-        new LevelObject("enemy-EN12", new SceneLoader("D02Z03S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("Nun", 0.15f)),
-        new LevelObject("enemy-EN13", new SceneLoader("D01BZ01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (19)"), new EnemySpawnModifier("CrossCrawler", 0.10f)),
-        new LevelObject("enemy-EN14", new SceneLoader("D01Z04S06_LOGIC", "CHARACTERS/ENEMIES/SPAWN (9)"), new EnemySpawnModifier("Bishop", 2.35f)),
-        new LevelObject("enemy-EN15", new SceneLoader("D01Z03S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (9)"), new EnemySpawnModifier("Menina", 0.15f)),
-        new LevelObject("enemy-EN16", new SceneLoader("D04Z01S04_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("ShooterProcessioner", 0.10f)),
-        new LevelObject("enemy-EN17", new SceneLoader("D03Z01S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (6)"), new EnemySpawnModifier("RangedBoomerang", 0.17f)),
-        new LevelObject("enemy-EN18", new SceneLoader("D01Z05S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (3)"), new EnemySpawnModifier("ReekLeader", 0.14f)),
-        new LevelObject("enemy-EN20", new SceneLoader("D03Z01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (3)"), new EnemySpawnModifier("Roller", 0.10f)),
-        new LevelObject("enemy-EN201", new SceneLoader("D20Z02S03_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("Axe Roller", 0.10f)),
-        new LevelObject("enemy-EN202", new SceneLoader("D20Z02S04_LOGIC", "CHARACTERS/ENEMIES/SPAWN (5)"), new EnemySpawnModifier("HomingTurret", 0.10f)),
-        new LevelObject("enemy-EN203", new SceneLoader("D20Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (7)"), new EnemySpawnModifier("Drowned Corpse", 0.10f)),
-        new LevelObject("enemy-EN21", new SceneLoader("D02Z03S05_LOGIC", "CHARACTERS/ENEMIES/SPAWN (6)"), new EnemySpawnModifier("Firethrower", 0.20f)),
-        new LevelObject("enemy-EN22", new SceneLoader("D02Z03S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("Jumper", 0.10f)),
-        new LevelObject("enemy-EN23", new SceneLoader("D05Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (3)"), new EnemySpawnModifier("FlyingPortrait", 0.10f)),
-        new LevelObject("enemy-EN24", new SceneLoader("D01BZ01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (6)"), new EnemySpawnModifier("ShieldMaiden", 0.10f)),
-        new LevelObject("enemy-EN26", new SceneLoader("D04Z02S05_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("ViciousDasher", 0.10f)),
-        new LevelObject("enemy-EN27", new SceneLoader("D02Z03S06_LOGIC", "CHARACTERS/ENEMIES/SPAWN (6)"), new MeltedLadySpawnModifier("MeltedLady", 0.18f)),
-        new LevelObject("enemy-EN28", new SceneLoader("D02Z01S03_LOGIC", "CHARACTERS/ENEMIES/SPAWN (3)"), new EnemySpawnModifier("UndergroundCaveSwimmer", 0.10f)),
-        new LevelObject("enemy-EN29", new SceneLoader("D04Z01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("CowardTrapper", 0.10f)),
-        new LevelObject("enemy-EN31", new SceneLoader("D06Z01S06_LOGIC", "CHARACTERS/ENEMIES/SPAWN (6)"), new EnemySpawnModifier("LanceAngel", 0.94f)),
-        new LevelObject("enemy-EN32", new SceneLoader("D02Z01S03_LOGIC", "SPAWN"), new EnemySpawnModifier("JarThrower", 0.17f)),
-        new LevelObject("enemy-EN33", new SceneLoader("D01BZ01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (3)"), new EnemySpawnModifier("Runner", 0.10f)),
-        new LevelObject("enemy-EV01", new SceneLoader("D02Z01S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("FlagellantVariant_B", 1.83f)),
-        new LevelObject("enemy-EV02", new SceneLoader("D04Z02S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (1)"), new EnemySpawnModifier("AcolyteVariant_B", 1.78f)),
-        new LevelObject("enemy-EV03", new SceneLoader("D01BZ01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (17)"), new EnemySpawnModifier("BellGhostVariant_B", 0.10f)),
-        new LevelObject("enemy-EV05", new SceneLoader("D05Z01S06_LOGIC", "CHARACTERS/ENEMIES/SPAWN (7)"), new EnemySpawnModifier("HeadThrower", 0.34f)), // target summoned by HeadThrower
-        new LevelObject("enemy-EV08", new SceneLoader("D01Z01S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (8)"), new EnemySpawnModifier("MudCrawler", 0.10f)),
-        new LevelObject("enemy-EV10", new SceneLoader("D01Z01S01_LOGIC", "ENEMIES/SPAWN (15)"), new EnemySpawnModifier("WheelCarrier", 0.11f)),
-        new LevelObject("enemy-EV11", new SceneLoader("D01Z01S01_LOGIC", "ENEMIES/SPAWN"), new EnemySpawnModifier("Fool", 0.12f)),
-        new LevelObject("enemy-EV12", new SceneLoader("D01Z05S03_LOGIC", "CHARACTERS/ENEMIES/SPAWN (5)"), new EnemySpawnModifier("SewerCrawler", 0.10f)),
-        new LevelObject("enemy-EV13", new SceneLoader("D03Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (1)"), new EnemySpawnModifier("Brass Ringer", 0.10f)),
-        new LevelObject("enemy-EV14", new SceneLoader("D02Z03S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("Chime Ringer", 0.10f)),
-        new LevelObject("enemy-EV15", new SceneLoader("D02Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("WallEnemySnow", 0.70f)),
-        new LevelObject("enemy-EV17", new SceneLoader("D03Z01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN_PATROLLING (3)"), new EnemySpawnModifier("PatrollingFlyingEnemy", 0.10f)),
-        new LevelObject("enemy-EV18", new SceneLoader("D05Z01S07_LOGIC", "CHARACTERS/ENEMIES/SPAWN (4)"), new MeltedLadySpawnModifier("InkLady", 0.18f)),
-        new LevelObject("enemy-EV19", new SceneLoader("D09BZ01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (1)"), new EnemySpawnModifier("LionHead", 0.15f)),
-        new LevelObject("enemy-EV20", new SceneLoader("D05Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("GoldenCorpse", 0.12f)),
-        new LevelObject("enemy-EV21", new SceneLoader("D02Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (1)"), new EnemySpawnModifier("WalkingTomb_King", 0.16f)),
-        new LevelObject("enemy-EV22", new SceneLoader("D05Z01S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (5)"), new EnemySpawnModifier("RangedBoomerang_Var", 0.17f)),
-        new LevelObject("enemy-EV23", new SceneLoader("D06Z01S13_LOGIC", "CHARACTERS/ENEMIES/SPAWN (4)"), new EnemySpawnModifier("ShooterProcessioner_AngelVariation", 0.10f)),
-        new LevelObject("enemy-EV24", new SceneLoader("D04Z02S09_LOGIC", "CHARACTERS/ENEMIES/SPAWN (7)"), new EnemySpawnModifier("JumperVariant", 0.10f)),
-        new LevelObject("enemy-EV26", new SceneLoader("D05Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("Isabel", 0.10f)),
-        new LevelObject("enemy-EV27", new SceneLoader("D06Z01S07_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("ChainedAngel", 0.10f)),
-        new LevelObject("enemy-EV29", new SceneLoader("D06Z01S04_LOGIC", "CHARACTERS/ENEMIES/SPAWN_PATROLLING"), new EnemySpawnModifier("PatrollingFlyingEnemyCannon", 0.10f)),
+        new LevelObject("enemy-newFlagellant", new SceneLoader("D01BZ01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("NewFlagellant", 0.10f)),
+        new LevelObject("enemy-acolyte", new SceneLoader("D01BZ01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (10)"), new EnemySpawnModifier("Acolyte", 1.78f)),
+        new LevelObject("enemy-bellCarrier", new SceneLoader("D03Z01S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("Bell Carrier", 1.64f)),
+        new LevelObject("enemy-bellGhost", new SceneLoader("D02Z01S05_LOGIC", "CHARACTERS/ENEMIES/SPAWN (8)"), new EnemySpawnModifier("BellGhost", 0.10f)),
+        new LevelObject("enemy-stoners", new SceneLoader("D01BZ01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (9)"), new EnemySpawnModifier("Stoners", 1.21f)),
+        new LevelObject("enemy-ghostKnight", new SceneLoader("D03Z03S03_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("GhostKnight", 0.10f)),
+        new LevelObject("enemy-reekLeader", new SceneLoader("D01Z05S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (3)"), new EnemySpawnModifier("ReekLeader", 0.14f)), // target summoned by ReekLeader
+        new LevelObject("enemy-headThrower", new SceneLoader("D05Z01S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("HeadThrower", 0.34f)),
+        // Parked: byte-identical to the headThrower spawner (formerly enemy-EN09): same entity, source scene, path and lift.
+        // Registering two creators that resolve to the same object makes the registry drop one
+        // silently, so this entry stays commented out until its scene and path are checked and
+        // corrected. Re-enable it only after that correction.
+        // new LevelObject("enemy-EN10", new SceneLoader("D05Z01S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("HeadThrower", 0.34f)), // target summoned by HeadThrower
+        new LevelObject("enemy-rangedWallEnemy", new SceneLoader("D03Z03S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("RangedWallEnemy", 0.70f)),
+        new LevelObject("enemy-nun", new SceneLoader("D02Z03S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("Nun", 0.15f)),
+        new LevelObject("enemy-crossCrawler", new SceneLoader("D01BZ01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (19)"), new EnemySpawnModifier("CrossCrawler", 0.10f)),
+        new LevelObject("enemy-bishop", new SceneLoader("D01Z04S06_LOGIC", "CHARACTERS/ENEMIES/SPAWN (9)"), new EnemySpawnModifier("Bishop", 2.35f)),
+        new LevelObject("enemy-menina", new SceneLoader("D01Z03S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (9)"), new EnemySpawnModifier("Menina", 0.15f)),
+        new LevelObject("enemy-shooterProcessioner", new SceneLoader("D04Z01S04_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("ShooterProcessioner", 0.10f)),
+        new LevelObject("enemy-rangedBoomerang", new SceneLoader("D03Z01S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (6)"), new EnemySpawnModifier("RangedBoomerang", 0.17f)),
+        // Parked: byte-identical to the reekLeader spawner (formerly enemy-EN08): same entity, source scene, path and lift.
+        // Registering two creators that resolve to the same object makes the registry drop one
+        // silently, so this entry stays commented out until its scene and path are checked and
+        // corrected. Re-enable it only after that correction.
+        // new LevelObject("enemy-EN18", new SceneLoader("D01Z05S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (3)"), new EnemySpawnModifier("ReekLeader", 0.14f)),
+        new LevelObject("enemy-roller", new SceneLoader("D03Z01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (3)"), new EnemySpawnModifier("Roller", 0.10f)),
+        new LevelObject("enemy-axeRoller", new SceneLoader("D20Z02S03_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("Axe Roller", 0.10f)),
+        new LevelObject("enemy-homingTurret", new SceneLoader("D20Z02S04_LOGIC", "CHARACTERS/ENEMIES/SPAWN (5)"), new EnemySpawnModifier("HomingTurret", 0.10f)),
+        new LevelObject("enemy-drownedCorpse", new SceneLoader("D20Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (7)"), new EnemySpawnModifier("Drowned Corpse", 0.10f)),
+        new LevelObject("enemy-firethrower", new SceneLoader("D02Z03S05_LOGIC", "CHARACTERS/ENEMIES/SPAWN (6)"), new EnemySpawnModifier("Firethrower", 0.20f)),
+        new LevelObject("enemy-jumper", new SceneLoader("D02Z03S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("Jumper", 0.10f)),
+        new LevelObject("enemy-flyingPortrait", new SceneLoader("D05Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (3)"), new EnemySpawnModifier("FlyingPortrait", 0.10f)),
+        new LevelObject("enemy-shieldMaiden", new SceneLoader("D01BZ01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (6)"), new EnemySpawnModifier("ShieldMaiden", 0.10f)),
+        new LevelObject("enemy-viciousDasher", new SceneLoader("D04Z02S05_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("ViciousDasher", 0.10f)),
+        new LevelObject("enemy-meltedLady", new SceneLoader("D02Z03S06_LOGIC", "CHARACTERS/ENEMIES/SPAWN (6)"), new MeltedLadySpawnModifier("MeltedLady", 0.18f)),
+        new LevelObject("enemy-undergroundCaveSwimmer", new SceneLoader("D02Z01S03_LOGIC", "CHARACTERS/ENEMIES/SPAWN (3)"), new EnemySpawnModifier("UndergroundCaveSwimmer", 0.10f)),
+        new LevelObject("enemy-cowardTrapper", new SceneLoader("D04Z01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("CowardTrapper", 0.10f)),
+        new LevelObject("enemy-lanceAngel", new SceneLoader("D06Z01S06_LOGIC", "CHARACTERS/ENEMIES/SPAWN (6)"), new EnemySpawnModifier("LanceAngel", 0.94f)),
+        new LevelObject("enemy-jarThrower", new SceneLoader("D02Z01S03_LOGIC", "SPAWN"), new EnemySpawnModifier("JarThrower", 0.17f)),
+        new LevelObject("enemy-runner", new SceneLoader("D01BZ01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (3)"), new EnemySpawnModifier("Runner", 0.10f)),
+        new LevelObject("enemy-flagellantVariantB", new SceneLoader("D02Z01S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("FlagellantVariant_B", 1.83f)),
+        new LevelObject("enemy-acolyteVariantB", new SceneLoader("D04Z02S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (1)"), new EnemySpawnModifier("AcolyteVariant_B", 1.78f)),
+        new LevelObject("enemy-bellGhostVariantB", new SceneLoader("D01BZ01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (17)"), new EnemySpawnModifier("BellGhostVariant_B", 0.10f)),
+        // Parked: the same entity as the headThrower spawner (formerly enemy-EN09), cloned from a different source room.
+        // Registering two creators that resolve to the same object makes the registry drop one
+        // silently, so this entry stays commented out until its scene and path are checked and
+        // corrected. Re-enable it only after that correction.
+        // new LevelObject("enemy-EV05", new SceneLoader("D05Z01S06_LOGIC", "CHARACTERS/ENEMIES/SPAWN (7)"), new EnemySpawnModifier("HeadThrower", 0.34f)), // target summoned by HeadThrower
+        new LevelObject("enemy-mudCrawler", new SceneLoader("D01Z01S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (8)"), new EnemySpawnModifier("MudCrawler", 0.10f)),
+        new LevelObject("enemy-wheelCarrier", new SceneLoader("D01Z01S01_LOGIC", "ENEMIES/SPAWN (15)"), new EnemySpawnModifier("WheelCarrier", 0.11f)),
+        new LevelObject("enemy-fool", new SceneLoader("D01Z01S01_LOGIC", "ENEMIES/SPAWN"), new EnemySpawnModifier("Fool", 0.12f)),
+        new LevelObject("enemy-sewerCrawler", new SceneLoader("D01Z05S03_LOGIC", "CHARACTERS/ENEMIES/SPAWN (5)"), new EnemySpawnModifier("SewerCrawler", 0.10f)),
+        new LevelObject("enemy-brassRinger", new SceneLoader("D03Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (1)"), new EnemySpawnModifier("Brass Ringer", 0.10f)),
+        new LevelObject("enemy-chimeRinger", new SceneLoader("D02Z03S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("Chime Ringer", 0.10f)),
+        new LevelObject("enemy-wallEnemySnow", new SceneLoader("D02Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("WallEnemySnow", 0.70f)),
+        new LevelObject("enemy-patrollingFlyingEnemy", new SceneLoader("D03Z01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN_PATROLLING (3)"), new EnemySpawnModifier("PatrollingFlyingEnemy", 0.10f)),
+        new LevelObject("enemy-inkLady", new SceneLoader("D05Z01S07_LOGIC", "CHARACTERS/ENEMIES/SPAWN (4)"), new MeltedLadySpawnModifier("InkLady", 0.18f)),
+        new LevelObject("enemy-lionHead", new SceneLoader("D09BZ01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (1)"), new EnemySpawnModifier("LionHead", 0.15f)),
+        new LevelObject("enemy-goldenCorpse", new SceneLoader("D05Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("GoldenCorpse", 0.12f)),
+        new LevelObject("enemy-walkingTombKing", new SceneLoader("D02Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (1)"), new EnemySpawnModifier("WalkingTomb_King", 0.16f)),
+        new LevelObject("enemy-rangedBoomerangVar", new SceneLoader("D05Z01S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (5)"), new EnemySpawnModifier("RangedBoomerang_Var", 0.17f)),
+        new LevelObject("enemy-shooterProcessionerAngel", new SceneLoader("D06Z01S13_LOGIC", "CHARACTERS/ENEMIES/SPAWN (4)"), new EnemySpawnModifier("ShooterProcessioner_AngelVariation", 0.10f)),
+        new LevelObject("enemy-jumperVariant", new SceneLoader("D04Z02S09_LOGIC", "CHARACTERS/ENEMIES/SPAWN (7)"), new EnemySpawnModifier("JumperVariant", 0.10f)),
+        new LevelObject("enemy-isabel", new SceneLoader("D05Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("Isabel", 0.10f)),
+        new LevelObject("enemy-chainedAngel", new SceneLoader("D06Z01S07_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("ChainedAngel", 0.10f)),
+        new LevelObject("enemy-patrollingFlyingEnemyCannon", new SceneLoader("D06Z01S04_LOGIC", "CHARACTERS/ENEMIES/SPAWN_PATROLLING"), new EnemySpawnModifier("PatrollingFlyingEnemyCannon", 0.10f)),
         };
     }
 }

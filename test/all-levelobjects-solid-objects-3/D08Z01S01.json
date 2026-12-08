@@ -1,7 +1,7 @@
 {
   "additions": [
     {
-      "type": "platform-Ash Mount",
+      "type": "platform-ash-mount",
       "id": "test_levelobject_1",
       "position": {
         "x": -100.0,
@@ -10,7 +10,7 @@
       }
     },
     {
-      "type": "platform-Ending Boss",
+      "type": "platform-ending-boss",
       "id": "test_levelobject_2",
       "position": {
         "x": -93.333,
@@ -19,7 +19,7 @@
       }
     },
     {
-      "type": "platform-boss-Ending2",
+      "type": "platform-boss-ending-2",
       "id": "test_levelobject_3",
       "position": {
         "x": -86.667,
@@ -28,7 +28,7 @@
       }
     },
     {
-      "type": "platform-boss-SisterBridge",
+      "type": "platform-boss-sisterbridge",
       "id": "test_levelobject_4",
       "position": {
         "x": -80.0,
@@ -37,7 +37,7 @@
       }
     },
     {
-      "type": "platform-Tree1",
+      "type": "platform-tree-1",
       "id": "test_levelobject_6",
       "position": {
         "x": -66.667,
@@ -46,7 +46,7 @@
       }
     },
     {
-      "type": "platform-Tree2",
+      "type": "platform-tree-2",
       "id": "test_levelobject_7",
       "position": {
         "x": -60.0,
@@ -55,7 +55,7 @@
       }
     },
     {
-      "type": "platform-Dawn Room",
+      "type": "platform-dawn-room",
       "id": "test_levelobject_8",
       "position": {
         "x": -53.333,
@@ -64,7 +64,7 @@
       }
     },
     {
-      "type": "platform-Dawn Room-1",
+      "type": "platform-dawn-room-1",
       "id": "test_levelobject_9",
       "position": {
         "x": -46.667,
@@ -73,7 +73,7 @@
       }
     },
     {
-      "type": "platform-Tree2-1",
+      "type": "platform-tree-2-1",
       "id": "test_levelobject_10",
       "position": {
         "x": -40.0,
@@ -82,7 +82,7 @@
       }
     },
     {
-      "type": "platform-Prison1",
+      "type": "platform-prison-1",
       "id": "test_levelobject_11",
       "position": {
         "x": -33.333,
@@ -91,7 +91,7 @@
       }
     },
     {
-      "type": "platform-Prison2",
+      "type": "platform-prison-2",
       "id": "test_levelobject_12",
       "position": {
         "x": -26.667,
@@ -100,7 +100,7 @@
       }
     },
     {
-      "type": "platform-Prison3",
+      "type": "platform-prison-3",
       "id": "test_levelobject_13",
       "position": {
         "x": -20.0,
@@ -109,7 +109,7 @@
       }
     },
     {
-      "type": "platform-Prison4",
+      "type": "platform-prison-4",
       "id": "test_levelobject_14",
       "position": {
         "x": -100.0,
@@ -118,7 +118,7 @@
       }
     },
     {
-      "type": "platform-Prison-boss",
+      "type": "platform-prison-boss",
       "id": "test_levelobject_15",
       "position": {
         "x": -93.333,
@@ -127,7 +127,7 @@
       }
     },
     {
-      "type": "platform-Prison5",
+      "type": "platform-prison-5",
       "id": "test_levelobject_16",
       "position": {
         "x": -86.667,
@@ -136,7 +136,7 @@
       }
     },
     {
-      "type": "platform-Prison5-1",
+      "type": "platform-prison-5-1",
       "id": "test_levelobject_17",
       "position": {
         "x": -80.0,
@@ -145,7 +145,7 @@
       }
     },
     {
-      "type": "platform-Prison5-2",
+      "type": "platform-prison-5-2",
       "id": "test_levelobject_18",
       "position": {
         "x": -73.333,
@@ -154,7 +154,7 @@
       }
     },
     {
-      "type": "platform-Dreamsea",
+      "type": "platform-dreamsea",
       "id": "test_levelobject_19",
       "position": {
         "x": -66.667,
@@ -163,7 +163,7 @@
       }
     },
     {
-      "type": "platform-竞技场1",
+      "type": "platform-arena",
       "id": "test_levelobject_20",
       "position": {
         "x": -60.0,
@@ -172,7 +172,7 @@
       }
     },
     {
-      "type": "platform-竞技场1-1",
+      "type": "platform-arena-1",
       "id": "test_levelobject_21",
       "position": {
         "x": -53.333,
@@ -181,7 +181,7 @@
       }
     },
     {
-      "type": "platform-Maze of the sleeper1",
+      "type": "platform-maze-of-the-sleeper-1",
       "id": "test_levelobject_22",
       "position": {
         "x": -46.667,
@@ -190,7 +190,7 @@
       }
     },
     {
-      "type": "platform-Maze of the sleeper2",
+      "type": "platform-maze-of-the-sleeper-2",
       "id": "test_levelobject_23",
       "position": {
         "x": -40.0,
@@ -199,7 +199,7 @@
       }
     },
     {
-      "type": "platform-Maze of the sleeper3",
+      "type": "platform-maze-of-the-sleeper-3",
       "id": "test_levelobject_24",
       "position": {
         "x": -33.333,
@@ -208,7 +208,7 @@
       }
     },
     {
-      "type": "platform-sea-cave1",
+      "type": "platform-sea-cave-1",
       "id": "test_levelobject_25",
       "position": {
         "x": -26.667,
@@ -217,7 +217,7 @@
       }
     },
     {
-      "type": "platform-sea-cave2",
+      "type": "platform-sea-cave-2",
       "id": "test_levelobject_26",
       "position": {
         "x": -20.0,
@@ -226,7 +226,7 @@
       }
     },
     {
-      "type": "platform-sea-cave3",
+      "type": "platform-sea-cave-3",
       "id": "test_levelobject_27",
       "position": {
         "x": -100.0,
@@ -235,7 +235,7 @@
       }
     },
     {
-      "type": "platform-sea-cave4",
+      "type": "platform-sea-cave-4",
       "id": "test_levelobject_28",
       "position": {
         "x": -92.727,
@@ -244,7 +244,7 @@
       }
     },
     {
-      "type": "platform-sea-cave5",
+      "type": "platform-sea-cave-5",
       "id": "test_levelobject_29",
       "position": {
         "x": -85.455,
@@ -253,7 +253,7 @@
       }
     },
     {
-      "type": "platform-sea-cave-wooden1",
+      "type": "platform-sea-cave-wooden-1",
       "id": "test_levelobject_30",
       "position": {
         "x": -78.182,
@@ -262,7 +262,7 @@
       }
     },
     {
-      "type": "platform-sea-cave-wooden2",
+      "type": "platform-sea-cave-wooden-2",
       "id": "test_levelobject_31",
       "position": {
         "x": -70.909,
@@ -271,7 +271,7 @@
       }
     },
     {
-      "type": "platform-sea-cave-ship1-1",
+      "type": "platform-sea-cave-ship-1-1",
       "id": "test_levelobject_32",
       "position": {
         "x": -63.636,
@@ -289,7 +289,7 @@
       }
     },
     {
-      "type": "platform-Amanecidas1",
+      "type": "platform-amanecidas-1",
       "id": "test_levelobject_34",
       "position": {
         "x": -49.091,
@@ -298,7 +298,7 @@
       }
     },
     {
-      "type": "platform-Amanecidas2",
+      "type": "platform-amanecidas-2",
       "id": "test_levelobject_35",
       "position": {
         "x": -41.818,
@@ -307,7 +307,7 @@
       }
     },
     {
-      "type": "platform-Amanecidas3",
+      "type": "platform-amanecidas-3",
       "id": "test_levelobject_36",
       "position": {
         "x": -34.545,
@@ -316,7 +316,7 @@
       }
     },
     {
-      "type": "platform-Amanecidas4",
+      "type": "platform-amanecidas-4",
       "id": "test_levelobject_37",
       "position": {
         "x": -27.273,

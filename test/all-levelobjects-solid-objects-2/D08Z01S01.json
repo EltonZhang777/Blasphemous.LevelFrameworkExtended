@@ -1,7 +1,7 @@
 {
   "additions": [
     {
-      "type": "platform-solid-Mountain1",
+      "type": "platform-solid-mountain-1",
       "id": "test_levelobject_1",
       "position": {
         "x": -100.0,
@@ -10,7 +10,7 @@
       }
     },
     {
-      "type": "platform-solid-Mountain1-Wooden1",
+      "type": "platform-droppable-mountain-1-wooden-1",
       "id": "test_levelobject_2",
       "position": {
         "x": -94.286,
@@ -19,7 +19,7 @@
       }
     },
     {
-      "type": "platform-solid-Mountain1-Wooden1-1",
+      "type": "platform-droppable-mountain-1-wooden-1-1",
       "id": "test_levelobject_3",
       "position": {
         "x": -88.571,
@@ -28,7 +28,7 @@
       }
     },
     {
-      "type": "platform-三结秘舌-横置",
+      "type": "platform-gnarledTongue-horizontal",
       "id": "test_levelobject_4",
       "position": {
         "x": -82.857,
@@ -46,7 +46,7 @@
       }
     },
     {
-      "type": "platform-Mountain-Underground",
+      "type": "platform-mountain-underground",
       "id": "test_levelobject_6",
       "position": {
         "x": -71.429,
@@ -55,7 +55,7 @@
       }
     },
     {
-      "type": "platform-Mountain-Underground2",
+      "type": "platform-mountain-underground-2",
       "id": "test_levelobject_7",
       "position": {
         "x": -65.714,
@@ -64,7 +64,7 @@
       }
     },
     {
-      "type": "platform-Vertical Graveryard",
+      "type": "platform-vertical-graveryard",
       "id": "test_levelobject_8",
       "position": {
         "x": -60.0,
@@ -73,7 +73,7 @@
       }
     },
     {
-      "type": "platform-Vertical Graveryard-Wodden",
+      "type": "platform-vertical-graveryard-wodden",
       "id": "test_levelobject_9",
       "position": {
         "x": -54.286,
@@ -82,7 +82,7 @@
       }
     },
     {
-      "type": "platform-Vertical Graveryard2",
+      "type": "platform-vertical-graveryard-2",
       "id": "test_levelobject_10",
       "position": {
         "x": -48.571,
@@ -91,7 +91,7 @@
       }
     },
     {
-      "type": "platform-Vertical Graveryard3",
+      "type": "platform-vertical-graveryard-3",
       "id": "test_levelobject_11",
       "position": {
         "x": -42.857,
@@ -100,7 +100,7 @@
       }
     },
     {
-      "type": "platform-Vertical Graveryard-elevator",
+      "type": "platform-vertical-graveryard-elevator",
       "id": "test_levelobject_12",
       "position": {
         "x": -37.143,
@@ -109,7 +109,7 @@
       }
     },
     {
-      "type": "platform-Vertical Graveryard-elevator-1",
+      "type": "platform-vertical-graveryard-elevator-1",
       "id": "test_levelobject_13",
       "position": {
         "x": -31.429,
@@ -118,7 +118,7 @@
       }
     },
     {
-      "type": "platform-Vertical Graveryard-elevator-2",
+      "type": "platform-vertical-graveryard-elevator-2",
       "id": "test_levelobject_14",
       "position": {
         "x": -25.714,
@@ -127,7 +127,7 @@
       }
     },
     {
-      "type": "platform-Convent",
+      "type": "platform-convent",
       "id": "test_levelobject_15",
       "position": {
         "x": -20.0,
@@ -136,7 +136,7 @@
       }
     },
     {
-      "type": "platform-Convent-wooden1",
+      "type": "platform-convent-wooden-1",
       "id": "test_levelobject_16",
       "position": {
         "x": -100.0,
@@ -145,7 +145,7 @@
       }
     },
     {
-      "type": "platform-Convent-wooden2",
+      "type": "platform-convent-wooden-2",
       "id": "test_levelobject_17",
       "position": {
         "x": -94.286,
@@ -154,7 +154,7 @@
       }
     },
     {
-      "type": "platform-TheBorder",
+      "type": "platform-theborder",
       "id": "test_levelobject_18",
       "position": {
         "x": -88.571,
@@ -163,7 +163,7 @@
       }
     },
     {
-      "type": "platform-TheBorder2",
+      "type": "platform-theborder-2",
       "id": "test_levelobject_19",
       "position": {
         "x": -82.857,
@@ -172,7 +172,7 @@
       }
     },
     {
-      "type": "platform-TheBorder3",
+      "type": "platform-theborder-3",
       "id": "test_levelobject_20",
       "position": {
         "x": -77.143,
@@ -181,7 +181,7 @@
       }
     },
     {
-      "type": "platform-TheBorder-1",
+      "type": "platform-theborder-1",
       "id": "test_levelobject_21",
       "position": {
         "x": -71.429,
@@ -190,7 +190,7 @@
       }
     },
     {
-      "type": "platform-Moveable in TheBorder",
+      "type": "platform-moveable-in-theborder",
       "id": "test_levelobject_22",
       "position": {
         "x": -65.714,
@@ -217,7 +217,7 @@
       }
     },
     {
-      "type": "platform-不知道是啥玩意",
+      "type": "platform-cathedral-miscFloor",
       "id": "test_levelobject_25",
       "position": {
         "x": -48.571,
@@ -226,7 +226,7 @@
       }
     },
     {
-      "type": "platform-Garden",
+      "type": "platform-garden",
       "id": "test_levelobject_26",
       "position": {
         "x": -42.857,
@@ -235,7 +235,7 @@
       }
     },
     {
-      "type": "platform-Garden-1",
+      "type": "platform-garden-1",
       "id": "test_levelobject_27",
       "position": {
         "x": -37.143,
@@ -244,7 +244,7 @@
       }
     },
     {
-      "type": "platform-Garden-2",
+      "type": "platform-garden-2",
       "id": "test_levelobject_28",
       "position": {
         "x": -31.429,
@@ -253,7 +253,7 @@
       }
     },
     {
-      "type": "platform-Archcathedral",
+      "type": "platform-archcathedral",
       "id": "test_levelobject_29",
       "position": {
         "x": -25.714,
@@ -262,7 +262,7 @@
       }
     },
     {
-      "type": "platform-Archcathedral Boss-掘墓大主教",
+      "type": "platform-cathedral-melquiades",
       "id": "test_levelobject_30",
       "position": {
         "x": -20.0,
@@ -271,7 +271,7 @@
       }
     },
     {
-      "type": "platform-三结",
+      "type": "platform-cathedral-knotOfThreeWords",
       "id": "test_levelobject_31",
       "position": {
         "x": -100.0,
@@ -280,7 +280,7 @@
       }
     },
     {
-      "type": "platform-跑酷DLC",
+      "type": "platform-miriam",
       "id": "test_levelobject_32",
       "position": {
         "x": -94.286,
@@ -289,7 +289,7 @@
       }
     },
     {
-      "type": "platform-跑酷DLC-1",
+      "type": "platform-miriam-1",
       "id": "test_levelobject_33",
       "position": {
         "x": -88.571,
@@ -298,7 +298,7 @@
       }
     },
     {
-      "type": "platform-Library-wooden1",
+      "type": "platform-library-wooden-1",
       "id": "test_levelobject_34",
       "position": {
         "x": -82.857,
@@ -307,7 +307,7 @@
       }
     },
     {
-      "type": "platform-Library-wooden2",
+      "type": "platform-library-wooden-2",
       "id": "test_levelobject_35",
       "position": {
         "x": -77.143,
@@ -316,7 +316,7 @@
       }
     },
     {
-      "type": "platform-Library-stone",
+      "type": "platform-library-stone",
       "id": "test_levelobject_36",
       "position": {
         "x": -71.429,
@@ -325,7 +325,7 @@
       }
     },
     {
-      "type": "platform-Cemetery",
+      "type": "platform-cemetery",
       "id": "test_levelobject_37",
       "position": {
         "x": -65.714,
@@ -334,7 +334,7 @@
       }
     },
     {
-      "type": "platform-Cemetery2",
+      "type": "platform-cemetery-2",
       "id": "test_levelobject_38",
       "position": {
         "x": -60.0,
@@ -343,7 +343,7 @@
       }
     },
     {
-      "type": "platform-Rooftop1",
+      "type": "platform-rooftop-1",
       "id": "test_levelobject_39",
       "position": {
         "x": -54.286,
@@ -352,7 +352,7 @@
       }
     },
     {
-      "type": "platform-Rooftop-大电梯",
+      "type": "platform-rooftops-elevator",
       "id": "test_levelobject_40",
       "position": {
         "x": -48.571,
@@ -361,7 +361,7 @@
       }
     },
     {
-      "type": "platform-Rooftop2",
+      "type": "platform-rooftop-2",
       "id": "test_levelobject_41",
       "position": {
         "x": -42.857,
@@ -370,7 +370,7 @@
       }
     },
     {
-      "type": "platform-Rooftop3",
+      "type": "platform-rooftop-3",
       "id": "test_levelobject_42",
       "position": {
         "x": -37.143,
@@ -379,7 +379,7 @@
       }
     },
     {
-      "type": "platform-三结秘舌-纵置",
+      "type": "platform-gnarledTongue-vertical",
       "id": "test_levelobject_43",
       "position": {
         "x": -31.429,
@@ -388,7 +388,7 @@
       }
     },
     {
-      "type": "platform-Rooftop3-2",
+      "type": "platform-rooftop-3-2",
       "id": "test_levelobject_44",
       "position": {
         "x": -25.714,
@@ -397,7 +397,7 @@
       }
     },
     {
-      "type": "platform-Rooftop4-up",
+      "type": "platform-rooftop-4-up",
       "id": "test_levelobject_45",
       "position": {
         "x": -20.0,

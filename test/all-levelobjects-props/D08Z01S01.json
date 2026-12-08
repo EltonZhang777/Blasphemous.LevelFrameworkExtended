@@ -1,7 +1,7 @@
 {
   "additions": [
     {
-      "type": "Props-Church1",
+      "type": "props-church-1",
       "id": "test_levelobject_1",
       "position": {
         "x": -60.0,
@@ -10,7 +10,7 @@
       }
     },
     {
-      "type": "Props-Church2",
+      "type": "props-church-2",
       "id": "test_levelobject_2",
       "position": {
         "x": -60.0,
@@ -19,7 +19,7 @@
       }
     },
     {
-      "type": "Props-Church2-1",
+      "type": "props-church-2-1",
       "id": "test_levelobject_3",
       "position": {
         "x": -60.0,

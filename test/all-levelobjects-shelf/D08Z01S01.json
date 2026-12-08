@@ -1,7 +1,7 @@
 {
   "additions": [
     {
-      "type": "shelf01",
+      "type": "shelf-01",
       "id": "test_levelobject_1",
       "position": {
         "x": -60.0,
@@ -10,7 +10,7 @@
       }
     },
     {
-      "type": "shelf02",
+      "type": "shelf-02",
       "id": "test_levelobject_2",
       "position": {
         "x": -60.0,
@@ -19,7 +19,7 @@
       }
     },
     {
-      "type": "shelf03",
+      "type": "shelf-03",
       "id": "test_levelobject_3",
       "position": {
         "x": -60.0,

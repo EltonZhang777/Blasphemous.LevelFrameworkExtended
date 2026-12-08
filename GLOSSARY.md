@@ -12,9 +12,9 @@ This context describes the additional level objects and editing behavior provide
 
 **Ground collectible**: A Level Framework `item-ground` object based on the game's `ACT_Collectible` component, collected by entering interaction range and pressing the usual interaction button. It grants its configured inventory reward once, then remains unavailable for collection.
 
-**Blood-platform graph**：一种 `platform-blood-graph` LevelEdit addition，用节点、可重复的 initial 节点和显式 `-->` 有向边定义一条由普通 `FaithPlatform` 实例组成的路线。节点 transform 是最终绝对值；`ObjectData.id` 只作为诊断 batch 标签。
+**Blood-platform graph**：一种 `platform-mourningHavoc-bloodGraph` LevelEdit addition，用节点、可重复的 initial 节点和显式 `-->` 有向边定义一条由普通 `FaithPlatform` 实例组成的路线。节点 transform 是最终绝对值；`ObjectData.id` 只作为诊断 batch 标签。
 
-**Background Textures**：一种 `background-roofts-spritesheet-1` 等 LevelEdit addition，用于把原本属于装饰场景的背景贴图作为可定位对象导入当前场景；它只承载表现层，不添加平台碰撞行为。
+**Background Textures**：一种 `background-rooftops-spritesheet-1` 等 LevelEdit addition，用于把原本属于装饰场景的背景贴图作为可定位对象导入当前场景；它只承载表现层，不添加平台碰撞行为。
 
 **Original Object**: A Level Framework target that already exists in the baseline Unity scene; modifications and deletions locate it by `scene` and `path`.
 

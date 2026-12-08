@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 namespace Blasphemous.LevelFrameworkExtended.Components;
 
 /// <summary>
-/// A boss encounter as a level object. Placing <c>boss-elder-brother</c> spawns the
+/// A boss encounter as a level object. Placing <c>boss-warden</c> spawns the
 /// Warden of the Silent Sorrow with a working fight trigger on any level.
 /// </summary>
 /// <remarks>
@@ -28,7 +28,7 @@ namespace Blasphemous.LevelFrameworkExtended.Components;
 internal static class ElderBrotherObjects
 {
     /// <summary>Registered object type.</summary>
-    internal const string ObjectId = "boss-elder-brother";
+    internal const string ObjectId = "boss-warden";
 
     /// <summary>Logic scene of the Warden's own boss room.</summary>
     internal const string SourceScene = "D17Z01S11_LOGIC";

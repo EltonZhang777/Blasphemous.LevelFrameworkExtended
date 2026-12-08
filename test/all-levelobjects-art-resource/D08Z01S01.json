@@ -1,7 +1,7 @@
 {
   "additions": [
     {
-      "type": "Background-Store",
+      "type": "background-store",
       "id": "test_levelobject_1",
       "position": {
         "x": -60.0,
@@ -10,7 +10,7 @@
       }
     },
     {
-      "type": "Background-石头背景",
+      "type": "background-albero-stone",
       "id": "test_levelobject_2",
       "position": {
         "x": -60.0,

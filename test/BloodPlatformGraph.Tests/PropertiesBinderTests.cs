@@ -218,7 +218,7 @@ public class PropertiesBinderTests
     [Fact]
     public void BindsPlatformSolidBrotherhood1RowFromSampleFixture()
     {
-        // test/sample-d08z01s01/D08Z01S01.json:144-151, the 'platform-solid-brotherhood1' group.
+        // test/sample-d08z01s01/D08Z01S01.json:144-151, the 'platform-solid-brotherhood-1' group.
         PropertiesBindResult<FillableProperties> result = PropertiesBinder.Bind<FillableProperties>(PlatformSolidBrotherhood1Row);
 
         Assert.Empty(result.Diagnostics);

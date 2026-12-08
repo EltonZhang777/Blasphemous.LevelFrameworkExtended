@@ -34,10 +34,10 @@ public class PropertiesContractFixtureTests
     /// <summary>Registered segment length of <c>ladder-brotherhood</c>.</summary>
     private const float LadderBrotherhoodSegmentLength = 1.6f;
 
-    /// <summary>Registered collider width of <c>platform-solid-brotherhood1</c>.</summary>
+    /// <summary>Registered collider width of <c>platform-solid-brotherhood-1</c>.</summary>
     private const float PlatformBrotherhood1SegmentSize = 2f;
 
-    /// <summary>Registered collider width of <c>platform-solid-brotherhood2</c>.</summary>
+    /// <summary>Registered collider width of <c>platform-droppable-brotherhood-2</c>.</summary>
     private const float PlatformBrotherhood2SegmentSize = 2f;
 
     [Fact]

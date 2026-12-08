@@ -1,7 +1,7 @@
 {
   "additions": [
     {
-      "type": "Door-Church",
+      "type": "door-church",
       "id": "test_levelobject_1",
       "position": {
         "x": -100.0,
@@ -10,7 +10,7 @@
       }
     },
     {
-      "type": "Door-stone",
+      "type": "door-stone",
       "id": "test_levelobject_2",
       "position": {
         "x": -60.0,
@@ -19,7 +19,7 @@
       }
     },
     {
-      "type": "Door-brotherhood",
+      "type": "door-brotherhood",
       "id": "test_levelobject_3",
       "position": {
         "x": -20.0,
@@ -28,7 +28,7 @@
       }
     },
     {
-      "type": "Door-aerbeiluo",
+      "type": "door-aerbeiluo",
       "id": "test_levelobject_4",
       "position": {
         "x": -100.0,
@@ -37,7 +37,7 @@
       }
     },
     {
-      "type": "Door-inner-aerbeiluo",
+      "type": "door-inner-aerbeiluo",
       "id": "test_levelobject_5",
       "position": {
         "x": -60.0,
@@ -46,7 +46,7 @@
       }
     },
     {
-      "type": "Door-wallhole",
+      "type": "door-wallhole",
       "id": "test_levelobject_6",
       "position": {
         "x": -20.0,
@@ -55,7 +55,7 @@
       }
     },
     {
-      "type": "Door-aerbeiluo2",
+      "type": "door-aerbeiluo-2",
       "id": "test_levelobject_7",
       "position": {
         "x": -100.0,
@@ -64,7 +64,7 @@
       }
     },
     {
-      "type": "Door-地下",
+      "type": "door-albero-underground",
       "id": "test_levelobject_8",
       "position": {
         "x": -20.0,

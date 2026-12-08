@@ -19,7 +19,7 @@
       }
     },
     {
-      "type": "Trunk in the Wasteland",
+      "type": "trunk-in-the-wasteland",
       "id": "test_levelobject_3",
       "position": {
         "x": -77.143,
@@ -28,7 +28,7 @@
       }
     },
     {
-      "type": "Bell That can be broken and open some other doors or traps",
+      "type": "bell-that-can-be-broken-and-open-some-other-doors-or-traps",
       "id": "test_levelobject_4",
       "position": {
         "x": -65.714,
@@ -37,7 +37,7 @@
       }
     },
     {
-      "type": "Traps Spike",
+      "type": "traps-spike",
       "id": "test_levelobject_5",
       "position": {
         "x": -54.286,
@@ -46,7 +46,7 @@
       }
     },
     {
-      "type": "Turret",
+      "type": "turret",
       "id": "test_levelobject_6",
       "position": {
         "x": -42.857,
@@ -55,7 +55,7 @@
       }
     },
     {
-      "type": "Trap Sewage",
+      "type": "traps-sewage",
       "id": "test_levelobject_7",
       "position": {
         "x": -31.429,
@@ -64,7 +64,7 @@
       }
     },
     {
-      "type": "Traps Poison Mist",
+      "type": "traps-poison-mist",
       "id": "test_levelobject_8",
       "position": {
         "x": -20.0,
@@ -73,7 +73,7 @@
       }
     },
     {
-      "type": "Traps 开关-golden",
+      "type": "traps-switch-convent-golden",
       "id": "test_levelobject_9",
       "position": {
         "x": -100.0,
@@ -82,7 +82,7 @@
       }
     },
     {
-      "type": "Traps OilPot",
+      "type": "traps-oilpot",
       "id": "test_levelobject_10",
       "position": {
         "x": -88.571,
@@ -91,7 +91,7 @@
       }
     },
     {
-      "type": "Traps 滑索电梯",
+      "type": "traps-ziplineElevator-prison",
       "id": "test_levelobject_11",
       "position": {
         "x": -77.143,
@@ -100,7 +100,7 @@
       }
     },
     {
-      "type": "Traps 滑索电梯（黑白）",
+      "type": "traps-ziplineElevator-convent-monochrome",
       "id": "test_levelobject_12",
       "position": {
         "x": -65.714,
@@ -109,7 +109,7 @@
       }
     },
     {
-      "type": "Traps-香炉",
+      "type": "traps-censer-cathedral",
       "id": "test_levelobject_13",
       "position": {
         "x": -54.286,
@@ -118,7 +118,7 @@
       }
     },
     {
-      "type": "Traps-超级无敌巨大香炉",
+      "type": "traps-censer-cathedral-huge",
       "id": "test_levelobject_14",
       "position": {
         "x": -42.857,
@@ -127,7 +127,7 @@
       }
     },
     {
-      "type": "Traps-Movable Platform",
+      "type": "traps-movable-platform",
       "id": "test_levelobject_15",
       "position": {
         "x": -31.429,
@@ -136,7 +136,7 @@
       }
     },
     {
-      "type": "Traps-Ghost",
+      "type": "traps-ghost",
       "id": "test_levelobject_16",
       "position": {
         "x": -20.0,
@@ -145,7 +145,7 @@
       }
     },
     {
-      "type": "Traps-book",
+      "type": "traps-book",
       "id": "test_levelobject_17",
       "position": {
         "x": -100.0,
@@ -154,7 +154,7 @@
       }
     },
     {
-      "type": "Traps-Guillotine",
+      "type": "traps-guillotine",
       "id": "test_levelobject_18",
       "position": {
         "x": -88.571,
@@ -163,7 +163,7 @@
       }
     },
     {
-      "type": "Traps-Light in maze",
+      "type": "traps-light-in-maze",
       "id": "test_levelobject_19",
       "position": {
         "x": -77.143,
@@ -172,7 +172,7 @@
       }
     },
     {
-      "type": "Traps-ElectBall",
+      "type": "traps-electball",
       "id": "test_levelobject_20",
       "position": {
         "x": -65.714,
@@ -181,7 +181,7 @@
       }
     },
     {
-      "type": "Traps-ladder OPENER",
+      "type": "traps-ladder-opener",
       "id": "test_levelobject_21",
       "position": {
         "x": -54.286,
@@ -190,7 +190,7 @@
       }
     },
     {
-      "type": "Traps-ladder",
+      "type": "traps-ladder",
       "id": "test_levelobject_22",
       "position": {
         "x": -42.857,
@@ -199,7 +199,7 @@
       }
     },
     {
-      "type": "Traps-Ship",
+      "type": "traps-ship",
       "id": "test_levelobject_23",
       "position": {
         "x": -31.429,
@@ -208,7 +208,7 @@
       }
     },
     {
-      "type": "Traps-翻转王座",
+      "type": "interactable-turnedThrone",
       "id": "test_levelobject_24",
       "position": {
         "x": -20.0,

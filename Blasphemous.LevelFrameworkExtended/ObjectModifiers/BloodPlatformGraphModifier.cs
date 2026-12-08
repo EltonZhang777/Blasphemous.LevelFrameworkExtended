@@ -32,7 +32,7 @@ public class BloodPlatformGraphModifier : IModifier
         Transform holder = obj.transform.parent;
         if (holder == null)
         {
-            ModLog.Error($"platform-blood-graph '{graph.Batch}': graph addition has no scene holder");
+            ModLog.Error($"platform-mourningHavoc-bloodGraph '{graph.Batch}': graph addition has no scene holder");
             Object.Destroy(obj);
             return;
         }
@@ -40,7 +40,7 @@ public class BloodPlatformGraphModifier : IModifier
         GameObject template = BloodPlatformGraphTemplate.Current;
         if (template == null || template.GetComponent<FaithPlatform>() == null)
         {
-            ModLog.Error($"platform-blood-graph '{graph.Batch}': ordinary platform template is missing FaithPlatform");
+            ModLog.Error($"platform-mourningHavoc-bloodGraph '{graph.Batch}': ordinary platform template is missing FaithPlatform");
             Object.Destroy(obj);
             return;
         }
