@@ -1,8 +1,12 @@
 # Object Creator type ids
 
-This page states the naming convention for the `type` ids registered by this mod, and records how
-each of the 238 registered creators stands against it. The convention is a community guideline, not
-an enforced grammar: nothing in this repository validates a type id.
+This page states the naming convention for the `type` ids registered by this mod, and records the
+registry as it stands at the commit this page was written against. The convention is a community
+guideline, not an enforced grammar: nothing in this repository validates a type id.
+
+The registry holds **288 registered creators** at commit `8c26947`, and all 288 satisfy the pattern
+below. The page is a snapshot, not a permanent record: it describes the registry it has, and it is
+regenerated when the registry moves.
 
 The decision record is [ADR 0006](adr/0006-object-creator-type-id-naming.md). The behaviour of an
 individual creator is out of scope here; this page is about its name.
@@ -16,11 +20,11 @@ A type id has the shape
 ```
 
 - `-` separates **functional segments**. It does not separate words.
-- A multi-word segment is written in **camelCase**: `grievanceAscends`, `meaCulpa`.
+- A multi-word segment is written in **camelCase**: `meaCulpa`, `mercyDreams`.
 - The **family** segment leads and is written in lower case. It names the scene role of the object,
   not its Unity component.
 - A **pure-digit segment** is a trailing ordinal only: `-1`, `-2`. Digits glued onto a word are not
-  allowed (`brotherhood1` → `brotherhood-1`).
+  allowed; `shelf01` became `shelf-01` when this convention was applied.
 - An id that needs no region and no discriminator may be a single segment: `empty`, `teleport`.
 - Person and character names are allowed as a segment. There is no proper-noun registry; use the
   name the game already uses.
@@ -44,46 +48,62 @@ main-menu preload, which reports an unknown type at `LevelFramework.cs:232`.
 Two consequences follow, and both are recommendations rather than rules:
 
 - Do not register two ids that differ only in casing.
-- Treat `wallClimber-jondo` and `wallclimber-jondo` as different objects, because they are.
+- A `type` of `wallClimber-tree` resolves. Spelling it `wallclimber-tree` resolves nothing: that id
+  does not exist, the addition is skipped without a log line, and the scene loads with the object
+  missing.
 
-As of the commit this page was written against, no two of the 238 ids differ only in casing.
+As of commit `8c26947`, no two of the 288 ids differ only in casing.
 
 ## Family vocabulary
 
-The family segment is open. The values below are the ones this mod uses; a new family is allowed
-when it is genuinely a new scene role.
+The family segment is open. The values below are the ones this mod uses, with the population of each
+measured on the registry at `8c26947`; a new family is allowed when it is genuinely a new scene role.
 
 | Family | Count | Scene role |
 | --- | --- | --- |
-| `platform` | 132 | A standable surface |
+| `platform` | 131 | A standable surface |
+| `enemy` | 51 | A spawner: one living enemy instantiated from a cloned vanilla spawn point |
 | `ladder` | 20 | A climbable surface |
 | `traps` | 18 | A level-logic hazard or trigger |
 | `spikes` | 15 | A damaging surface |
-| `wallclimber` | 9 | A climbable wall (written `wallClimber` after renaming) |
+| `wallClimber` | 9 | A climbable wall |
 | `door` | 8 | A passage |
-| `background` | 3 | A decorative sprite layer with no collision |
-| `bell` | 3 | A bell |
+| `interactable` | 5 | A point the player interacts with |
+| `props` | 4 | A decorative object that still occupies space |
 | `wall` | 3 | A blocking surface without climb behaviour |
-| `props` | 3 | A decorative object that still occupies space |
+| `bell` | 3 | A bell |
+| `npc` | 3 | A scripted character placed as a scene object |
+| `background` | 3 | A decorative sprite layer with no collision |
 | `shelf` | 3 | A background shelf |
 | `liquid` | 2 | A liquid volume |
 | `teleport` | 2 | A teleport anchor |
-| `chest` | 2 | A chest |
-| `trap` | 1 | A hazard; `traps` is the canonical plural form |
-| `collectible` | 1 | A collectible |
-| `empty` | 1 | A reserved literal, not a name (see below) |
-| `predieu` | 1 | A proper noun; see below |
-| `shopkeeper` | 1 | An NPC |
+| `predieu` | 1 | A proper noun |
+| `boss` | 1 | A boss encounter, spawned with its own fight trigger |
+| `shopkeeper` | 1 | A vendor the player buys from |
 | `turret` | 1 | A turret |
 | `trunk` | 1 | A tree trunk |
-| `interactable` | — | A point the player interacts with |
-| `sprite` | — | A standalone decorative sprite |
+| `empty` | 1 | A reserved literal, not a name (see below) |
+| `collectible` | 1 | A collectible |
+| `chest` | 1 | A chest |
+| `sprite` | — | A standalone decorative sprite (proposed, not yet used) |
 
-Eight further ids carry no family segment at all; their first segment is a Chinese noun. They are
-listed in the rename plan rather than here.
+The plural forms `traps`, `spikes` and `props` are the canonical family tokens; the singular of each
+is not a family token.
 
-`interactable` and `sprite` are introduced by this convention. They do not yet appear among the 238
-ids; they are the recommended families for the two groups currently named after a Chinese noun.
+Three families need their boundary stated, because all three put something into the level and all
+three are easy to confuse:
+
+- `enemy` spawns a living enemy from a cloned vanilla spawn point; it does not place a scene object
+  of its own, and the enemy is created a frame after the level loads.
+- `npc` places a scripted character as a scene object, which the level edit positions directly.
+- `interactable` places a point the player interacts with, which grants or changes something rather
+  than walking around.
+
+The count is informational. It is not a gate, and nothing fails when it changes.
+
+`interactable` is in use and no longer hypothetical. `sprite` is introduced by the convention but
+still unused: no registered id leads with it, and the row above records the proposal rather than a
+population.
 
 ### `empty` is a contract, not a name
 
@@ -131,6 +151,10 @@ region name, written in camelCase, not a translation of the Chinese name.
 | `D24Z01` | (Turned Throne) | `turnedThrone` |
 | `D14Z01` | (Dreamsea) | `dreamsea` |
 
+The token list is non-normative, like the family list: it records the tokens in use rather than
+closing the vocabulary. Not every token is used by a creator today, and an area with no creator yet
+simply has no id carrying its token.
+
 Three pairs deliberately share a token because the smaller place is a room inside the larger one:
 `cathedral` covers both Mother of Mothers and Knot of the Three Words, `saltEchoes` covers both
 Echoes of Salt and The Resting Place of the Sister, and `convent` covers both the Enclosed Convent
@@ -148,95 +172,66 @@ the mod's other assets in that area already use that name. It is not a translati
 A scene whose code contains `BZ` is an interior scene the map does not display. It borrows the token
 of its parent region, and the room is named by the discriminator segment instead:
 
-| Scene prefix | Parent token | Example room words |
+| Scene prefix | Parent token | Example id |
 | --- | --- | --- |
-| `D01BZ02` | `albero` | `store`, `shelf`, `shopkeeper` |
-| `D01BZ04` | `albero` | `church` |
-| `D01BZ05` | `albero` | `sewer` |
-| `D01BZ06` | `albero` | `ossuary` |
-| `D01BZ07` | `albero` | `santos` |
-| `D01BZ09` | `albero` | `stone` |
+| `D01BZ02` | `albero` | `background-store` |
+| `D01BZ04` | `albero` | `door-church` |
+| `D01BZ05` | `albero` | — |
+| `D01BZ06` | `albero` | `platform-solid-ossuary` |
+| `D01BZ07` | `albero` | `platform-solid-santos` |
+| `D01BZ09` | `albero` | `door-stone` |
 | `D04BZ03` | `cathedral` | — |
 | `D09BZ01` | `prison` | — |
 | `D17BZ02` | `brotherhood` | — |
 
-## Conformance of the 238 registered ids
+The `D01BZ05` row has no example because no registered id names that room: the convention permits a
+discriminator there, it does not require one.
 
-Judged by the pattern above at commit `669a4be`: **41 ids conform, 197 do not.** The count is
-informational — it is not a gate, and nothing fails when it changes.
+### Ids with no region segment
 
-The non-conforming ids fail for these reasons, counted by the first defect that applies:
+An id may omit the region segment entirely. Where a creator belongs to an area the id can name it,
+and where it does not the id stays silent rather than inventing a place.
 
-| Defect | Count |
-| --- | --- |
-| Digits glued onto a word (`brotherhood1`, `sea-cave2`) | 74 |
-| A non-family segment starts with a capital (`platform-Garden`, `ladder-Cistern`) | 42 |
-| Contains CJK characters | 30 |
-| Contains a space | 28 |
-| Family segment starts with a capital (`Traps`, `WallClimber`, `Door`) | 22 |
-| Contains an apostrophe or parenthesis | 1 |
+The `enemy` and `boss` families in particular carry **no region segment**, and that is deliberate. A
+spawner can be placed in any level, so the scene in its loader is only where the template was cloned
+from, not the object's identity; recording it would claim an area the object does not belong to. The
+same reasoning leaves `empty`, `teleport` and `predieu` region-free.
 
-Note that 17 ids satisfy a lowercase-kebab reading but fail this convention, because their digits are
-glued: `platform-solid-brotherhood1`…`6`, `platform-sea-cave1`…`5`,
-`platform-sea-cave-wooden1`, `platform-sea-cave-wooden2`, `platform-sea-cave-ship1-1`, and
-`shelf01`, `shelf02`, `shelf03`. This is intended; the digit rule is part of the convention.
+## Conformance
 
-### Conforming ids
+At commit `8c26947`, **288 of 288 registered ids satisfy the pattern above.** The count is
+informational: it is not a gate, and nothing fails when it changes.
 
-These 41 ids already satisfy the convention and are not renamed.
+The registry is fed from three places, all through the same `OnRegisterServices` loop, so all three
+are governed by this convention:
 
-| Type id | Region | Note |
-| --- | --- | --- |
-| `background-roofts-spritesheet-1` | `rooftops` | Token is misspelled; see below |
-| `bell-face` | — | No region segment |
-| `bell-face-1` | — | No region segment |
-| `empty` | — | Reserved contract literal |
-| `ladder-brotherhood` | `brotherhood` | |
-| `ladder-jondo` | `jondo` | |
-| `ladder-maze` | — | Sub-location, not a region |
-| `ladder-prison` | `prison` | |
-| `ladder-prisonwall` | `prison` | |
-| `ladder-sea-cave` | — | Sub-location, not a region |
-| `platform-blood-graph` | — | No region segment |
-| `platform-descent` | — | Sub-location, not a region |
-| `platform-descent-1` | — | Sub-location, not a region |
-| `platform-droppable-brotherhood` | `brotherhood` | |
-| `platform-droppable-library` | `library` | |
-| `platform-ice-cave` | — | Sub-location, not a region |
-| `platform-sea-cave-wooden` | — | Sub-location, not a region |
-| `platform-solid-aerbeiluo` | `albero` | Token is pinyin; see below |
-| `platform-solid-brotherhood-slope` | `brotherhood` | |
-| `platform-solid-floor-in-teleport` | — | No region segment |
-| `platform-solid-ossuary` | `albero` | |
-| `platform-solid-village-cavestone` | `albero` | `village` is not the region token |
-| `platform-solid-village-woodenfloor` | `albero` | `village` is not the region token |
-| `platform-solid-wasteLand-floor` | `wasteland` | |
-| `platform-solid-wasteLand-floor-1` | `wasteland` | |
-| `platform-solid-wasteLand-floor-inside-house` | `wasteland` | |
-| `platform-solid-wasteLand-floor-inside-house-1` | `wasteland` | |
-| `platform-solid-wasteLand-trunkfloor` | `wasteland` | |
-| `predieu` | — | Proper noun, no region segment |
-| `spikes-brotherhood` | `brotherhood` | |
-| `spikes-canvases` | `canvases` | |
-| `spikes-jondo` | `jondo` | |
-| `spikes-jondo-1` | `jondo` | |
-| `spikes-jondo-long` | `jondo` | |
-| `spikes-jondo-tiny` | `jondo` | |
-| `spikes-miriam` | `miriam` | |
-| `spikes-patio` | `patio` | |
-| `spikes-rooftops` | `rooftops` | |
-| `spikes-wasteland-inside-house` | `wasteland` | |
-| `teleport` | — | No region segment |
-| `teleport-1` | — | No region segment |
+- 236 ids from the inline creator list in `LevelFrameworkExtended.cs`
+- 51 `enemy-*` spawners from `Components/EnemySpawnObjects.cs`
+- 1 `boss` id from `Components/ElderBrotherObjects.cs`
 
-Six of these carry a segment that is a place inside a region rather than the region itself
-(`maze`, `sea-cave`, `descent`, `ice-cave`). They conform because the convention permits a
-discriminator in that position; renaming them is optional.
+Before the commit that applied this convention, the inline list held 238 ids and 41 of them already
+satisfied the pattern. The other 197 failed for reasons a reader of the name can see but the pattern
+alone cannot rank: a glued digit, a capital inside a segment, a space, a CJK character, or a family
+token written in capitals. That split describes the registry before the rename; it is not a claim
+about the registry now.
 
-Four carry a token that disagrees with the region table: `aerbeiluo` is pinyin for `albero`, `village`
-is used where the table says `albero`, and `roofts` is a misspelling of `rooftops`. Correcting them
-is a readability improvement, not a conformance fix.
+## Renamed, deleted and parked
 
-### Non-conforming ids
+The commit that applied the convention renamed 252 ids, deleted 2 registrations and parked 3 more.
+The complete old-to-new mapping is carried by the migration notice ADR 0006 designates as the carrier
+of the break; it is not repeated here.
 
-All 197 are listed in the rename plan. They are not repeated here.
+Level Framework registers a handful of type ids of its own alongside this mod's, so an id that does
+not appear among the 288 can still be valid. Those framework ids are outside what this page counts,
+and two of them are named below because they are the reason two of this mod's registrations went away.
+
+**Deleted.** `Iron-Chest` duplicated the framework's own `chest-iron`, which has the same scene and
+loader path. `platform-Blood` was shadowed by the framework's `platform-blood`: the registry keeps one
+creator per type id and silently drops the second, so the mod's registration never took effect.
+
+**Parked.** `enemy-EN10`, `enemy-EN18` and `enemy-EV05` are **commented out, not registered**, and
+they keep those spellings because they were parked rather than renamed. The first two duplicate the
+live registrations `enemy-headThrower` and `enemy-reekLeader` exactly, down to source scene, path and
+height; the third is the same entity as `enemy-headThrower`, cloned from a different room. Each waits
+for its scene and path to be checked and corrected before it is re-enabled, and none of them appears
+in the family counts above.
