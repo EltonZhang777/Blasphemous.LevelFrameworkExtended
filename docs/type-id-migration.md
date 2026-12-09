@@ -1,9 +1,10 @@
 # Type id migration
 
-A level edit names an Object Creator by its `type` id. One release of this mod changed 252 of those
-ids and took five registrations out of the registry, with no alias table, no compatibility shim
-and no deprecation window, so a level edit written against an old id stops placing objects. This
-page is the lookup needed to repair one.
+A level edit names an Object Creator by its `type` id. One release of this mod changed 258 of those
+ids — 252 in the first pass and six more whose spelling already satisfied the pattern but was
+corrected in a second — and took five registrations out of the registry, with no alias table, no
+compatibility shim and no deprecation window, so a level edit written against an old id stops
+placing objects. This page is the lookup needed to repair one.
 
 Every id this page ends at is a **post-rename** id, but the rename came in two passes. If an edit still
 names an old id, find that old id in the mapping table and replace it with the id in the right-hand
@@ -48,6 +49,12 @@ version does not register. Check the spelling against the table below, including
 252 ids were renamed. Replace the left column with the right column, then check that result in the
 correction section below — it is the first pass's output, not necessarily the id a current release
 registers.
+
+Two rows carry a second change beyond the name. `Golden-Chest` and the deleted `Iron-Chest` both
+become chests that actually work, and the framework's chest modifier reads that entry's `id` field as
+an **item id**, not an object id. An edit that repairs only the `type` must also supply a valid item
+id — one whose prefix is `RB`, `PR`, `RE`, `HE`, `QI` or `CO` — because any other value throws at
+load. See [the chest verification record](verification/chest-gold-cistern.md).
 
 | Old id | New id |
 | --- | --- |
@@ -345,10 +352,16 @@ The first rename brought every id to the published pattern, but the pattern is a
 and the convention is prose, so a second pass corrected **46 ids**. Like the first, it has no alias
 table and no deprecation window: a level edit written against one of the ids in the left column below
 stops placing that object. No id was deleted in this pass, and the four level edits shipped with the
-mod name none of the 45, so installing this update does not break the mod's own content.
+mod name none of the 46, so installing this update does not break the mod's own content.
 
 The left column is the **post-`#87`** id — the right column of the table above. An edit that still
 carries a pre-`#87` id needs that table first, then this one.
+
+Six rows are the exception: `ladder-prisonwall`, `platform-solid-aerbeiluo`,
+`platform-solid-village-cavestone`, `platform-solid-wasteLand-floor`,
+`platform-solid-wasteLand-floor-1` and `platform-solid-wasteLand-trunkfloor` already satisfied the
+pattern before the first pass, so they have no row in the table above and an edit carrying one of
+them starts here.
 
 ### Glued multi-word segments
 

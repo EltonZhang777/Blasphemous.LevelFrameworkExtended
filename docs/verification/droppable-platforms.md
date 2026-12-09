@@ -96,7 +96,7 @@
 | 表中原 id | 当前注册名 |
 |---|---|
 | `platform-droppable-Verdical-Graveryard` | `platform-droppable-vertical-graveyard` |
-| `platform-droppable-Theborder` | `platform-droppable-theborder` |
+| `platform-droppable-Theborder` | `platform-droppable-theBorder` |
 | `platform-droppable-Theborder2` | `platform-droppable-theBorder-2` |
 | `platform-droppable-Garden` | `platform-droppable-garden` |
 | `platform-droppable-Garden2` | `platform-droppable-garden-2` |
