@@ -243,15 +243,16 @@ in the family counts above.
 
 ## Corrections after the convention
 
-A later pass corrected ids that satisfy the pattern but not the prose rule. It renamed **45 ids** and
+A later pass corrected ids that satisfy the pattern but not the prose rule. It renamed **46 ids** and
 changed nothing else about the registrations, so the total and the family counts on this page describe
 the corrected registry while the region table is unchanged. The complete old-to-new mapping is in the
 migration notice, which carries the break; what follows records the decisions the pass had to take and
 what it left alone.
 
-- **Glued multi-word segments restored to camelCase** — 21 ids, the largest group: `theHolyLand`
+- **Glued multi-word segments restored to camelCase** — 22 ids, the largest group: `theHolyLand`
   (`platform-solid-…`, `-2`, `-3`, `platform-droppable-…-4`, `liquid-mud-of-…`), `theBorder`
-  (`platform-theBorder`, `-1`, `-2`, `-3`, `platform-moveable-in-…`, `platform-droppable-…-2`),
+  (`platform-theBorder`, `-1`, `-2`, `-3`, `platform-moveable-in-…`, `platform-droppable-…` and
+  `platform-droppable-…-2`),
   `sisterBridge`, `sewerPuzzleReward`, `withCarpet`, `verticalGraveyard`, `oilPot`, `electBall`,
   `prisonWall`, `trunkFloor`, `wallHole` and `woodenFloor`.
 - **One place, one spelling** — 11 ids. The Cistern ids now say `cistern`: the later of the two

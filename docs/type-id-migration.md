@@ -5,8 +5,11 @@ ids and took five registrations out of the registry, with no alias table, no com
 and no deprecation window, so a level edit written against an old id stops placing objects. This
 page is the lookup needed to repair one.
 
-Every id on this page is a **post-rename** id. If an edit still names an old id, find that old id in
-the mapping table and replace it with the id in the right-hand column.
+Every id this page ends at is a **post-rename** id, but the rename came in two passes. If an edit still
+names an old id, find that old id in the mapping table and replace it with the id in the right-hand
+column; some of those right-hand ids were renamed a second time, so look the result up in
+[Corrections after the first rename](#corrections-after-the-first-rename) before writing it. A release
+cut from the head commit registers only the ids that second section ends at.
 
 ## Which release carries the break
 
@@ -42,7 +45,9 @@ version does not register. Check the spelling against the table below, including
 
 ## The complete mapping
 
-252 ids were renamed. Replace the left column with the right column.
+252 ids were renamed. Replace the left column with the right column, then check that result in the
+correction section below — it is the first pass's output, not necessarily the id a current release
+registers.
 
 | Old id | New id |
 | --- | --- |
@@ -337,7 +342,7 @@ provided by the framework rather than by this mod.
 ## Corrections after the first rename
 
 The first rename brought every id to the published pattern, but the pattern is a regular expression
-and the convention is prose, so a second pass corrected **45 ids**. Like the first, it has no alias
+and the convention is prose, so a second pass corrected **46 ids**. Like the first, it has no alias
 table and no deprecation window: a level edit written against one of the ids in the left column below
 stops placing that object. No id was deleted in this pass, and the four level edits shipped with the
 mod name none of the 45, so installing this update does not break the mod's own content.
@@ -361,6 +366,7 @@ A segment that is several words now uses camelCase, as the convention requires.
 | `platform-theborder-2` | `platform-theBorder-2` |
 | `platform-theborder-3` | `platform-theBorder-3` |
 | `platform-moveable-in-theborder` | `platform-moveable-in-theBorder` |
+| `platform-droppable-theborder` | `platform-droppable-theBorder` |
 | `platform-droppable-theborder-2` | `platform-droppable-theBorder-2` |
 | `platform-boss-sisterbridge` | `platform-boss-sisterBridge` |
 | `platform-solid-sewerpuzzlereward` | `platform-solid-sewerPuzzleReward` |

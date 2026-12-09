@@ -4,7 +4,7 @@
 
 ## id 记录口径
 
-#87 把 252 个 type id 换成了新命名，两个 liquid creator 也在其中（`Liquid-Mud of TheHolyLand` → `liquid-mud-of-theholyland`，`Liquid-Water of Cistern` → `liquid-water-of-cistern`）。本文因此混有两类 id 引用，不要一律改写：
+#87 把 252 个 type id 换成了新命名，两个 liquid creator 也在其中（`Liquid-Mud of TheHolyLand` → `liquid-mud-of-theholyland`，`Liquid-Water of Cistern` → `liquid-water-of-cistern`）；其后的第二轮把前者再改为 `liquid-mud-of-theHolyLand`。本文因此混有两类 id 引用，不要一律改写：
 
 - **夹具表与「本轮实机门禁」**描述的读者今天要对照的东西，按**当前**注册名维护。
 - **带日志行号、字节数或 SHA-256 的引文**是那次运行实际打印的字符串，按其记录时点的原名照录；这类引文前标注「原 id」。
@@ -25,7 +25,7 @@
 
 | id | type | position |
 | --- | --- | --- |
-| `test_levelobject_1` | `liquid-mud-of-theholyland` | `x = -48.0`, `y = 8`, `z = 0` |
+| `test_levelobject_1` | `liquid-mud-of-theHolyLand` | `x = -48.0`, `y = 8`, `z = 0` |
 | `test_levelobject_2` | `liquid-water-of-cistern` | `x = -56.0`, `y = 8`, `z = 0` |
 
 逐层解析 `D08Z01S01` 的五个 `.unity` 层文件（每个文件有独立的 fileID 空间，且需处理 `m_LocalScale` 含负 x 翻转的 prefab）后确认：`y = 8.000` 处存在连续实心地面，覆盖 `x` 从 `-113` 到 `-5`；其中 `x` 从 `-61` 到 `-17` 一段的上方直到 `y = 26` 没有任何障碍物。因此两个液体都不悬空，玩家可以自由走进走出。
@@ -59,7 +59,7 @@ Debug 与 Release 均为 `0 Warning(s), 0 Error(s)`。测试在仓库外的隔�
 - 使用显式 artifact，profile 为 `C:\Users\28090\Desktop\Games\Games\versions_of_blasphemous_1\渎神_mod测试_开发中mod`。
 - 插件 `plugins/LevelFrameworkExtended.dll` 的 SHA-256 必须与本轮声称的构建一致。
 - profile 中 `Modding\levels\Level Framework Extended\D08Z01S01.json` 的 SHA-256 必须为 `CC9C9D9D4CD5B795A3F9B25A91D12FC531D2139B611D91E00647ABEBFE98B39D`。
-- 启动后日志包含 `Registered custom object creator: Liquid-Mud of TheHolyLand` 与 `Registered custom object creator: Liquid-Water of Cistern`（原 id；现分别为 `liquid-mud-of-theholyland` 与 `liquid-water-of-cistern`；本行为门禁项，按当前注册名核对）。
+- 启动后日志包含 `Registered custom object creator: Liquid-Mud of TheHolyLand` 与 `Registered custom object creator: Liquid-Water of Cistern`（原 id；现分别为 `liquid-mud-of-theHolyLand` 与 `liquid-water-of-cistern`；本行为门禁项，按当前注册名核对）。
 
 ## 本轮实机步骤
 

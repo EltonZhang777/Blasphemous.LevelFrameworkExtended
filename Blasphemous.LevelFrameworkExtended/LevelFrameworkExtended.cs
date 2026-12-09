@@ -227,7 +227,7 @@ public class LevelFrameworkExtended : BlasMod
         new LevelObject("platform-droppable-vertical-graveyard",
             new SceneLoader("D02Z02S04_LOGIC", "TRAPS/GEO_ElusiveBlock_Deco_SnowyWood (64x32) (3)"),
             new NoModifier("platform-droppable-Verdical-Graveryard")),
-        new LevelObject("platform-droppable-theborder",
+        new LevelObject("platform-droppable-theBorder",
             new SceneLoader("D03Z01S01_LOGIC", "LOGIC/INTERACTABLES/GEO_ElusiveBlock_TheBorder (64x32) (3)"),
             new NoModifier("platform-droppable-Theborder")),
         new LevelObject("platform-droppable-theBorder-2",

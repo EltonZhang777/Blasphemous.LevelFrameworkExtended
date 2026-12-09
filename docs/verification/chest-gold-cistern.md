@@ -43,6 +43,8 @@ new SceneLoader("D01Z05S06_LOGIC", "LOGIC/INTERACTABLES/ACT_Wooden Chest")
 }
 ```
 
+上面这份 JSON 是那次运行实际装载的字节，其中的 `liquid-mud-of-theholyland` 在 `c9e13675` 时仍是当前注册名；其后的第二轮把它改为 `liquid-mud-of-theHolyLand`。本记录的字节数与 SHA-256 绑定的是这段原文，所以照录不改；今天要复现这次运行，请把第一行换成 `liquid-mud-of-theHolyLand`，并按改动后的字节重算哈希。
+
 三个 addition 都落在 `y = 8` 的同一条地面上。该地面几何已在 [liquid-modifiers.md](liquid-modifiers.md) 中逐层解析确认：`y = 8.000` 处存在连续实心地面，覆盖 `x` 从 `-113` 到 `-5`，其中 `x` 从 `-61` 到 `-17` 一段上方直到 `y = 26` 无障碍物。因此 `x = -60` 的箱体既不悬空也不被遮挡。这段几何来自对导出 Unity 工程的只读解析，不构成游戏内观察。
 
 `y = 8` 而不是仓库夹具里的 `y = 10`：`all-levelobjects-chest-and-collectible` 那份夹具的 `y = 10` 在 `y = 8` 的地面之上两格，只作 xUnit 的属性契约输入，不用于实机摆放。

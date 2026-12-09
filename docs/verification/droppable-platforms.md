@@ -47,7 +47,7 @@
 - BepInEx 第 44 行：`Registering mod: Blasphemous.LevelFrameworkExtended (0.1.0)`
 - BepInEx 第 144-151 行：八个平台 creator 全部注册
 - BepInEx 第 396-404 行：八个平台全部成功加载
-- BepInEx 第 457-472 行：`D08Z01S01` 加载并激活；`platform-droppable-Theborder2`（原 id；现为 `platform-droppable-theborder-2`）首次加载无持久化数据
+- BepInEx 第 457-472 行：`D08Z01S01` 加载并激活；`platform-droppable-Theborder2`（原 id；现为 `platform-droppable-theBorder-2`）首次加载无持久化数据
 - 日志未发现 `StraightMovingPlatform` 异常、`NullReferenceException` 或 `CameraAssistedPan` 异常
 
 早前合并前 smoke 的启动证据保留如下：session `044398b1407c43b996290fdf0e3f0b84`，Startup state `mod_loaded`、Ready state `ready`；BepInEx 日志 381 行、31409 bytes、SHA-256 `9D3B771ABA678A8BC43E843CADA58AB8933D67A6B0B43FECC15BA561C4695AFC`；Unity 日志 959 行、49859 bytes、SHA-256 `45D082D704120B98865985EA2815C67E46577D9C5F95CCF8480632CD3B4359E2`。
@@ -95,9 +95,9 @@
 
 | 表中原 id | 当前注册名 |
 |---|---|
-| `platform-droppable-Verdical-Graveryard` | `platform-droppable-verdical-graveryard` |
+| `platform-droppable-Verdical-Graveryard` | `platform-droppable-vertical-graveyard` |
 | `platform-droppable-Theborder` | `platform-droppable-theborder` |
-| `platform-droppable-Theborder2` | `platform-droppable-theborder-2` |
+| `platform-droppable-Theborder2` | `platform-droppable-theBorder-2` |
 | `platform-droppable-Garden` | `platform-droppable-garden` |
 | `platform-droppable-Garden2` | `platform-droppable-garden-2` |
 | `platform-droppable-Garden-1` | `platform-droppable-garden-1` |
@@ -151,7 +151,7 @@
 ## Spec 偏差审批记录
 
 - `source`：用户 2026-12-02 在本线程明确回复 “A”，批准 #30/#31 的两项受控偏差及提交。
-- `action`：接受 `platform-droppable-Theborder2`（原 id；现为 `platform-droppable-theborder-2`）使用 `MovingPlatformModifier` 而非父 spec 的 `NoModifier`；接受 `CameraAssistedPan_DestroyBeforeStart_Patch` 的全局空字段 `OnDestroy` 防护。
+- `action`：接受 `platform-droppable-Theborder2`（原 id；现为 `platform-droppable-theBorder-2`）使用 `MovingPlatformModifier` 而非父 spec 的 `NoModifier`；接受 `CameraAssistedPan_DestroyBeforeStart_Patch` 的全局空字段 `OnDestroy` 防护。
 - `normalized_target`：`C:\Users\28090\Documents\GitHub\Blasphemous.LevelFrameworkExtended\.wt\issue-19-worker-4` 的 `Blasphemous.LevelFrameworkExtended/LevelFrameworkExtended.cs`、`ObjectModifiers/MovingPlatformModifier.cs`、`Patches/CameraAssistedPanPatches.cs`。
 - `lifetime`：task（仅本次 #30/#31 验收；不改写父 issue 文本）。
 - `invalidators`：`GEO_BlockOWD_Moving4` 源对象或启动方式变更、`CameraAssistedPan.OnDestroy` 行为变更、父 spec 正式修订，或本分支重新验证。

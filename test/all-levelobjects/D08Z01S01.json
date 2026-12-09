@@ -523,7 +523,7 @@
       }
     },
     {
-      "type": "platform-droppable-theborder",
+      "type": "platform-droppable-theBorder",
       "id": "test_levelobject_060",
       "position": {
         "x": -84,

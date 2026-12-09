@@ -13,10 +13,10 @@
 
 | 原 id | 当前注册名 |
 |---|---|
-| `platform-droppable-Verdical-Graveryard` | `platform-droppable-verdical-graveryard` |
+| `platform-droppable-Verdical-Graveryard` | `platform-droppable-vertical-graveyard` |
 | `platform-solid-brotherhood1` | `platform-solid-brotherhood-1` |
 | `platform-solid-brotherhood2` | `platform-droppable-brotherhood-2`（该 id 同时被层级纠正由 `solid` 改为 `droppable`） |
-| `platform-solid-SewerpuzzleReward` | `platform-solid-sewerpuzzlereward` |
+| `platform-solid-SewerpuzzleReward` | `platform-solid-sewerPuzzleReward` |
 
 `PropertiesParser`、`PropertiesBinder` 与 `PropertiesContractDecorator` 都必须触及 `GameObject` 和
 `ObjectData`，而 Level Framework 在仓库外以 reference assembly 形态提供 Unity 类型（ADR 0003），
@@ -93,7 +93,7 @@ Snapshot session `8e5314bc524949b199d07e615e5f8c5d`：
 | `contract-ladder-malformed` | `ladder-brotherhood`（标记） | (−20, 13) | 同上第一组五行，另加一行 `missing the separator` |
 | `contract-platform-unknown` | `platform-droppable-brotherhood-2`（标记） | (−60, 10) | 同上第二组六行，另加 `no_such_property = 1` |
 | `contract-unmarked-spike` | `spikes-jondo-tiny`（**未标记**） | (−40, 13) | `missing the separator`、`half a pair =` |
-| `contract-unmarked-platform` | `platform-droppable-verdical-graveryard`（**未标记**） | (−40, 16) | 无 |
+| `contract-unmarked-platform` | `platform-droppable-vertical-graveyard`（**未标记**） | (−40, 16) | 无 |
 
 判别度来自两对对照：
 
@@ -104,9 +104,9 @@ Snapshot session `8e5314bc524949b199d07e615e5f8c5d`：
    是同一族但节长度不同的 creator。属性被忽略时只会剩 1 节原始 sprite，节数与覆盖范围都会明显
    缩小。
 
-`platform-droppable-verdical-graveryard` 的 modifier 是 `NoModifier`，源码只设对象名字
+`platform-droppable-vertical-graveyard` 的 modifier 是 `NoModifier`，源码只设对象名字
 （`obj.name = _name;`），不读 `properties`，也不实现 `PropertiesContract`。选它作未标记样本
-之前先排除过 `platform-solid-sewerpuzzlereward`：后者注册为 `ColliderModifer`，本身就是标记
+之前先排除过 `platform-solid-sewerPuzzleReward`：后者注册为 `ColliderModifer`，本身就是标记
 creator，用它会让「未标记不受影响」这项验收自相矛盾。
 
 ## 玩家观察
