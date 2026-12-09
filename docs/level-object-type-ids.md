@@ -226,8 +226,12 @@ not appear among the 288 can still be valid. Those framework ids are outside wha
 and two of them are named below because they are the reason two of this mod's registrations went away.
 
 **Deleted.** `Iron-Chest` duplicated the framework's own `chest-iron`, which has the same scene and
-loader path. `platform-Blood` was shadowed by the framework's `platform-blood`: the registry keeps one
-creator per type id and silently drops the second, so the mod's registration never took effect.
+loader path. `platform-Blood` is a different case: it loaded a Floor collider from `D01Z03S05_LOGIC`
+under a name borrowed from a blood platform, while the blood platform this mod's graph actually
+consumes is the framework's `platform-blood` — `BloodPlatformGraphTemplate` loads that exact scene and
+path. The mod's entry therefore had no consumer, and its Floor collider was the wrong behaviour under
+a misleading name, so it is deleted rather than renamed. Level Framework compares type ids ordinally,
+so these two ids never collided: the registry's silent drop applies only to an exact duplicate id.
 
 **Parked.** `enemy-EN10`, `enemy-EN18` and `enemy-EV05` are **commented out, not registered**, and
 they keep those spellings because they were parked rather than renamed. The first two duplicate the

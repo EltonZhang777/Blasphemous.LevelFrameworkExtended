@@ -310,7 +310,7 @@ Both ids are gone. Only one of them has a framework-provided replacement.
 | Deleted id | Use instead | Why |
 | --- | --- | --- |
 | `Iron-Chest` | `chest-iron` | The mod loaded the same scene and path as the framework id with a no-op modifier, so the framework chest provides the same object and also works as one. |
-| `platform-Blood` | nothing | The framework registers `platform-blood`, but it is a different object: another scene, another path and another modifier. There is no replacement for this id. |
+| `platform-Blood` | nothing | Its name borrows the blood platform's, but it loaded a Floor collider from another scene and had no consumer: the blood platform this mod's graph uses is the framework's `platform-blood`, whose scene, path and modifier are the correct definition. There is no replacement, because the mod's entry was the wrong object under a misleading name. |
 
 ### Parked
 
