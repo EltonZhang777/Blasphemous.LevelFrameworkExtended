@@ -64,7 +64,7 @@
       }
     },
     {
-      "type": "platform-vertical-graveryard",
+      "type": "platform-vertical-graveyard",
       "id": "test_levelobject_8",
       "position": {
         "x": -60.0,
@@ -73,7 +73,7 @@
       }
     },
     {
-      "type": "platform-vertical-graveryard-wodden",
+      "type": "platform-vertical-graveyard-wooden",
       "id": "test_levelobject_9",
       "position": {
         "x": -54.286,
@@ -82,7 +82,7 @@
       }
     },
     {
-      "type": "platform-vertical-graveryard-2",
+      "type": "platform-vertical-graveyard-2",
       "id": "test_levelobject_10",
       "position": {
         "x": -48.571,
@@ -91,7 +91,7 @@
       }
     },
     {
-      "type": "platform-vertical-graveryard-3",
+      "type": "platform-vertical-graveyard-3",
       "id": "test_levelobject_11",
       "position": {
         "x": -42.857,
@@ -100,7 +100,7 @@
       }
     },
     {
-      "type": "platform-vertical-graveryard-elevator",
+      "type": "platform-vertical-graveyard-elevator",
       "id": "test_levelobject_12",
       "position": {
         "x": -37.143,
@@ -109,7 +109,7 @@
       }
     },
     {
-      "type": "platform-vertical-graveryard-elevator-1",
+      "type": "platform-vertical-graveyard-elevator-1",
       "id": "test_levelobject_13",
       "position": {
         "x": -31.429,
@@ -118,7 +118,7 @@
       }
     },
     {
-      "type": "platform-vertical-graveryard-elevator-2",
+      "type": "platform-vertical-graveyard-elevator-2",
       "id": "test_levelobject_14",
       "position": {
         "x": -25.714,
@@ -154,7 +154,7 @@
       }
     },
     {
-      "type": "platform-theborder",
+      "type": "platform-theBorder",
       "id": "test_levelobject_18",
       "position": {
         "x": -88.571,
@@ -163,7 +163,7 @@
       }
     },
     {
-      "type": "platform-theborder-2",
+      "type": "platform-theBorder-2",
       "id": "test_levelobject_19",
       "position": {
         "x": -82.857,
@@ -172,7 +172,7 @@
       }
     },
     {
-      "type": "platform-theborder-3",
+      "type": "platform-theBorder-3",
       "id": "test_levelobject_20",
       "position": {
         "x": -77.143,
@@ -181,7 +181,7 @@
       }
     },
     {
-      "type": "platform-theborder-1",
+      "type": "platform-theBorder-1",
       "id": "test_levelobject_21",
       "position": {
         "x": -71.429,
@@ -190,7 +190,7 @@
       }
     },
     {
-      "type": "platform-moveable-in-theborder",
+      "type": "platform-moveable-in-theBorder",
       "id": "test_levelobject_22",
       "position": {
         "x": -65.714,

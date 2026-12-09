@@ -151,7 +151,7 @@
       ]
     },
     {
-      "type": "platform-solid-sewerpuzzlereward",
+      "type": "platform-solid-sewerPuzzleReward",
       "id": "platform-solid-SewerpuzzleReward",
       "position": {
         "x": -80,
@@ -160,7 +160,7 @@
       }
     },
     {
-      "type": "platform-solid-church-3-withcarpet",
+      "type": "platform-solid-church-3-withCarpet",
       "id": "platform-solid-Church3-withcarpet",
       "position": {
         "x": -69,
@@ -187,7 +187,7 @@
       }
     },
     {
-      "type": "platform-solid-boss-ossary",
+      "type": "platform-solid-boss-ossuary",
       "id": "platform-solid-Boss Ossary",
       "position": {
         "x": -36,
@@ -196,7 +196,7 @@
       }
     },
     {
-      "type": "platform-solid-theholyland",
+      "type": "platform-solid-theHolyLand",
       "id": "platform-solid-TheHolyLand",
       "position": {
         "x": -102,
@@ -205,7 +205,7 @@
       }
     },
     {
-      "type": "platform-solid-theholyland-2",
+      "type": "platform-solid-theHolyLand-2",
       "id": "platform-solid-TheHolyLand2",
       "position": {
         "x": -91,
@@ -214,7 +214,7 @@
       }
     },
     {
-      "type": "platform-solid-theholyland-3",
+      "type": "platform-solid-theHolyLand-3",
       "id": "platform-solid-TheHolyLand3",
       "position": {
         "x": -80,

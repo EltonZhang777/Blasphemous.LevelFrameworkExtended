@@ -11,22 +11,22 @@
       "position": { "x": -87.5, "y": 13, "z": 0 }
     },
     {
-      "type": "door-aerbeiluo",
+      "type": "door-albero",
       "id": "door-aerbeiluo",
       "position": { "x": -75.0, "y": 13, "z": 0 }
     },
     {
-      "type": "door-inner-aerbeiluo",
+      "type": "door-inner-albero",
       "id": "door-inner-aerbeiluo",
       "position": { "x": -62.5, "y": 13, "z": 0 }
     },
     {
-      "type": "door-wallhole",
+      "type": "door-wallHole",
       "id": "door-wallhole",
       "position": { "x": -50.0, "y": 13, "z": 0 }
     },
     {
-      "type": "door-aerbeiluo-2",
+      "type": "door-albero-2",
       "id": "door-aerbeiluo2",
       "position": { "x": -37.5, "y": 13, "z": 0 }
     },

@@ -82,7 +82,7 @@
       }
     },
     {
-      "type": "traps-oilpot",
+      "type": "traps-oilPot",
       "id": "test_levelobject_10",
       "position": {
         "x": -88.571,
@@ -172,7 +172,7 @@
       }
     },
     {
-      "type": "traps-electball",
+      "type": "traps-electBall",
       "id": "test_levelobject_20",
       "position": {
         "x": -65.714,

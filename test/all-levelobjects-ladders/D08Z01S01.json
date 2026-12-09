@@ -19,7 +19,7 @@
       }
     },
     {
-      "type": "ladder-aerbeiluos-1",
+      "type": "ladder-albero-1",
       "id": "test_levelobject_3",
       "position": {
         "x": -73.333,
@@ -28,7 +28,7 @@
       }
     },
     {
-      "type": "ladder-aenbeieluos-2",
+      "type": "ladder-albero-2",
       "id": "test_levelobject_4",
       "position": {
         "x": -60.0,
@@ -37,7 +37,7 @@
       }
     },
     {
-      "type": "ladder-aerbeiluos-3",
+      "type": "ladder-albero-3",
       "id": "test_levelobject_5",
       "position": {
         "x": -46.667,
@@ -82,7 +82,7 @@
       }
     },
     {
-      "type": "ladder-verdical-graveryard",
+      "type": "ladder-vertical-graveyard",
       "id": "test_levelobject_10",
       "position": {
         "x": -73.333,
@@ -154,7 +154,7 @@
       }
     },
     {
-      "type": "ladder-prisonwall",
+      "type": "ladder-prisonWall",
       "id": "test_levelobject_18",
       "position": {
         "x": -52.0,

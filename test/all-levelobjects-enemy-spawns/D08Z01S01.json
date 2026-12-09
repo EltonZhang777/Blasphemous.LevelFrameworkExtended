@@ -172,7 +172,7 @@
       }
     },
     {
-      "type": "enemy-firethrower",
+      "type": "enemy-fireThrower",
       "id": "test_levelobject_20",
       "position": {
         "x": 52.0,

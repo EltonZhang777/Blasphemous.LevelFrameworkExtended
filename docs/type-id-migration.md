@@ -334,6 +334,101 @@ The four level edits shipped with the mod use eight ids, and all eight are prese
 Installing the update therefore does not break the mod's own content, and `platform-wood` is
 provided by the framework rather than by this mod.
 
+## Corrections after the first rename
+
+The first rename brought every id to the published pattern, but the pattern is a regular expression
+and the convention is prose, so a second pass corrected **45 ids**. Like the first, it has no alias
+table and no deprecation window: a level edit written against one of the ids in the left column below
+stops placing that object. No id was deleted in this pass, and the four level edits shipped with the
+mod name none of the 45, so installing this update does not break the mod's own content.
+
+The left column is the **post-`#87`** id — the right column of the table above. An edit that still
+carries a pre-`#87` id needs that table first, then this one.
+
+### Glued multi-word segments
+
+A segment that is several words now uses camelCase, as the convention requires.
+
+| Old id | New id |
+| --- | --- |
+| `platform-solid-theholyland` | `platform-solid-theHolyLand` |
+| `platform-solid-theholyland-2` | `platform-solid-theHolyLand-2` |
+| `platform-solid-theholyland-3` | `platform-solid-theHolyLand-3` |
+| `platform-droppable-theholyland-4` | `platform-droppable-theHolyLand-4` |
+| `liquid-mud-of-theholyland` | `liquid-mud-of-theHolyLand` |
+| `platform-theborder` | `platform-theBorder` |
+| `platform-theborder-1` | `platform-theBorder-1` |
+| `platform-theborder-2` | `platform-theBorder-2` |
+| `platform-theborder-3` | `platform-theBorder-3` |
+| `platform-moveable-in-theborder` | `platform-moveable-in-theBorder` |
+| `platform-droppable-theborder-2` | `platform-droppable-theBorder-2` |
+| `platform-boss-sisterbridge` | `platform-boss-sisterBridge` |
+| `platform-solid-sewerpuzzlereward` | `platform-solid-sewerPuzzleReward` |
+| `platform-solid-church-3-withcarpet` | `platform-solid-church-3-withCarpet` |
+| `wallClimber-verticalgraveryard` | `wallClimber-verticalGraveyard` |
+| `traps-oilpot` | `traps-oilPot` |
+| `traps-electball` | `traps-electBall` |
+| `ladder-prisonwall` | `ladder-prisonWall` |
+| `platform-solid-wasteLand-trunkfloor` | `platform-solid-wasteland-trunkFloor` |
+| `door-wallhole` | `door-wallHole` |
+| `platform-droppable-village-woodenfloor` | `platform-droppable-village-woodenFloor` |
+
+### Corrected spellings
+
+`graveryard` is a misspelling of `graveyard` that predates the first rename; every id that carried it
+is corrected here, together with `verdical` (`vertical`) and `wodden` (`wooden`) in the same family.
+
+| Old id | New id |
+| --- | --- |
+| `ladder-verdical-graveryard` | `ladder-vertical-graveyard` |
+| `platform-vertical-graveryard` | `platform-vertical-graveyard` |
+| `platform-vertical-graveryard-2` | `platform-vertical-graveyard-2` |
+| `platform-vertical-graveryard-3` | `platform-vertical-graveyard-3` |
+| `platform-vertical-graveryard-elevator` | `platform-vertical-graveyard-elevator` |
+| `platform-vertical-graveryard-elevator-1` | `platform-vertical-graveyard-elevator-1` |
+| `platform-vertical-graveryard-elevator-2` | `platform-vertical-graveyard-elevator-2` |
+| `platform-vertical-graveryard-wodden` | `platform-vertical-graveyard-wooden` |
+| `platform-droppable-verdical-graveryard` | `platform-droppable-vertical-graveyard` |
+
+### One place, one spelling
+
+The region token is the one the convention page publishes: `cistern`, `albero` and `wasteland`.
+
+| Old id | New id |
+| --- | --- |
+| `platform-droppable-cristern-1` | `platform-droppable-cistern-2` |
+| `platform-solid-cristern-2` | `platform-solid-cistern-2` |
+| `platform-solid-aerbeiluo` | `platform-solid-albero` |
+| `door-aerbeiluo` | `door-albero` |
+| `door-aerbeiluo-2` | `door-albero-2` |
+| `door-inner-aerbeiluo` | `door-inner-albero` |
+| `ladder-aerbeiluos-1` | `ladder-albero-1` |
+| `ladder-aenbeieluos-2` | `ladder-albero-2` |
+| `ladder-aerbeiluos-3` | `ladder-albero-3` |
+| `platform-solid-wasteLand-floor` | `platform-solid-wasteland-floor` |
+| `platform-solid-wasteLand-floor-1` | `platform-solid-wasteland-floor-1` |
+
+`platform-droppable-cristern-1` becomes `-cistern-2` rather than `-cistern-1` because
+`platform-droppable-cistern-1` was already registered for a different object; ADR 0001 keeps an
+existing suffix and gives the later distinct configuration the next number.
+
+### Family and word corrections
+
+| Old id | New id | Why |
+| --- | --- | --- |
+| `npc-healthUpgrade` | `interactable-healthUpgrade` | Both permanent-upgrade pickups are interaction points, not scripted characters. |
+| `platform-solid-boss-ossary` | `platform-solid-boss-ossuary` | `ossary` is a misspelling; the sibling `platform-solid-ossuary` keeps its name. |
+| `platform-solid-village-cavestone` | `platform-solid-village-caveStone` | `cave` + `stone` are two words, so the segment is camelCase. |
+| `enemy-firethrower` | `enemy-fireThrower` | `fire` + `thrower`, matching the `enemy-headThrower`/`enemy-jarThrower` siblings. |
+
+### Ordinals this pass did not renumber
+
+Two droppable ids carry an ordinal inherited from the family they were moved out of, and this pass
+kept it: `platform-droppable-brotherhood-2` (its `-1` is `platform-solid-brotherhood-1`) and
+`platform-droppable-theHolyLand-4` (its `-1`…`-3` are the `solid` platforms). ADR 0001 forbids
+recalculating an existing duplicate suffix, so the numbers stay out of sequence by design. A family
+renamed again would keep them too.
+
 ## Related
 
 - The convention itself, the family and region vocabulary, and the current registry:

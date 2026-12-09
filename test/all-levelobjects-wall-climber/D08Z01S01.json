@@ -19,7 +19,7 @@
       }
     },
     {
-      "type": "wallClimber-verticalgraveryard",
+      "type": "wallClimber-verticalGraveyard",
       "id": "test_levelobject_4",
       "position": {
         "x": -20.0,

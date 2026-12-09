@@ -28,7 +28,7 @@
       }
     },
     {
-      "type": "door-aerbeiluo",
+      "type": "door-albero",
       "id": "test_levelobject_4",
       "position": {
         "x": -100.0,
@@ -37,7 +37,7 @@
       }
     },
     {
-      "type": "door-inner-aerbeiluo",
+      "type": "door-inner-albero",
       "id": "test_levelobject_5",
       "position": {
         "x": -60.0,
@@ -46,7 +46,7 @@
       }
     },
     {
-      "type": "door-wallhole",
+      "type": "door-wallHole",
       "id": "test_levelobject_6",
       "position": {
         "x": -20.0,
@@ -55,7 +55,7 @@
       }
     },
     {
-      "type": "door-aerbeiluo-2",
+      "type": "door-albero-2",
       "id": "test_levelobject_7",
       "position": {
         "x": -100.0,

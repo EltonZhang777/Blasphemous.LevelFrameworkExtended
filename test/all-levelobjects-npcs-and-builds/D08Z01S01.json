@@ -91,7 +91,7 @@
       }
     },
     {
-      "type": "npc-healthUpgrade",
+      "type": "interactable-healthUpgrade",
       "id": "test_levelobject_11",
       "position": {
         "x": -46.667,

@@ -55,7 +55,7 @@ internal static class EnemySpawnObjects
         new LevelObject("enemy-axeRoller", new SceneLoader("D20Z02S03_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("Axe Roller", 0.10f)),
         new LevelObject("enemy-homingTurret", new SceneLoader("D20Z02S04_LOGIC", "CHARACTERS/ENEMIES/SPAWN (5)"), new EnemySpawnModifier("HomingTurret", 0.10f)),
         new LevelObject("enemy-drownedCorpse", new SceneLoader("D20Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (7)"), new EnemySpawnModifier("Drowned Corpse", 0.10f)),
-        new LevelObject("enemy-firethrower", new SceneLoader("D02Z03S05_LOGIC", "CHARACTERS/ENEMIES/SPAWN (6)"), new EnemySpawnModifier("Firethrower", 0.20f)),
+        new LevelObject("enemy-fireThrower", new SceneLoader("D02Z03S05_LOGIC", "CHARACTERS/ENEMIES/SPAWN (6)"), new EnemySpawnModifier("Firethrower", 0.20f)),
         new LevelObject("enemy-jumper", new SceneLoader("D02Z03S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("Jumper", 0.10f)),
         new LevelObject("enemy-flyingPortrait", new SceneLoader("D05Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (3)"), new EnemySpawnModifier("FlyingPortrait", 0.10f)),
         new LevelObject("enemy-shieldMaiden", new SceneLoader("D01BZ01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (6)"), new EnemySpawnModifier("ShieldMaiden", 0.10f)),

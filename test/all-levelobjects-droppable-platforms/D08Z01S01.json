@@ -19,7 +19,7 @@
       }
     },
     {
-      "type": "platform-droppable-verdical-graveryard",
+      "type": "platform-droppable-vertical-graveyard",
       "id": "test_levelobject_3",
       "position": {
         "x": -20.0,
@@ -37,7 +37,7 @@
       }
     },
     {
-      "type": "platform-droppable-theborder-2",
+      "type": "platform-droppable-theBorder-2",
       "id": "test_levelobject_5",
       "position": {
         "x": -60.0,

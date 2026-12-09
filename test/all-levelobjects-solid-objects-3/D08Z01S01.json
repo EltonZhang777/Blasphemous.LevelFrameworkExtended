@@ -28,7 +28,7 @@
       }
     },
     {
-      "type": "platform-boss-sisterbridge",
+      "type": "platform-boss-sisterBridge",
       "id": "test_levelobject_4",
       "position": {
         "x": -80.0,

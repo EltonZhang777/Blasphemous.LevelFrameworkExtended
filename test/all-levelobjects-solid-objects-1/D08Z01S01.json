@@ -64,7 +64,7 @@
       }
     },
     {
-      "type": "platform-solid-sewerpuzzlereward",
+      "type": "platform-solid-sewerPuzzleReward",
       "id": "test_levelobject_11",
       "position": {
         "x": -42.857,
@@ -73,7 +73,7 @@
       }
     },
     {
-      "type": "platform-solid-church-3-withcarpet",
+      "type": "platform-solid-church-3-withCarpet",
       "id": "test_levelobject_12",
       "position": {
         "x": -37.143,
@@ -109,7 +109,7 @@
       }
     },
     {
-      "type": "platform-solid-boss-ossary",
+      "type": "platform-solid-boss-ossuary",
       "id": "test_levelobject_16",
       "position": {
         "x": -100.0,
@@ -118,7 +118,7 @@
       }
     },
     {
-      "type": "platform-solid-theholyland",
+      "type": "platform-solid-theHolyLand",
       "id": "test_levelobject_17",
       "position": {
         "x": -94.286,
@@ -127,7 +127,7 @@
       }
     },
     {
-      "type": "platform-solid-theholyland-2",
+      "type": "platform-solid-theHolyLand-2",
       "id": "test_levelobject_18",
       "position": {
         "x": -88.571,
@@ -136,7 +136,7 @@
       }
     },
     {
-      "type": "platform-solid-theholyland-3",
+      "type": "platform-solid-theHolyLand-3",
       "id": "test_levelobject_19",
       "position": {
         "x": -82.857,
@@ -145,7 +145,7 @@
       }
     },
     {
-      "type": "platform-droppable-theholyland-4",
+      "type": "platform-droppable-theHolyLand-4",
       "id": "test_levelobject_20",
       "position": {
         "x": -77.143,
@@ -163,7 +163,7 @@
       }
     },
     {
-      "type": "platform-solid-aerbeiluo",
+      "type": "platform-solid-albero",
       "id": "test_levelobject_22",
       "position": {
         "x": -65.714,
@@ -172,7 +172,7 @@
       }
     },
     {
-      "type": "platform-droppable-village-woodenfloor",
+      "type": "platform-droppable-village-woodenFloor",
       "id": "test_levelobject_23",
       "position": {
         "x": -60.0,
@@ -181,7 +181,7 @@
       }
     },
     {
-      "type": "platform-solid-village-cavestone",
+      "type": "platform-solid-village-caveStone",
       "id": "test_levelobject_24",
       "position": {
         "x": -54.286,
@@ -199,7 +199,7 @@
       }
     },
     {
-      "type": "platform-solid-wasteLand-floor",
+      "type": "platform-solid-wasteland-floor",
       "id": "test_levelobject_26",
       "position": {
         "x": -42.857,
@@ -208,7 +208,7 @@
       }
     },
     {
-      "type": "platform-solid-wasteLand-floor-1",
+      "type": "platform-solid-wasteland-floor-1",
       "id": "test_levelobject_27",
       "position": {
         "x": -37.143,
@@ -226,7 +226,7 @@
       }
     },
     {
-      "type": "platform-solid-wasteLand-trunkfloor",
+      "type": "platform-solid-wasteland-trunkFloor",
       "id": "test_levelobject_29",
       "position": {
         "x": -25.714,
@@ -316,7 +316,7 @@
       }
     },
     {
-      "type": "platform-droppable-cristern-1",
+      "type": "platform-droppable-cistern-2",
       "id": "test_levelobject_40",
       "position": {
         "x": -48.571,
@@ -334,7 +334,7 @@
       }
     },
     {
-      "type": "platform-solid-cristern-2",
+      "type": "platform-solid-cistern-2",
       "id": "test_levelobject_42",
       "position": {
         "x": -37.143,

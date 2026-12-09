@@ -15,7 +15,7 @@ to. The mod uses one naming convention for these ids:
 ```
 
 `-` separates functional segments and a multi-word segment is camelCase, so
-`platform-droppable-grievanceAscends-2` reads as the second droppable platform in Grievance Ascends.
+`platform-droppable-cistern-2` reads as the second droppable platform in the Desecrated Cistern.
 The family names the object's scene role rather than its Unity component, and the region token comes
 from the game's own English map name.
 
