@@ -4,7 +4,7 @@
 
 ## id 记录口径
 
-#87 把这一个 creator 的注册名也换掉了：`Golden-Chest` → `chest-gold-cistern`。本文只使用当前注册名。注意这个 creator 的 `id` 字段承载的是**物品 id**，不是对象 id，原因见「契约」。
+#87 把这一个 creator 的注册名也换掉了：`Golden-Chest` → `chest-gold-cistern`。本文正文只使用当前注册名；唯一例外是「夹具」一节里照录的那段运行原文，它按记录时点原样保留，并在该段末尾注明今天复现时要替换哪个 id。注意这个 creator 的 `id` 字段承载的是**物品 id**，不是对象 id，原因见「契约」。
 
 ## 契约
 
