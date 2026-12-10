@@ -663,10 +663,15 @@ section had published:
 
 | Deleted id | Why |
 | --- | --- |
-| `spikes-cemetery` | It shared the loader scene `D05Z02S01_DECO` and the path `MIDDLEGROUND/AfterPlayer/Gameplay/Spikes/{0}` with `spikes-canvases`, but it passed the untuned `SpikeModifier()`; the surviving registration carries `SpikeModifier(new Vector2(3f, 0.8f))`. |
+| `spikes-cemetery` | It shared the loader scene `D05Z02S01_DECO` and the path `MIDDLEGROUND/AfterPlayer/Gameplay/Spikes/{0}` with `spikes-canvases`, but it passed the untuned `SpikeModifier()` — hitbox 1.8 × 0.8 — while the surviving registration carries `SpikeModifier(new Vector2(3f, 0.8f))`, hitbox 3.0 × 0.8. Two widths of one object are two creators, so this one was not a duplicate; see *Restored after this release* below. |
 | `spikes-tower` | Byte-for-byte the same creator as `spikes-rooftops`: same scene loader `D06Z01S04_DECO`, same path, same `SpikeModifier()`, differing only in the id. |
 
 Nothing else is deleted.
+
+**Restored after this release.** `#125` registered `spikes-canvases-2` — the same loader scene and
+path, carrying `SpikeModifier()`, hitbox 1.8 × 0.8. The Sleeping Canvases room therefore offers both
+widths again. An edit that names `spikes-cemetery` should write `spikes-canvases-2` to keep the hitbox
+it had; writing `spikes-canvases` gives the 3.0-wide one instead.
 
 ### The 70 display names
 
@@ -678,8 +683,8 @@ string twice. The 70 are the registrations whose modifier takes a name (`NoModif
 `CenteredColliderModifier`, `StaticMovingPlatformModifier`); modifiers that derive a name from the
 placed instance are untouched.
 
-The registry holds 286 ids after this release, and the family table on the convention page describes
-the result.
+The registry held 286 ids after this release, and the family table on the convention page describes the
+result; `#125` later brought it to 287.
 
 ## Related
 

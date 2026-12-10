@@ -4,7 +4,7 @@ This page states the naming convention for the `type` ids registered by this mod
 registry as it stands at the commit this page was written against. The convention is a community
 guideline, not an enforced grammar: nothing in this repository validates a type id.
 
-The registry holds **286 registered creators**, and all 286 satisfy the pattern below. The page is a
+The registry holds **287 registered creators**, and all 287 satisfy the pattern below. The page is a
 snapshot, not a permanent record: it describes the registry it has, and it is regenerated when the
 registry moves.
 
@@ -59,7 +59,7 @@ Two consequences follow, and both are recommendations rather than rules:
   that id does not exist, the addition is skipped without a log line, and the scene loads with the
   object missing.
 
-After the second naming pass, no two of the 286 ids differ only in casing.
+After the second naming pass and the `#125` restoration, no two of the 287 ids differ only in casing.
 
 ### The display name equals the id
 
@@ -79,7 +79,7 @@ change is not something an editor has to act on.
 ## Family vocabulary
 
 The family segment is open. The values below are the ones this mod uses, with the population of each
-measured on the registry at this commit; they sum to 286. A new family is allowed when it is genuinely
+measured on the registry at this commit; they sum to 287. A new family is allowed when it is genuinely
 a new scene role, and it is added to this table when it is introduced.
 
 | Family | Count | Scene role |
@@ -88,7 +88,7 @@ a new scene role, and it is added to this table when it is introduced.
 | `enemy` | 51 | A spawner: one living enemy instantiated from a cloned vanilla spawn point |
 | `trap` | 25 | A level-logic hazard, trigger or damaging effect |
 | `ladder` | 20 | A climbable surface |
-| `spikes` | 13 | A damaging surface |
+| `spikes` | 14 | A damaging surface |
 | `interactable` | 13 | A point the player interacts with, granting or changing something |
 | `sprite` | 10 | A decorative object with no collision and no interaction |
 | `climbableWall` | 9 | A wall the player climbs |
@@ -97,7 +97,7 @@ a new scene role, and it is added to this table when it is introduced.
 | `empty` | 1 | A reserved literal, not a scene-role family (see below) |
 | `collectible` | 1 | A collectible picked up from the ground |
 | `boss` | 1 | A boss encounter, spawned with its own fight trigger |
-| **total** | **286** | |
+| **total** | **287** | |
 
 **The family table is the spelling authority.** There is no rule deriving a token from grammar, and no
 rule that a family token is plural or singular as a class. `trap` is singular; `spikes` stays plural
@@ -256,19 +256,20 @@ region.
 
 ## Conformance
 
-At this commit, **286 of 286 registered ids satisfy the pattern above.** The count is informational: it
+At this commit, **287 of 287 registered ids satisfy the pattern above.** The count is informational: it
 is not a gate, and nothing fails when it changes.
 
 The registry is fed from three places, all through the same `OnRegisterServices` loop, so all three
 are governed by this convention:
 
-- 234 ids from the inline creator list in `LevelFrameworkExtended.cs`
+- 235 ids from the inline creator list in `LevelFrameworkExtended.cs`
 - 51 `enemy-*` spawners from `Components/EnemySpawnObjects.cs`
 - 1 `boss` id from `Components/ElderBrotherObjects.cs`
 
 The second naming pass deleted two ids and both came from the inline list, so it fell from 236 to 234
-while the two component sources did not move. The registry therefore fell from 288 to 286 ids:
-236 → 234 inline, with the 51 `enemy` spawners and the 1 `boss` unchanged.
+while the two component sources did not move; `#125` then added `spikes-canvases-2` back to that same
+list, bringing it to 235. The registry therefore holds 287 ids: 235 inline, 51 `enemy` spawners and
+1 `boss`.
 
 Before the first convention pass (commit `8c26947a7a59147328bd24f6d4c1018abb7aa474`), the inline list
 held 238 ids and 41 of them already satisfied the pattern. The other 197 failed for reasons a reader of
@@ -286,7 +287,7 @@ The first convention pass (commit `8c26947a7a59147328bd24f6d4c1018abb7aa474`) re
 needs.
 
 Level Framework registers a handful of type ids of its own alongside this mod's, so an id that does
-not appear among the 286 can still be valid. Those framework ids are outside what this page counts,
+not appear among the 287 can still be valid. Those framework ids are outside what this page counts,
 and two of them are named below because they are the reason two of this mod's registrations went away.
 
 **Deleted by the first pass.** `Iron-Chest` duplicated the framework's own `chest-iron`, which has the
@@ -300,11 +301,15 @@ duplicate id.
 
 **Deleted by the second pass.** `spikes-tower` was byte-for-byte the same creator as `spikes-rooftops`
 — same scene loader `D06Z01S04_DECO`, same asset path and same `SpikeModifier()` — so one name of the
-pair was dead weight. `spikes-cemetery` shared the loader scene `D05Z02S01_DECO` and the path
-`MIDDLEGROUND/AfterPlayer/Gameplay/Spikes/{0}` with `spikes-canvases`, but it passed the untuned
-`SpikeModifier()` where the survivor passes `SpikeModifier(new Vector2(3f, 0.8f))`; the surviving
-registration is the tuned one. Both deletions removed a second name for a surface the registry still
-provides.
+pair was dead weight. `spikes-cemetery` was deleted on the same premise, and that premise was wrong. It
+shared the loader scene `D05Z02S01_DECO` and the path
+`MIDDLEGROUND/AfterPlayer/Gameplay/Spikes/{0}` with `spikes-canvases`, but it carried `SpikeModifier()`
+— hitbox 1.8 × 0.8 — where the survivor carries `SpikeModifier(new Vector2(3f, 0.8f))`, hitbox
+3.0 × 0.8. Two hitbox widths of one object are two creators, the shape the `spikes` family uses on
+purpose (`spikes-jondo-tiny` 0.9, `spikes-patio` 2.6, `spikes-jondo-long` 4.0), not one name for one
+object. `#125` restored the standard-width variant as `spikes-canvases-2`, so the room offers both
+widths again: `spikes-canvases` at 3.0 and `spikes-canvases-2` at 1.8. A level edit written against
+`spikes-cemetery` should use `spikes-canvases-2` to keep its hitbox.
 
 **Parked.** `enemy-EN10`, `enemy-EN18` and `enemy-EV05` are **commented out, not registered**, and
 they keep those spellings because they were parked rather than renamed. The first two duplicate the
