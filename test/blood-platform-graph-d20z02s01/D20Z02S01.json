@@ -1,7 +1,7 @@
 {
   "additions": [
     {
-      "type": "platform-mourningHavoc-bloodGraph",
+      "type": "platform-blood-groupRegister",
       "id": "blood-graph-smoke",
       "properties": [
         "node = entry-a; position = [520, -145, 0]",

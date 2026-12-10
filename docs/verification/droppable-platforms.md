@@ -58,7 +58,7 @@
 
 冲突解决原则：
 
-- `LevelFrameworkExtended.cs` 的 droppable 区域采用 #30 的六个修正注册，并保留集成分支新增的 `platform-blood-graph`（原 id；现为 `platform-mourningHavoc-bloodGraph`）；没有保留目标分支里旧的 `ColliderModifer` 版本，避免同名 creator 重复注册。
+- `LevelFrameworkExtended.cs` 的 droppable 区域采用 #30 的六个修正注册，并保留集成分支新增的 `platform-blood-graph`（原 id；现为 `platform-blood-groupRegister`）；没有保留目标分支里旧的 `ColliderModifer` 版本，避免同名 creator 重复注册。
 - `CameraAssistedPanPatches.cs` 采用集成分支的 `CameraAssistedPan_OnDestroy_Patch`；它用 `LevelObject.IsLoadingSceneObject` 在临时场景对象加载期间跳过 `OnDestroy`。合并前的空字段 prefix 已由该实现取代，没有同时保留两个 Harmony patch。
 - 其余 `empty`、`BloodPlatformGraph`、`FaithPlatform` 和测试夹具变化全部按目标分支保留。
 

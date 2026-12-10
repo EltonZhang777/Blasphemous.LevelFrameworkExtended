@@ -689,6 +689,15 @@ placed instance are untouched.
 The registry holds 286 ids after this release, and the family table on the convention page describes
 the result.
 
+
+### Renamed after this release
+
+`platform-mourningHavoc-bloodGraph` is `platform-blood-groupRegister` after this release. It is the blood-platform graph creator — the
+registration that pairs `BloodPlatformGraphTemplate` with `BloodPlatformGraphModifier`. The old spelling
+is also the prefix of the three messages that creator writes to the log, so a console log captured before
+the rename shows the old id; the messages themselves now say the new one. The first table above keeps the
+row that produced the old name, because that row records what the first pass did.
+
 ## Related
 
 - The convention itself, the family and region vocabulary, and the current registry:

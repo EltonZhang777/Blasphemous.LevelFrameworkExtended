@@ -236,7 +236,7 @@ public class LevelFrameworkExtended : BlasMod
         new LevelObject("platform-droppable-patio-1",
             new SceneLoader("D03Z03S05_LOGIC", "LOGIC/{0}/{0}"),
             new NoModifier("platform-droppable-patio-1")),
-        new LevelObject("platform-mourningHavoc-bloodGraph",
+        new LevelObject("platform-blood-groupRegister",
             new BloodPlatformGraphTemplate(),
             new BloodPlatformGraphModifier()),
         #endregion Droppable Platforms
