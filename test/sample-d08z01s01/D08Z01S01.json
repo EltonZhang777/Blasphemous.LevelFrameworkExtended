@@ -82,7 +82,7 @@
       }
     },
     {
-      "type": "bell-face",
+      "type": "trap-bell-face",
       "id": "bell-face",
       "position": {
         "x": -80,
@@ -160,7 +160,7 @@
       }
     },
     {
-      "type": "platform-solid-church-3-withCarpet",
+      "type": "platform-solid-albero-withCarpet-3",
       "id": "platform-solid-Church3-withcarpet",
       "position": {
         "x": -69,
@@ -196,7 +196,7 @@
       }
     },
     {
-      "type": "platform-solid-theHolyLand",
+      "type": "platform-solid-holyLine",
       "id": "platform-solid-TheHolyLand",
       "position": {
         "x": -102,
@@ -205,7 +205,7 @@
       }
     },
     {
-      "type": "platform-solid-theHolyLand-2",
+      "type": "platform-solid-holyLine-2",
       "id": "platform-solid-TheHolyLand2",
       "position": {
         "x": -91,
@@ -214,7 +214,7 @@
       }
     },
     {
-      "type": "platform-solid-theHolyLand-3",
+      "type": "platform-solid-holyLine-3",
       "id": "platform-solid-TheHolyLand3",
       "position": {
         "x": -80,
@@ -223,7 +223,7 @@
       }
     },
     {
-      "type": "shelf-01",
+      "type": "interactable-buyableItemDisplay-1",
       "id": "shelf01",
       "position": {
         "x": -69,
@@ -232,7 +232,7 @@
       }
     },
     {
-      "type": "shelf-02",
+      "type": "interactable-buyableItemDisplay-2",
       "id": "shelf02",
       "position": {
         "x": -58,
@@ -241,7 +241,7 @@
       }
     },
     {
-      "type": "shelf-03",
+      "type": "interactable-buyableItemDisplay-3",
       "id": "shelf03",
       "position": {
         "x": -47,

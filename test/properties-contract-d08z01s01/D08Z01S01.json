@@ -82,7 +82,7 @@
       ]
     },
     {
-      "type": "platform-droppable-vertical-graveyard",
+      "type": "platform-droppable-peaks",
       "id": "contract-unmarked-platform",
       "position": {
         "x": -40,

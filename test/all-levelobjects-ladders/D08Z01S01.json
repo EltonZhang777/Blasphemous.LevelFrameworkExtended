@@ -82,7 +82,7 @@
       }
     },
     {
-      "type": "ladder-vertical-graveyard",
+      "type": "ladder-peaks",
       "id": "test_levelobject_10",
       "position": {
         "x": -73.333,
@@ -100,7 +100,7 @@
       }
     },
     {
-      "type": "ladder-border",
+      "type": "ladder-duskMountains",
       "id": "test_levelobject_12",
       "position": {
         "x": -46.667,
@@ -109,7 +109,7 @@
       }
     },
     {
-      "type": "ladder-border-1",
+      "type": "ladder-duskMountains-1",
       "id": "test_levelobject_13",
       "position": {
         "x": -33.333,
@@ -118,7 +118,7 @@
       }
     },
     {
-      "type": "ladder-garden",
+      "type": "ladder-patio",
       "id": "test_levelobject_14",
       "position": {
         "x": -20.0,
@@ -136,7 +136,7 @@
       }
     },
     {
-      "type": "ladder-cemetery",
+      "type": "ladder-canvases",
       "id": "test_levelobject_16",
       "position": {
         "x": -84.0,
@@ -154,7 +154,7 @@
       }
     },
     {
-      "type": "ladder-prisonWall",
+      "type": "ladder-prison-1",
       "id": "test_levelobject_18",
       "position": {
         "x": -52.0,
@@ -163,7 +163,7 @@
       }
     },
     {
-      "type": "ladder-maze",
+      "type": "ladder-saltEchoes",
       "id": "test_levelobject_19",
       "position": {
         "x": -36.0,
@@ -172,7 +172,7 @@
       }
     },
     {
-      "type": "ladder-sea-cave",
+      "type": "ladder-mourningHavoc",
       "id": "test_levelobject_20",
       "position": {
         "x": -20.0,

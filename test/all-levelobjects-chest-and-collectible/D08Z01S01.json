@@ -1,7 +1,7 @@
 {
   "additions": [
     {
-      "type": "chest-gold-cistern",
+      "type": "interactable-chest-cistern-gold",
       "id": "RB19",
       "position": {
         "x": -60.0,

@@ -12,6 +12,14 @@ column; some of those right-hand ids were renamed a second time, so look the res
 [Corrections after the first rename](#corrections-after-the-first-rename) before writing it. A release
 cut from the head commit registers only the ids that second section ends at.
 
+## First release: the 258 ids changed before this one
+
+The tables in this section cover the previous release: 252 ids in the main mapping and six in the
+correction tables, 258 in all. This section is a historical record — the main table landed in commit
+`8c26947a7a59147328bd24f6d4c1018abb7aa474` and the correction tables in the `#87` pass. The "head
+commit" it mentions is the head at that release, not this repository's current head. The next section
+covers the 133 ids changed by the second release and can be read on its own.
+
 ## Which release carries the break
 
 The break ships in the first release after `v0.1.0`, which was the last release published before the
@@ -448,9 +456,235 @@ kept it: `platform-droppable-brotherhood-2` (its `-1` is `platform-solid-brother
 recalculating an existing duplicate suffix, so the numbers stay out of sequence by design. A family
 renamed again would keep them too.
 
+## Second release: the 133-id rename
+
+This release changes **133 ids** and deletes **2**, with no compatibility alias, no compatibility shim
+and no deprecation window. There is no save migration either: there is no evidence the game persists a
+type string. A level edit written against one of the old ids below stops placing or modifying that
+object, and repairing it means replacing the left column with the right column.
+
+This section is self-contained: the tables below cover all 133 ids this release changes. The first
+section's 252-row table — 258 ids including its six correction-only rows — covers the previous
+release; do not look there for a row that only exists here. If an edit still carries a pre-`#87` id,
+use the first section's table first and this one second, because some ids that section published are
+renamed again below.
+
+The first section's correction tables had just published `platform-droppable-theBorder`,
+`platform-droppable-theBorder-2`, `platform-moveable-in-theBorder`,
+`platform-droppable-theHolyLand-4` and `wallClimber-verticalGraveyard`; this release re-bases them on
+the region token of the family's first registration — `duskMountains`, `duskMountains`,
+`duskMountains`, `holyLine` and `peaks` respectively. Five further renames drop a region segment that
+section had published:
+`trunk-in-the-wasteland` → `trap-trunk`, `traps-ziplineElevator-prison` → `trap-ziplineElevator`,
+`traps-ziplineElevator-convent-monochrome` → `trap-ziplineElevator-monochrome`,
+`interactable-albero-donationBox` → `interactable-donationBox` and
+`interactable-albero-meaCulpaAltar` → `interactable-meaCulpaAltar`. One more replaces a region token:
+`door-brotherhood` → `door-holyLine`, because a door is named after the room it stands in.
+
+### `platform` — 64 ids
+
+| Old id | New id |
+| --- | --- |
+| `platform-cemetery` | `platform-canvases` |
+| `platform-cemetery-2` | `platform-canvases-2` |
+| `platform-archcathedral` | `platform-cathedral` |
+| `platform-dawn-room` | `platform-dawning` |
+| `platform-dawn-room-1` | `platform-dawning-1` |
+| `platform-droppable-village-woodenFloor` | `platform-droppable-albero-woodenFloor` |
+| `platform-droppable-theBorder` | `platform-droppable-duskMountains` |
+| `platform-droppable-theBorder-2` | `platform-droppable-duskMountains-2` |
+| `platform-droppable-theHolyLand-4` | `platform-droppable-holyLine-4` |
+| `platform-droppable-mountain-1-wooden-1` | `platform-droppable-oliveWither-wooden-1` |
+| `platform-droppable-mountain-1-wooden-1-1` | `platform-droppable-oliveWither-wooden-2` |
+| `platform-droppable-garden` | `platform-droppable-patio` |
+| `platform-droppable-garden-1` | `platform-droppable-patio-1` |
+| `platform-droppable-garden-2` | `platform-droppable-patio-2` |
+| `platform-droppable-vertical-graveyard` | `platform-droppable-peaks` |
+| `platform-theBorder` | `platform-duskMountains` |
+| `platform-theBorder-1` | `platform-duskMountains-1` |
+| `platform-theBorder-2` | `platform-duskMountains-2` |
+| `platform-theBorder-3` | `platform-duskMountains-3` |
+| `platform-tree-1` | `platform-ferrousTree-1` |
+| `platform-tree-2` | `platform-ferrousTree-2` |
+| `platform-tree-2-1` | `platform-ferrousTree-3` |
+| `platform-descent` | `platform-grievanceAscends` |
+| `platform-descent-1` | `platform-grievanceAscends-1` |
+| `platform-sea-cave-1` | `platform-mourningHavoc-1` |
+| `platform-sea-cave-2` | `platform-mourningHavoc-2` |
+| `platform-sea-cave-3` | `platform-mourningHavoc-3` |
+| `platform-sea-cave-4` | `platform-mourningHavoc-4` |
+| `platform-sea-cave-5` | `platform-mourningHavoc-5` |
+| `platform-sea-cave-ship-1-1` | `platform-mourningHavoc-ship-2` |
+| `platform-sea-cave-wooden` | `platform-mourningHavoc-wooden` |
+| `platform-sea-cave-wooden-1` | `platform-mourningHavoc-wooden-1` |
+| `platform-sea-cave-wooden-2` | `platform-mourningHavoc-wooden-2` |
+| `platform-moveable-in-theBorder` | `platform-moveable-duskMountains` |
+| `platform-ash-mount` | `platform-oliveWither-ashMount` |
+| `platform-ice-cave` | `platform-oliveWither-iceCave` |
+| `platform-mountain-underground` | `platform-oliveWither-underground` |
+| `platform-mountain-underground-2` | `platform-oliveWither-underground-2` |
+| `platform-garden` | `platform-patio` |
+| `platform-garden-1` | `platform-patio-1` |
+| `platform-garden-2` | `platform-patio-2` |
+| `platform-vertical-graveyard` | `platform-peaks` |
+| `platform-vertical-graveyard-2` | `platform-peaks-2` |
+| `platform-vertical-graveyard-3` | `platform-peaks-3` |
+| `platform-vertical-graveyard-elevator` | `platform-peaks-elevator` |
+| `platform-vertical-graveyard-elevator-1` | `platform-peaks-elevator-1` |
+| `platform-vertical-graveyard-elevator-2` | `platform-peaks-elevator-2` |
+| `platform-vertical-graveyard-wooden` | `platform-peaks-wooden` |
+| `platform-rooftop-1` | `platform-rooftops-1` |
+| `platform-rooftop-2` | `platform-rooftops-2` |
+| `platform-rooftop-3` | `platform-rooftops-3` |
+| `platform-rooftop-3-2` | `platform-rooftops-4` |
+| `platform-rooftop-4-up` | `platform-rooftops-4-up` |
+| `platform-maze-of-the-sleeper-1` | `platform-saltEchoes-1` |
+| `platform-maze-of-the-sleeper-2` | `platform-saltEchoes-2` |
+| `platform-maze-of-the-sleeper-3` | `platform-saltEchoes-3` |
+| `platform-solid-village` | `platform-solid-albero-1` |
+| `platform-solid-village-caveStone` | `platform-solid-albero-caveStone` |
+| `platform-solid-church-3-withCarpet` | `platform-solid-albero-withCarpet-3` |
+| `platform-solid-theHolyLand` | `platform-solid-holyLine` |
+| `platform-solid-theHolyLand-2` | `platform-solid-holyLine-2` |
+| `platform-solid-theHolyLand-3` | `platform-solid-holyLine-3` |
+| `platform-solid-jibraels-cave` | `platform-solid-holyLine-jibraelsCave` |
+| `platform-solid-mountain-1` | `platform-solid-oliveWither-1` |
+
+### `trap` — 25 ids
+
+| Old id | New id |
+| --- | --- |
+| `bell-face` | `trap-bell-face` |
+| `bell-face-1` | `trap-bell-iron` |
+| `traps-book` | `trap-book` |
+| `traps-censer-cathedral` | `trap-censer-cathedral` |
+| `traps-censer-cathedral-huge` | `trap-censer-cathedral-huge` |
+| `traps-electBall` | `trap-electricBall` |
+| `traps-ladder` | `trap-foldedLadder` |
+| `traps-ghost` | `trap-ghost` |
+| `bell-that-can-be-broken-and-open-some-other-doors-or-traps` | `trap-glassSwitchBulb` |
+| `traps-guillotine` | `trap-guillotine` |
+| `traps-light-in-maze` | `trap-lantern-saltEchoes` |
+| `traps-ladder-opener` | `trap-lever` |
+| `traps-movable-platform` | `trap-movable-platform` |
+| `liquid-mud-of-theHolyLand` | `trap-mud-holyLine` |
+| `traps-oilPot` | `trap-oilPot` |
+| `traps-poison-mist` | `trap-poisonMist` |
+| `traps-sewage` | `trap-sewage` |
+| `traps-ship` | `trap-ship` |
+| `traps-spike` | `trap-spear` |
+| `traps-switch-convent-golden` | `trap-switch-convent-golden` |
+| `trunk-in-the-wasteland` | `trap-trunk` |
+| `turret` | `trap-turret` |
+| `liquid-water-of-cistern` | `trap-water-cistern` |
+| `traps-ziplineElevator-prison` | `trap-ziplineElevator` |
+| `traps-ziplineElevator-convent-monochrome` | `trap-ziplineElevator-monochrome` |
+
+### `sprite` — 10 ids
+
+| Old id | New id |
+| --- | --- |
+| `props-church-2` | `sprite-albero-arch` |
+| `props-church-2-1` | `sprite-albero-halfArch` |
+| `props-church-1` | `sprite-albero-pillar` |
+| `background-albero-stone` | `sprite-albero-stone` |
+| `wall-church-1` | `sprite-albero-wall-1` |
+| `wall-church-2` | `sprite-albero-wall-2` |
+| `wall-church-3` | `sprite-albero-wall-3` |
+| `props-mercyDreams-candleVirgin` | `sprite-mercyDreams-candleVirgin` |
+| `background-rooftops-spritesheet-1` | `sprite-rooftops-1` |
+| `background-store` | `sprite-shopBackground` |
+
+### `climbableWall` — 9 ids
+
+| Old id | New id |
+| --- | --- |
+| `wallClimber-arena` | `climbableWall-arena` |
+| `wallClimber-archcathedral` | `climbableWall-cathedral` |
+| `wallClimber-tree` | `climbableWall-dawning` |
+| `wallClimber-border` | `climbableWall-duskMountains` |
+| `wallClimber-border-2` | `climbableWall-duskMountains-2` |
+| `wallClimber-mountain-1` | `climbableWall-oliveWither-1` |
+| `wallClimber-mountain-2` | `climbableWall-oliveWither-2` |
+| `wallClimber-verticalGraveyard` | `climbableWall-peaks` |
+| `wallClimber-prison` | `climbableWall-prison` |
+
+### `interactable` — 9 ids
+
+| Old id | New id |
+| --- | --- |
+| `shelf-01` | `interactable-buyableItemDisplay-1` |
+| `shelf-02` | `interactable-buyableItemDisplay-2` |
+| `shelf-03` | `interactable-buyableItemDisplay-3` |
+| `chest-gold-cistern` | `interactable-chest-cistern-gold` |
+| `interactable-albero-donationBox` | `interactable-donationBox` |
+| `interactable-albero-meaCulpaAltar` | `interactable-meaCulpaAltar` |
+| `predieu` | `interactable-prieDieu` |
+| `teleport-1` | `interactable-swordHeartAltar` |
+| `teleport` | `interactable-teleporter` |
+
+### `ladder` — 8 ids
+
+| Old id | New id |
+| --- | --- |
+| `ladder-cemetery` | `ladder-canvases` |
+| `ladder-border` | `ladder-duskMountains` |
+| `ladder-border-1` | `ladder-duskMountains-1` |
+| `ladder-sea-cave` | `ladder-mourningHavoc` |
+| `ladder-garden` | `ladder-patio` |
+| `ladder-vertical-graveyard` | `ladder-peaks` |
+| `ladder-prisonWall` | `ladder-prison-1` |
+| `ladder-maze` | `ladder-saltEchoes` |
+
+### `door` — 4 ids
+
+| Old id | New id |
+| --- | --- |
+| `door-church` | `door-albero-church` |
+| `door-stone` | `door-albero-stone` |
+| `door-wallHole` | `door-albero-wallHole` |
+| `door-brotherhood` | `door-holyLine` |
+
+### `spikes` — 3 ids
+
+| Old id | New id |
+| --- | --- |
+| `spikes-tower-1` | `spikes-arena` |
+| `spikes-mountain` | `spikes-oliveWither` |
+| `spikes-garden` | `spikes-patio-1` |
+
+### `npc` — 1 id
+
+| Old id | New id |
+| --- | --- |
+| `shopkeeper` | `npc-candelaria` |
+
+### The two deleted ids
+
+| Deleted id | Why |
+| --- | --- |
+| `spikes-cemetery` | It shared the loader scene `D05Z02S01_DECO` and the path `MIDDLEGROUND/AfterPlayer/Gameplay/Spikes/{0}` with `spikes-canvases`, but it passed the untuned `SpikeModifier()`; the surviving registration carries `SpikeModifier(new Vector2(3f, 0.8f))`. |
+| `spikes-tower` | Byte-for-byte the same creator as `spikes-rooftops`: same scene loader `D06Z01S04_DECO`, same path, same `SpikeModifier()`, differing only in the id. |
+
+Nothing else is deleted.
+
+### The 70 display names
+
+Seventy registrations pass a display name to their modifier, and every one of the 70 now passes the
+same string as its own id. A level edit names a creator by its `type`; a display name is not part of
+the level-edit format, so there is nothing for an editor to act on here. The change is visible only in
+`LevelFrameworkExtended.cs`, where `new LevelObject("x", …, new NoModifier("x"))` now shows the same
+string twice. The 70 are the registrations whose modifier takes a name (`NoModifier`,
+`CenteredColliderModifier`, `StaticMovingPlatformModifier`); modifiers that derive a name from the
+placed instance are untouched.
+
+The registry holds 286 ids after this release, and the family table on the convention page describes
+the result.
+
 ## Related
 
 - The convention itself, the family and region vocabulary, and the current registry:
   [level-object-type-ids.md](level-object-type-ids.md)
 - The decision and its trade-offs:
-  [ADR 0006](adr/0006-object-creator-type-id-naming.md)
+  [ADR 0007](adr/0007-object-creator-id-convention.md), which supersedes
+  [ADR 0006](adr/0006-object-creator-type-id-naming.md) on the family vocabulary

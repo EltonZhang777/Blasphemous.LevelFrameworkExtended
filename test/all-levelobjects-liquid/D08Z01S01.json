@@ -1,7 +1,7 @@
 {
   "additions": [
     {
-      "type": "liquid-mud-of-theHolyLand",
+      "type": "trap-mud-holyLine",
       "id": "test_levelobject_1",
       "position": {
         "x": -48.0,
@@ -10,7 +10,7 @@
       }
     },
     {
-      "type": "liquid-water-of-cistern",
+      "type": "trap-water-cistern",
       "id": "test_levelobject_2",
       "position": {
         "x": -56.0,

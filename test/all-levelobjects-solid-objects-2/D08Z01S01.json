@@ -1,7 +1,7 @@
 {
   "additions": [
     {
-      "type": "platform-solid-mountain-1",
+      "type": "platform-solid-oliveWither-1",
       "id": "test_levelobject_1",
       "position": {
         "x": -100.0,
@@ -10,7 +10,7 @@
       }
     },
     {
-      "type": "platform-droppable-mountain-1-wooden-1",
+      "type": "platform-droppable-oliveWither-wooden-1",
       "id": "test_levelobject_2",
       "position": {
         "x": -94.286,
@@ -19,7 +19,7 @@
       }
     },
     {
-      "type": "platform-droppable-mountain-1-wooden-1-1",
+      "type": "platform-droppable-oliveWither-wooden-2",
       "id": "test_levelobject_3",
       "position": {
         "x": -88.571,
@@ -37,7 +37,7 @@
       }
     },
     {
-      "type": "platform-ice-cave",
+      "type": "platform-oliveWither-iceCave",
       "id": "test_levelobject_5",
       "position": {
         "x": -77.143,
@@ -46,7 +46,7 @@
       }
     },
     {
-      "type": "platform-mountain-underground",
+      "type": "platform-oliveWither-underground",
       "id": "test_levelobject_6",
       "position": {
         "x": -71.429,
@@ -55,7 +55,7 @@
       }
     },
     {
-      "type": "platform-mountain-underground-2",
+      "type": "platform-oliveWither-underground-2",
       "id": "test_levelobject_7",
       "position": {
         "x": -65.714,
@@ -64,7 +64,7 @@
       }
     },
     {
-      "type": "platform-vertical-graveyard",
+      "type": "platform-peaks",
       "id": "test_levelobject_8",
       "position": {
         "x": -60.0,
@@ -73,7 +73,7 @@
       }
     },
     {
-      "type": "platform-vertical-graveyard-wooden",
+      "type": "platform-peaks-wooden",
       "id": "test_levelobject_9",
       "position": {
         "x": -54.286,
@@ -82,7 +82,7 @@
       }
     },
     {
-      "type": "platform-vertical-graveyard-2",
+      "type": "platform-peaks-2",
       "id": "test_levelobject_10",
       "position": {
         "x": -48.571,
@@ -91,7 +91,7 @@
       }
     },
     {
-      "type": "platform-vertical-graveyard-3",
+      "type": "platform-peaks-3",
       "id": "test_levelobject_11",
       "position": {
         "x": -42.857,
@@ -100,7 +100,7 @@
       }
     },
     {
-      "type": "platform-vertical-graveyard-elevator",
+      "type": "platform-peaks-elevator",
       "id": "test_levelobject_12",
       "position": {
         "x": -37.143,
@@ -109,7 +109,7 @@
       }
     },
     {
-      "type": "platform-vertical-graveyard-elevator-1",
+      "type": "platform-peaks-elevator-1",
       "id": "test_levelobject_13",
       "position": {
         "x": -31.429,
@@ -118,7 +118,7 @@
       }
     },
     {
-      "type": "platform-vertical-graveyard-elevator-2",
+      "type": "platform-peaks-elevator-2",
       "id": "test_levelobject_14",
       "position": {
         "x": -25.714,
@@ -154,7 +154,7 @@
       }
     },
     {
-      "type": "platform-theBorder",
+      "type": "platform-duskMountains",
       "id": "test_levelobject_18",
       "position": {
         "x": -88.571,
@@ -163,7 +163,7 @@
       }
     },
     {
-      "type": "platform-theBorder-2",
+      "type": "platform-duskMountains-2",
       "id": "test_levelobject_19",
       "position": {
         "x": -82.857,
@@ -172,7 +172,7 @@
       }
     },
     {
-      "type": "platform-theBorder-3",
+      "type": "platform-duskMountains-3",
       "id": "test_levelobject_20",
       "position": {
         "x": -77.143,
@@ -181,7 +181,7 @@
       }
     },
     {
-      "type": "platform-theBorder-1",
+      "type": "platform-duskMountains-1",
       "id": "test_levelobject_21",
       "position": {
         "x": -71.429,
@@ -190,7 +190,7 @@
       }
     },
     {
-      "type": "platform-moveable-in-theBorder",
+      "type": "platform-moveable-duskMountains",
       "id": "test_levelobject_22",
       "position": {
         "x": -65.714,
@@ -199,7 +199,7 @@
       }
     },
     {
-      "type": "platform-descent",
+      "type": "platform-grievanceAscends",
       "id": "test_levelobject_23",
       "position": {
         "x": -60.0,
@@ -208,7 +208,7 @@
       }
     },
     {
-      "type": "platform-descent-1",
+      "type": "platform-grievanceAscends-1",
       "id": "test_levelobject_24",
       "position": {
         "x": -54.286,
@@ -226,7 +226,7 @@
       }
     },
     {
-      "type": "platform-garden",
+      "type": "platform-patio",
       "id": "test_levelobject_26",
       "position": {
         "x": -42.857,
@@ -235,7 +235,7 @@
       }
     },
     {
-      "type": "platform-garden-1",
+      "type": "platform-patio-1",
       "id": "test_levelobject_27",
       "position": {
         "x": -37.143,
@@ -244,7 +244,7 @@
       }
     },
     {
-      "type": "platform-garden-2",
+      "type": "platform-patio-2",
       "id": "test_levelobject_28",
       "position": {
         "x": -31.429,
@@ -253,7 +253,7 @@
       }
     },
     {
-      "type": "platform-archcathedral",
+      "type": "platform-cathedral",
       "id": "test_levelobject_29",
       "position": {
         "x": -25.714,
@@ -325,7 +325,7 @@
       }
     },
     {
-      "type": "platform-cemetery",
+      "type": "platform-canvases",
       "id": "test_levelobject_37",
       "position": {
         "x": -65.714,
@@ -334,7 +334,7 @@
       }
     },
     {
-      "type": "platform-cemetery-2",
+      "type": "platform-canvases-2",
       "id": "test_levelobject_38",
       "position": {
         "x": -60.0,
@@ -343,7 +343,7 @@
       }
     },
     {
-      "type": "platform-rooftop-1",
+      "type": "platform-rooftops-1",
       "id": "test_levelobject_39",
       "position": {
         "x": -54.286,
@@ -361,7 +361,7 @@
       }
     },
     {
-      "type": "platform-rooftop-2",
+      "type": "platform-rooftops-2",
       "id": "test_levelobject_41",
       "position": {
         "x": -42.857,
@@ -370,7 +370,7 @@
       }
     },
     {
-      "type": "platform-rooftop-3",
+      "type": "platform-rooftops-3",
       "id": "test_levelobject_42",
       "position": {
         "x": -37.143,
@@ -388,7 +388,7 @@
       }
     },
     {
-      "type": "platform-rooftop-3-2",
+      "type": "platform-rooftops-4",
       "id": "test_levelobject_44",
       "position": {
         "x": -25.714,
@@ -397,7 +397,7 @@
       }
     },
     {
-      "type": "platform-rooftop-4-up",
+      "type": "platform-rooftops-4-up",
       "id": "test_levelobject_45",
       "position": {
         "x": -20.0,

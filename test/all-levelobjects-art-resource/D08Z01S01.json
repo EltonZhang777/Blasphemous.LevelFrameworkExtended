@@ -1,7 +1,7 @@
 {
   "additions": [
     {
-      "type": "background-store",
+      "type": "sprite-shopBackground",
       "id": "test_levelobject_1",
       "position": {
         "x": -60.0,
@@ -10,7 +10,7 @@
       }
     },
     {
-      "type": "background-albero-stone",
+      "type": "sprite-albero-stone",
       "id": "test_levelobject_2",
       "position": {
         "x": -60.0,

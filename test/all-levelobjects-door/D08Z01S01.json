@@ -1,7 +1,7 @@
 {
   "additions": [
     {
-      "type": "door-church",
+      "type": "door-albero-church",
       "id": "test_levelobject_1",
       "position": {
         "x": -100.0,
@@ -10,7 +10,7 @@
       }
     },
     {
-      "type": "door-stone",
+      "type": "door-albero-stone",
       "id": "test_levelobject_2",
       "position": {
         "x": -60.0,
@@ -19,7 +19,7 @@
       }
     },
     {
-      "type": "door-brotherhood",
+      "type": "door-holyLine",
       "id": "test_levelobject_3",
       "position": {
         "x": -20.0,
@@ -46,7 +46,7 @@
       }
     },
     {
-      "type": "door-wallHole",
+      "type": "door-albero-wallHole",
       "id": "test_levelobject_6",
       "position": {
         "x": -20.0,

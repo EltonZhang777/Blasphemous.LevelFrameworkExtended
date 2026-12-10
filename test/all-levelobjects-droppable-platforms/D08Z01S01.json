@@ -19,7 +19,7 @@
       }
     },
     {
-      "type": "platform-droppable-vertical-graveyard",
+      "type": "platform-droppable-peaks",
       "id": "test_levelobject_3",
       "position": {
         "x": -20.0,
@@ -28,7 +28,7 @@
       }
     },
     {
-      "type": "platform-droppable-theBorder",
+      "type": "platform-droppable-duskMountains",
       "id": "test_levelobject_4",
       "position": {
         "x": -100.0,
@@ -37,7 +37,7 @@
       }
     },
     {
-      "type": "platform-droppable-theBorder-2",
+      "type": "platform-droppable-duskMountains-2",
       "id": "test_levelobject_5",
       "position": {
         "x": -60.0,
@@ -46,7 +46,7 @@
       }
     },
     {
-      "type": "platform-droppable-garden",
+      "type": "platform-droppable-patio",
       "id": "test_levelobject_6",
       "position": {
         "x": -20.0,
@@ -55,7 +55,7 @@
       }
     },
     {
-      "type": "platform-droppable-garden-2",
+      "type": "platform-droppable-patio-2",
       "id": "test_levelobject_7",
       "position": {
         "x": -100.0,
@@ -64,7 +64,7 @@
       }
     },
     {
-      "type": "platform-droppable-garden-1",
+      "type": "platform-droppable-patio-1",
       "id": "test_levelobject_8",
       "position": {
         "x": -20.0,

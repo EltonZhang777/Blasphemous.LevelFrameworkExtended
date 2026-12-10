@@ -3,6 +3,13 @@
 - Status: Accepted
 - Date: 2026-12-06
 
+> **Superseded by** [ADR 0007](0007-object-creator-id-convention.md) in part: the family vocabulary
+> that the [family page](../level-object-type-ids.md) carried before ADR 0007 — its plural tokens
+> `traps`, `spikes` and `props` and its 24-token list — is replaced by that page's 13-family table,
+> and the rejection of a source-scanning test is superseded by an opt-in advisory audit. The id shape,
+> camelCase, ordinal stability, casing, the no-alias decision and the conclusion that conformance is
+> not enforced stand as written, because this record describes what the previous release did.
+
 ## Context
 
 The mod registers 238 Object Creators, each identified by a string `type` id. Those ids grew
