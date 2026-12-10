@@ -15,7 +15,7 @@ Two things are already in place and constrain the answer. `ObjectData.properties
 
 **`active_flag` names a flag that permits motion while true.** The platform is allowed to move only when that flag is true; while it is false the platform holds its current position and resumes from there. Suppression is not a load-time condition: the existing `condition` field is evaluated once and cannot express "moving while this flag is true".
 
-**An absent `active_flag` means no gate at all.** The creator attaches no gating component, so the object graph of an ungated platform is identical to today's and the already-verified `platform-droppable-Theborder2` behaviour is unchanged. This is deliberately not implemented as "a gate that happens to be open".
+**An absent `active_flag` means no gate at all.** The creator attaches no gating component, so the object graph of an ungated platform is identical to today's and the already-verified `platform-droppable-duskMountains-2` behaviour is unchanged. This is deliberately not implemented as "a gate that happens to be open".
 
 **Property keys are snake_case**, matching `object_method`, `y_boundary` and `x_adjust`. Keys match case-insensitively but underscore is significant, so `activeFlag` and `active_flag` are different keys; the former is only reported as an unknown name.
 

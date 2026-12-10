@@ -1,37 +1,37 @@
 {
   "additions": [
     {
-      "type": "Door-stone",
+      "type": "door-albero-stone",
       "id": "door-stone",
       "position": { "x": -100.0, "y": 13, "z": 0 }
     },
     {
-      "type": "Door-brotherhood",
+      "type": "door-holyLine",
       "id": "door-brotherhood",
       "position": { "x": -87.5, "y": 13, "z": 0 }
     },
     {
-      "type": "Door-aerbeiluo",
+      "type": "door-albero",
       "id": "door-aerbeiluo",
       "position": { "x": -75.0, "y": 13, "z": 0 }
     },
     {
-      "type": "Door-inner-aerbeiluo",
+      "type": "door-inner-albero",
       "id": "door-inner-aerbeiluo",
       "position": { "x": -62.5, "y": 13, "z": 0 }
     },
     {
-      "type": "Door-wallhole",
+      "type": "door-albero-wallHole",
       "id": "door-wallhole",
       "position": { "x": -50.0, "y": 13, "z": 0 }
     },
     {
-      "type": "Door-aerbeiluo2",
+      "type": "door-albero-2",
       "id": "door-aerbeiluo2",
       "position": { "x": -37.5, "y": 13, "z": 0 }
     },
     {
-      "type": "Door-地下",
+      "type": "door-albero-underground",
       "id": "door-underground",
       "position": { "x": -25.0, "y": 13, "z": 0 }
     }

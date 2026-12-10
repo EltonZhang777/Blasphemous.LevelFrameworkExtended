@@ -1,7 +1,7 @@
 {
   "additions": [
     {
-      "type": "platform-blood-graph",
+      "type": "platform-blood-groupRegister",
       "id": "blood-graph-smoke",
       "properties": [
         "node = entry-a; position = [520, -145, 0]",
@@ -17,7 +17,7 @@
       ]
     },
     {
-      "type": "platform-Blood",
+      "type": "platform-blood",
       "id": "ordinary-to-merge",
       "position": {
         "x": 560,

@@ -1,7 +1,7 @@
 {
   "additions": [
     {
-      "type": "Wall-Church1",
+      "type": "sprite-albero-wall-1",
       "id": "test_levelobject_1",
       "position": {
         "x": -60.0,
@@ -10,7 +10,7 @@
       }
     },
     {
-      "type": "Wall-Church2",
+      "type": "sprite-albero-wall-2",
       "id": "test_levelobject_2",
       "position": {
         "x": -60.0,
@@ -19,7 +19,7 @@
       }
     },
     {
-      "type": "Wall-Church3",
+      "type": "sprite-albero-wall-3",
       "id": "test_levelobject_3",
       "position": {
         "x": -60.0,

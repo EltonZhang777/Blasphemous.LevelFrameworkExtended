@@ -1,7 +1,7 @@
 {
   "additions": [
     {
-      "type": "WallClimber-Mountain1",
+      "type": "climbableWall-oliveWither-1",
       "id": "test_levelobject_1",
       "position": {
         "x": -100.0,
@@ -10,7 +10,7 @@
       }
     },
     {
-      "type": "WallClimber-Mountain2",
+      "type": "climbableWall-oliveWither-2",
       "id": "test_levelobject_3",
       "position": {
         "x": -46.667,
@@ -19,7 +19,7 @@
       }
     },
     {
-      "type": "WallClimber-VerticalGraveryard",
+      "type": "climbableWall-peaks",
       "id": "test_levelobject_4",
       "position": {
         "x": -20.0,
@@ -28,7 +28,7 @@
       }
     },
     {
-      "type": "WallClimber-Border  ",
+      "type": "climbableWall-duskMountains",
       "id": "test_levelobject_5",
       "position": {
         "x": -100.0,
@@ -37,7 +37,7 @@
       }
     },
     {
-      "type": "WallClimber-Border2",
+      "type": "climbableWall-duskMountains-2",
       "id": "test_levelobject_6",
       "position": {
         "x": -60.0,
@@ -46,7 +46,7 @@
       }
     },
     {
-      "type": "WallClimber-Archcathedral",
+      "type": "climbableWall-cathedral",
       "id": "test_levelobject_7",
       "position": {
         "x": -20.0,
@@ -55,7 +55,7 @@
       }
     },
     {
-      "type": "WallClimber-tree",
+      "type": "climbableWall-dawning",
       "id": "test_levelobject_8",
       "position": {
         "x": -100.0,
@@ -64,7 +64,7 @@
       }
     },
     {
-      "type": "WallClimber-Prison",
+      "type": "climbableWall-prison",
       "id": "test_levelobject_9",
       "position": {
         "x": -60.0,
@@ -73,7 +73,7 @@
       }
     },
     {
-      "type": "WallClimber-竞技场",
+      "type": "climbableWall-arena",
       "id": "test_levelobject_10",
       "position": {
         "x": -20.0,

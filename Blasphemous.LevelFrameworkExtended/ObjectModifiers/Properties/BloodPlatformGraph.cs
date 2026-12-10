@@ -235,7 +235,7 @@ public sealed class BloodPlatformGraph
     }
 
     private static BloodPlatformGraphException Error(string batch, string context, string detail) =>
-        new($"platform-blood-graph '{(string.IsNullOrEmpty(batch) ? "<unnamed>" : batch)}' {context}: {detail}");
+        new($"platform-blood-groupRegister '{(string.IsNullOrEmpty(batch) ? "<unnamed>" : batch)}' {context}: {detail}");
 
     private sealed class GraphEdge
     {

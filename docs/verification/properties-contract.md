@@ -2,6 +2,22 @@
 
 适用范围：#64 `Record in-game verification for the properties contract`。
 
+## id 记录口径
+
+#87 把 252 个 type id 换成了新命名，本夹具用到的六个 creator 里有三个换了名；#121 又把其中的 `platform-droppable-vertical-graveyard` 改为 `platform-droppable-peaks`，其余五个当前名不变。本文因此混有两类 id 引用，不要一律改写：
+
+- **夹具表、判别度论证与「实现说明」**描述读者今天要对照的东西，按**当前**注册名维护。
+- **带日志行号、字节数或 SHA-256 的引文**是那次运行实际打印的字符串，按其记录时点的原名照录；这类引文前标注「原 id」。
+
+替换对照（`ladder-jondo`、`ladder-brotherhood`、`spikes-jondo-tiny` 未改名；表中最后一行是判别度论证里的候选，不是夹具条目）：
+
+| 原 id | 当前注册名 |
+|---|---|
+| `platform-droppable-Verdical-Graveryard` | `platform-droppable-peaks`（#87 曾改为 `platform-droppable-vertical-graveyard`） |
+| `platform-solid-brotherhood1` | `platform-solid-brotherhood-1` |
+| `platform-solid-brotherhood2` | `platform-droppable-brotherhood-2`（该 id 同时被层级纠正由 `solid` 改为 `droppable`） |
+| `platform-solid-SewerpuzzleReward` | `platform-solid-sewerPuzzleReward` |
+
 `PropertiesParser`、`PropertiesBinder` 与 `PropertiesContractDecorator` 都必须触及 `GameObject` 和
 `ObjectData`，而 Level Framework 在仓库外以 reference assembly 形态提供 Unity 类型（ADR 0003），
 所以在 net8 测试项目里只能验到解析与绑定两层的数据结果。标记是否被兑现、装饰器是否真的排在
@@ -55,7 +71,7 @@ Snapshot session `8e5314bc524949b199d07e615e5f8c5d`：
 - BepInEx 第 455 行：`LevelManager:  Load and activate level D08Z01S01`
 - BepInEx 第 459 行：`Applying level modifications for D08Z01S01`
 
-六个 creator 的注册行原文：
+六个 creator 的注册行原文（原 id，照录 `f4e5c0d` 那次运行的 BepInEx 日志；当前注册名见「id 记录口径」对照表）：
 
 ```text
 85:  [Message:Level Framework] Registered custom object creator: spikes-jondo-tiny
@@ -73,11 +89,11 @@ Snapshot session `8e5314bc524949b199d07e615e5f8c5d`：
 | id | type | 位置 | properties |
 |---|---|---|---|
 | `contract-ladder-fill` | `ladder-jondo`（标记） | (−100, 13) | `object_method=fill`、`y_boundary=inner`、`y_adjust=top`、`top=16`、`bottom=10` |
-| `contract-platform-fill` | `platform-solid-brotherhood1`（标记） | (−60, 13) | `object_method=fill`、`x_boundary=inner`、`x_adjust=left`、`y_boundary=none`、`left=-63`、`right=-57` |
+| `contract-platform-fill` | `platform-solid-brotherhood-1`（标记） | (−60, 13) | `object_method=fill`、`x_boundary=inner`、`x_adjust=left`、`y_boundary=none`、`left=-63`、`right=-57` |
 | `contract-ladder-malformed` | `ladder-brotherhood`（标记） | (−20, 13) | 同上第一组五行，另加一行 `missing the separator` |
-| `contract-platform-unknown` | `platform-solid-brotherhood2`（标记） | (−60, 10) | 同上第二组六行，另加 `no_such_property = 1` |
+| `contract-platform-unknown` | `platform-droppable-brotherhood-2`（标记） | (−60, 10) | 同上第二组六行，另加 `no_such_property = 1` |
 | `contract-unmarked-spike` | `spikes-jondo-tiny`（**未标记**） | (−40, 13) | `missing the separator`、`half a pair =` |
-| `contract-unmarked-platform` | `platform-droppable-Verdical-Graveryard`（**未标记**） | (−40, 16) | 无 |
+| `contract-unmarked-platform` | `platform-droppable-peaks`（**未标记**） | (−40, 16) | 无 |
 
 判别度来自两对对照：
 
@@ -88,9 +104,9 @@ Snapshot session `8e5314bc524949b199d07e615e5f8c5d`：
    是同一族但节长度不同的 creator。属性被忽略时只会剩 1 节原始 sprite，节数与覆盖范围都会明显
    缩小。
 
-`platform-droppable-Verdical-Graveryard` 的 modifier 是 `NoModifier`，源码只设对象名字
+`platform-droppable-peaks` 的 modifier 是 `NoModifier`，源码只设对象名字
 （`obj.name = _name;`），不读 `properties`，也不实现 `PropertiesContract`。选它作未标记样本
-之前先排除过 `platform-solid-SewerpuzzleReward`：后者注册为 `ColliderModifer`，本身就是标记
+之前先排除过 `platform-solid-sewerPuzzleReward`：后者注册为 `ColliderModifer`，本身就是标记
 creator，用它会让「未标记不受影响」这项验收自相矛盾。
 
 ## 玩家观察
@@ -176,7 +192,7 @@ creator，用它会让「未标记不受影响」这项验收自相矛盾。
 - 解析与绑定两层只返回数据；严重级到日志级别的映射集中在
   `PropertiesDiagnosticLog.Report`（`PropertiesDiagnosticLog.cs:27-37`）。是否放弃对象由
   modifier 决定，不在解析层。
-- 既有 238 个对象注册未改动。
+- 既有 238 个对象注册未改动（这是 `f4e5c0d` 时点的口径；#87 后注册表为 288，#121 后为 286）。
 
 ## 构建与离线验证
 

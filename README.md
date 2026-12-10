@@ -2,8 +2,8 @@
 
 An extension for [Blasphemous](https://store.steampowered.com/app/774361/Blasphemous/) 1 that adds
 Level Objects to the Level Framework, so level editors can place surfaces, hazards, props and
-interactables the base framework does not provide. It registers 238 Object Creators across 15
-categories, from solid platforms and ladders to traps, doors and background sprites.
+interactables the base framework does not provide. It registers 286 Object Creators, from solid
+platforms and ladders to traps, doors, background sprites and enemy spawners.
 
 ## How object creators are named
 
@@ -15,7 +15,7 @@ to. The mod uses one naming convention for these ids:
 ```
 
 `-` separates functional segments and a multi-word segment is camelCase, so
-`platform-droppable-grievanceAscends-2` reads as the second droppable platform in Grievance Ascends.
+`platform-droppable-cistern-2` reads as the second droppable platform in the Desecrated Cistern.
 The family names the object's scene role rather than its Unity component, and the region token comes
 from the game's own English map name.
 
@@ -27,10 +27,13 @@ build time or at runtime, and the vocabularies are open so other mods can extend
 > from the registration only in casing is skipped without an error or a log line. No two registered
 > ids may differ only in casing.
 
-- Full convention, family and region vocabulary, and the classification of all 238 ids:
+- If a level edit stopped placing objects after the latest update, the old-to-new id
+  mapping: [docs/type-id-migration.md](docs/type-id-migration.md)
+- Full convention, family and region vocabulary, and the classification of all 286 ids:
   [docs/level-object-type-ids.md](docs/level-object-type-ids.md)
 - The decision and its trade-offs:
-  [ADR 0006](docs/adr/0006-object-creator-type-id-naming.md)
+  [ADR 0007](docs/adr/0007-object-creator-id-convention.md), which supersedes ADR 0006 on the family
+  vocabulary
 
 ## Repository layout
 

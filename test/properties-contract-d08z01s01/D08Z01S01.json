@@ -17,7 +17,7 @@
       ]
     },
     {
-      "type": "platform-solid-brotherhood1",
+      "type": "platform-solid-brotherhood-1",
       "id": "contract-platform-fill",
       "position": {
         "x": -60,
@@ -51,7 +51,7 @@
       ]
     },
     {
-      "type": "platform-solid-brotherhood2",
+      "type": "platform-droppable-brotherhood-2",
       "id": "contract-platform-unknown",
       "position": {
         "x": -60,
@@ -82,7 +82,7 @@
       ]
     },
     {
-      "type": "platform-droppable-Verdical-Graveryard",
+      "type": "platform-droppable-peaks",
       "id": "contract-unmarked-platform",
       "position": {
         "x": -40,

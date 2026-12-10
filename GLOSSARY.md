@@ -6,15 +6,15 @@ This context describes the additional level objects and editing behavior provide
 
 **Type id**: The string a level edit uses to name an Object Creator. It is the mod's public interface to level editors, and Level Framework resolves it case-sensitively, so two ids that differ only in casing are two different objects.
 
-**Family**: The leading segment of a type id, naming the object's scene role rather than its Unity component. `platform`, `ladder`, `spikes` and `traps` are families.
+**Family**: The leading segment of a type id, naming the object's scene role rather than its Unity component. `platform`, `ladder`, `spikes` and `trap` are families; the table in [docs/level-object-type-ids.md](docs/level-object-type-ids.md) is the spelling authority.
 
 **Region token**: The segment of a type id that names where the object belongs, taken from the game's own English map name. `jondo` and `grievanceAscends` are region tokens.
 
 **Ground collectible**: A Level Framework `item-ground` object based on the game's `ACT_Collectible` component, collected by entering interaction range and pressing the usual interaction button. It grants its configured inventory reward once, then remains unavailable for collection.
 
-**Blood-platform graph**：一种 `platform-blood-graph` LevelEdit addition，用节点、可重复的 initial 节点和显式 `-->` 有向边定义一条由普通 `FaithPlatform` 实例组成的路线。节点 transform 是最终绝对值；`ObjectData.id` 只作为诊断 batch 标签。
+**Blood-platform graph**：一种 `platform-blood-groupRegister` LevelEdit addition，用节点、可重复的 initial 节点和显式 `-->` 有向边定义一条由普通 `FaithPlatform` 实例组成的路线。节点 transform 是最终绝对值；`ObjectData.id` 只作为诊断 batch 标签。
 
-**Background Textures**：一种 `background-roofts-spritesheet-1` 等 LevelEdit addition，用于把原本属于装饰场景的背景贴图作为可定位对象导入当前场景；它只承载表现层，不添加平台碰撞行为。
+**Background Textures**：一种 `sprite-rooftops-1` 等 LevelEdit addition，用于把原本属于装饰场景的背景贴图作为可定位对象导入当前场景；它只承载表现层，不添加平台碰撞行为。
 
 **Original Object**: A Level Framework target that already exists in the baseline Unity scene; modifications and deletions locate it by `scene` and `path`.
 

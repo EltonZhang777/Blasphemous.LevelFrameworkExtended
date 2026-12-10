@@ -2,6 +2,13 @@
 
 适用范围：#30 的八个 droppable platform 注册与 #31 的视觉、站立、下穿验收。
 
+## id 记录口径
+
+#87 把 252 个 type id 换成了新命名，本文因此混有两类 id 引用，不要一律改写：
+
+- **关于当前注册表、或供读者定位对象的陈述**按**当前**注册名维护，否则读者会被指向一个不存在的 id。
+- **带日志行号、位置或字节哈希的观测记录**记录的是当时那次运行实际打印的字符串，按其记录时点的原名照录，不随注册表改名而改写；否则记录的就不是那次运行了。这类记录前标注「原 id」。
+
 ## 结论
 
 2026-12-03 在 `D08Z01S01` 使用八平台夹具完成最终合并二进制的玩家实机复测。玩家确认八个平台的外观、站立、下落/下穿全部正常；`Theborder2` 自动往返移动；`Garden2` 碰撞只覆盖可见行走面；无可见异常或崩溃。启动状态为 `mod_loaded` / `ready`，八个 creator 全部注册并成功加载，日志未发现目标平台异常。启动证据与玩家观察分开记录。本记录对 #31 的结论是 `PASS`；除玩家未提供逐对象截图这一证据粒度限制外，没有已知功能或启动缺口。
@@ -40,7 +47,7 @@
 - BepInEx 第 44 行：`Registering mod: Blasphemous.LevelFrameworkExtended (0.1.0)`
 - BepInEx 第 144-151 行：八个平台 creator 全部注册
 - BepInEx 第 396-404 行：八个平台全部成功加载
-- BepInEx 第 457-472 行：`D08Z01S01` 加载并激活；`platform-droppable-Theborder2` 首次加载无持久化数据
+- BepInEx 第 457-472 行：`D08Z01S01` 加载并激活；`platform-droppable-Theborder2`（原 id；现为 `platform-droppable-duskMountains-2`）首次加载无持久化数据
 - 日志未发现 `StraightMovingPlatform` 异常、`NullReferenceException` 或 `CameraAssistedPan` 异常
 
 早前合并前 smoke 的启动证据保留如下：session `044398b1407c43b996290fdf0e3f0b84`，Startup state `mod_loaded`、Ready state `ready`；BepInEx 日志 381 行、31409 bytes、SHA-256 `9D3B771ABA678A8BC43E843CADA58AB8933D67A6B0B43FECC15BA561C4695AFC`；Unity 日志 959 行、49859 bytes、SHA-256 `45D082D704120B98865985EA2815C67E46577D9C5F95CCF8480632CD3B4359E2`。
@@ -51,7 +58,7 @@
 
 冲突解决原则：
 
-- `LevelFrameworkExtended.cs` 的 droppable 区域采用 #30 的六个修正注册，并保留集成分支新增的 `platform-blood-graph`；没有保留目标分支里旧的 `ColliderModifer` 版本，避免同名 creator 重复注册。
+- `LevelFrameworkExtended.cs` 的 droppable 区域采用 #30 的六个修正注册，并保留集成分支新增的 `platform-blood-graph`（原 id；现为 `platform-blood-groupRegister`）；没有保留目标分支里旧的 `ColliderModifer` 版本，避免同名 creator 重复注册。
 - `CameraAssistedPanPatches.cs` 采用集成分支的 `CameraAssistedPan_OnDestroy_Patch`；它用 `LevelObject.IsLoadingSceneObject` 在临时场景对象加载期间跳过 `OnDestroy`。合并前的空字段 prefix 已由该实现取代，没有同时保留两个 Harmony patch。
 - 其余 `empty`、`BloodPlatformGraph`、`FaithPlatform` 和测试夹具变化全部按目标分支保留。
 
@@ -71,7 +78,9 @@
 
 玩家实机验证时，Debug 构建在进入 `D08Z01S01` 后记录以下数据。所有对象均为一个启用的 `BoxCollider2D`，`trigger=False`，layer `13`（`OneWayDown`）。
 
-| 对象（日志名） | 类型 ID | 位置 | active/total | size | offset |
+下表「类型 ID」列是**那次运行日志里的 id 原文**，拍摄于 `f9d4e28c`，早于 #87 的改名；它与此处的 size/offset 测量值同属于同一次观测，因此不随注册表改名而改写。当前注册名见下方对照，位置与尺寸两列是实测值，不要改动。
+
+| 对象（日志名） | 类型 ID（原 id，`f9d4e28c` 时点） | 位置 | active/total | size | offset |
 |---|---|---|---|---|---|
 | `test_levelobject_1` | `platform-droppable-library` | `(-100, 10, 0)` | 1/1 | `(2, 1)` | `(0, -0.3)` |
 | `test_levelobject_2` | `platform-droppable-brotherhood` | `(-60, 10, 0)` | 1/1 | `(2, 1)` | `(0, -0.3)` |
@@ -81,6 +90,19 @@
 | `platform-droppable-Garden` | 同左 | `(-20, 13, 0)` | 1/1 | `(2, 1)` | `(0, 0.5)` |
 | `test_levelobject_7` | `platform-droppable-Garden2` | `(-100, 16, 0)` | 1/1 | `(2.9, 0.9)` 日志格式 | `(0, 0)` |
 | `platform-droppable-Garden-1` | 同左 | `(-20, 16, 0)` | 1/1 | `(4, 1)` | `(0, 0.5)` |
+
+上表 id 与当前注册名的对照（`platform-droppable-library` 与 `platform-droppable-brotherhood` 未改名）：
+
+| 表中原 id | 当前注册名 |
+|---|---|
+| `platform-droppable-Verdical-Graveryard` | `platform-droppable-peaks` |
+| `platform-droppable-Theborder` | `platform-droppable-duskMountains` |
+| `platform-droppable-Theborder2` | `platform-droppable-duskMountains-2` |
+| `platform-droppable-Garden` | `platform-droppable-patio` |
+| `platform-droppable-Garden2` | `platform-droppable-patio-2` |
+| `platform-droppable-Garden-1` | `platform-droppable-patio-1` |
+
+右列已按 #121 更新；#87 时的中间名（`platform-droppable-vertical-graveyard`、`platform-droppable-theBorder`、`platform-droppable-theBorder-2`、`platform-droppable-garden`、`platform-droppable-garden-2`、`platform-droppable-garden-1`）不再列为当前名。
 
 `Garden2` 的日志使用 `Vector2.ToString()`，显示为 `(2.9, 0.9)`；注册代码中的最终值为 `size=(2.9375, 0.9375)`、`offset=(0, 0)`。上表保留日志格式，精确值以代码值和玩家确认的可见行走面为准。
 
@@ -131,7 +153,7 @@
 ## Spec 偏差审批记录
 
 - `source`：用户 2026-12-02 在本线程明确回复 “A”，批准 #30/#31 的两项受控偏差及提交。
-- `action`：接受 `platform-droppable-Theborder2` 使用 `MovingPlatformModifier` 而非父 spec 的 `NoModifier`；接受 `CameraAssistedPan_DestroyBeforeStart_Patch` 的全局空字段 `OnDestroy` 防护。
+- `action`：接受 `platform-droppable-Theborder2`（原 id；现为 `platform-droppable-duskMountains-2`）使用 `MovingPlatformModifier` 而非父 spec 的 `NoModifier`；接受 `CameraAssistedPan_DestroyBeforeStart_Patch` 的全局空字段 `OnDestroy` 防护。
 - `normalized_target`：`C:\Users\28090\Documents\GitHub\Blasphemous.LevelFrameworkExtended\.wt\issue-19-worker-4` 的 `Blasphemous.LevelFrameworkExtended/LevelFrameworkExtended.cs`、`ObjectModifiers/MovingPlatformModifier.cs`、`Patches/CameraAssistedPanPatches.cs`。
 - `lifetime`：task（仅本次 #30/#31 验收；不改写父 issue 文本）。
 - `invalidators`：`GEO_BlockOWD_Moving4` 源对象或启动方式变更、`CameraAssistedPan.OnDestroy` 行为变更、父 spec 正式修订，或本分支重新验证。
