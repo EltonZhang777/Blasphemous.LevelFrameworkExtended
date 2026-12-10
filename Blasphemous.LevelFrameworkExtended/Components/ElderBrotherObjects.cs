@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using Blasphemous.Framework.Levels;
 using Blasphemous.Framework.Levels.Loaders;
 using Blasphemous.Framework.Levels.Modifiers;
@@ -7,6 +5,8 @@ using Blasphemous.ModdingAPI;
 using Gameplay.GameControllers.Bosses.BossFight;
 using Gameplay.GameControllers.Bosses.ElderBrother;
 using Gameplay.GameControllers.Penitent;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
