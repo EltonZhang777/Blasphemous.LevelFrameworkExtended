@@ -33,6 +33,10 @@
     <Folder Include="ObjectLoaders\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Blasphemous.LevelFrameworkExtended.Tests" />
+  </ItemGroup>
+
   <Target Name="Development" AfterTargets="PostBuildEvent">
 
     <!-- Get plugin & resources -->

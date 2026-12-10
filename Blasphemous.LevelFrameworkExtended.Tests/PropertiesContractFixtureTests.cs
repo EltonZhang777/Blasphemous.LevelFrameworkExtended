@@ -201,9 +201,9 @@ public class PropertiesContractFixtureTests
         float range = to - from;
         return rounding switch
         {
-            Rounding.Inner => (int)MathF.Floor(range / segmentSize),
-            Rounding.Outer => (int)MathF.Ceiling(range / segmentSize),
-            Rounding.Exact => (int)MathF.Round(range / segmentSize),
+            Rounding.Inner => (int)Math.Floor(range / segmentSize),
+            Rounding.Outer => (int)Math.Ceiling(range / segmentSize),
+            Rounding.Exact => (int)Math.Round(range / segmentSize),
             _ => throw new ArgumentOutOfRangeException(nameof(rounding))
         };
     }
