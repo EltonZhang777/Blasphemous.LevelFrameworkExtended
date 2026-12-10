@@ -1,7 +1,7 @@
 {
   "additions": [
     {
-      "type": "background-rooftops-spritesheet-1",
+      "type": "sprite-rooftops-1",
       "id": "test_levelobject_1",
       "position": {
         "x": -80.0,

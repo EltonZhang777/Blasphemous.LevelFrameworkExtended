@@ -1,7 +1,7 @@
 {
   "additions": [
     {
-      "type": "props-church-1",
+      "type": "sprite-albero-pillar",
       "id": "test_levelobject_1",
       "position": {
         "x": -60.0,
@@ -10,7 +10,7 @@
       }
     },
     {
-      "type": "props-church-2",
+      "type": "sprite-albero-arch",
       "id": "test_levelobject_2",
       "position": {
         "x": -60.0,
@@ -19,7 +19,7 @@
       }
     },
     {
-      "type": "props-church-2-1",
+      "type": "sprite-albero-halfArch",
       "id": "test_levelobject_3",
       "position": {
         "x": -60.0,

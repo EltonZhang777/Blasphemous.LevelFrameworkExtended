@@ -1,12 +1,12 @@
 {
   "additions": [
     {
-      "type": "door-stone",
+      "type": "door-albero-stone",
       "id": "door-stone",
       "position": { "x": -100.0, "y": 13, "z": 0 }
     },
     {
-      "type": "door-brotherhood",
+      "type": "door-holyLine",
       "id": "door-brotherhood",
       "position": { "x": -87.5, "y": 13, "z": 0 }
     },
@@ -21,7 +21,7 @@
       "position": { "x": -62.5, "y": 13, "z": 0 }
     },
     {
-      "type": "door-wallHole",
+      "type": "door-albero-wallHole",
       "id": "door-wallhole",
       "position": { "x": -50.0, "y": 13, "z": 0 }
     },

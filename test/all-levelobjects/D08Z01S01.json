@@ -82,7 +82,7 @@
       }
     },
     {
-      "type": "spikes-mountain",
+      "type": "spikes-oliveWither",
       "id": "test_levelobject_011",
       "position": {
         "x": -42,
@@ -91,7 +91,7 @@
       }
     },
     {
-      "type": "spikes-garden",
+      "type": "spikes-patio-1",
       "id": "test_levelobject_012",
       "position": {
         "x": -36,
@@ -100,25 +100,7 @@
       }
     },
     {
-      "type": "spikes-cemetery",
-      "id": "test_levelobject_013",
-      "position": {
-        "x": -30,
-        "y": 10.5,
-        "z": 0
-      }
-    },
-    {
-      "type": "spikes-tower",
-      "id": "test_levelobject_014",
-      "position": {
-        "x": -24,
-        "y": 10.5,
-        "z": 0
-      }
-    },
-    {
-      "type": "bell-face",
+      "type": "trap-bell-face",
       "id": "test_levelobject_015",
       "position": {
         "x": -102,
@@ -127,7 +109,7 @@
       }
     },
     {
-      "type": "trunk-in-the-wasteland",
+      "type": "trap-trunk",
       "id": "test_levelobject_016",
       "position": {
         "x": -96,
@@ -136,7 +118,7 @@
       }
     },
     {
-      "type": "bell-that-can-be-broken-and-open-some-other-doors-or-traps",
+      "type": "trap-glassSwitchBulb",
       "id": "test_levelobject_017",
       "position": {
         "x": -90,
@@ -145,7 +127,7 @@
       }
     },
     {
-      "type": "traps-spike",
+      "type": "trap-spear",
       "id": "test_levelobject_018",
       "position": {
         "x": -84,
@@ -154,7 +136,7 @@
       }
     },
     {
-      "type": "turret",
+      "type": "trap-turret",
       "id": "test_levelobject_019",
       "position": {
         "x": -78,
@@ -163,7 +145,7 @@
       }
     },
     {
-      "type": "traps-sewage",
+      "type": "trap-sewage",
       "id": "test_levelobject_020",
       "position": {
         "x": -72,
@@ -172,7 +154,7 @@
       }
     },
     {
-      "type": "traps-poison-mist",
+      "type": "trap-poisonMist",
       "id": "test_levelobject_021",
       "position": {
         "x": -66,
@@ -181,7 +163,7 @@
       }
     },
     {
-      "type": "traps-switch-convent-golden",
+      "type": "trap-switch-convent-golden",
       "id": "test_levelobject_022",
       "position": {
         "x": -60,
@@ -190,7 +172,7 @@
       }
     },
     {
-      "type": "traps-oilPot",
+      "type": "trap-oilPot",
       "id": "test_levelobject_023",
       "position": {
         "x": -54,
@@ -199,7 +181,7 @@
       }
     },
     {
-      "type": "traps-ziplineElevator-prison",
+      "type": "trap-ziplineElevator",
       "id": "test_levelobject_024",
       "position": {
         "x": -48,
@@ -208,7 +190,7 @@
       }
     },
     {
-      "type": "traps-ziplineElevator-convent-monochrome",
+      "type": "trap-ziplineElevator-monochrome",
       "id": "test_levelobject_025",
       "position": {
         "x": -42,
@@ -217,7 +199,7 @@
       }
     },
     {
-      "type": "traps-censer-cathedral",
+      "type": "trap-censer-cathedral",
       "id": "test_levelobject_026",
       "position": {
         "x": -36,
@@ -226,7 +208,7 @@
       }
     },
     {
-      "type": "traps-censer-cathedral-huge",
+      "type": "trap-censer-cathedral-huge",
       "id": "test_levelobject_027",
       "position": {
         "x": -30,
@@ -235,7 +217,7 @@
       }
     },
     {
-      "type": "traps-movable-platform",
+      "type": "trap-movable-platform",
       "id": "test_levelobject_028",
       "position": {
         "x": -24,
@@ -244,7 +226,7 @@
       }
     },
     {
-      "type": "traps-ghost",
+      "type": "trap-ghost",
       "id": "test_levelobject_029",
       "position": {
         "x": -102,
@@ -253,7 +235,7 @@
       }
     },
     {
-      "type": "traps-book",
+      "type": "trap-book",
       "id": "test_levelobject_030",
       "position": {
         "x": -96,
@@ -262,7 +244,7 @@
       }
     },
     {
-      "type": "traps-guillotine",
+      "type": "trap-guillotine",
       "id": "test_levelobject_031",
       "position": {
         "x": -90,
@@ -271,7 +253,7 @@
       }
     },
     {
-      "type": "traps-light-in-maze",
+      "type": "trap-lantern-saltEchoes",
       "id": "test_levelobject_032",
       "position": {
         "x": -84,
@@ -280,7 +262,7 @@
       }
     },
     {
-      "type": "traps-electBall",
+      "type": "trap-electricBall",
       "id": "test_levelobject_033",
       "position": {
         "x": -78,
@@ -289,7 +271,7 @@
       }
     },
     {
-      "type": "traps-ladder-opener",
+      "type": "trap-lever",
       "id": "test_levelobject_034",
       "position": {
         "x": -72,
@@ -298,7 +280,7 @@
       }
     },
     {
-      "type": "traps-ladder",
+      "type": "trap-foldedLadder",
       "id": "test_levelobject_035",
       "position": {
         "x": -66,
@@ -307,7 +289,7 @@
       }
     },
     {
-      "type": "traps-ship",
+      "type": "trap-ship",
       "id": "test_levelobject_036",
       "position": {
         "x": -60,
@@ -406,7 +388,7 @@
       }
     },
     {
-      "type": "ladder-vertical-graveyard",
+      "type": "ladder-peaks",
       "id": "test_levelobject_047",
       "position": {
         "x": -78,
@@ -424,7 +406,7 @@
       }
     },
     {
-      "type": "ladder-border",
+      "type": "ladder-duskMountains",
       "id": "test_levelobject_049",
       "position": {
         "x": -66,
@@ -433,7 +415,7 @@
       }
     },
     {
-      "type": "ladder-garden",
+      "type": "ladder-patio",
       "id": "test_levelobject_050",
       "position": {
         "x": -60,
@@ -451,7 +433,7 @@
       }
     },
     {
-      "type": "ladder-cemetery",
+      "type": "ladder-canvases",
       "id": "test_levelobject_052",
       "position": {
         "x": -48,
@@ -469,7 +451,7 @@
       }
     },
     {
-      "type": "ladder-prisonWall",
+      "type": "ladder-prison-1",
       "id": "test_levelobject_054",
       "position": {
         "x": -36,
@@ -478,7 +460,7 @@
       }
     },
     {
-      "type": "ladder-maze",
+      "type": "ladder-saltEchoes",
       "id": "test_levelobject_055",
       "position": {
         "x": -30,
@@ -487,7 +469,7 @@
       }
     },
     {
-      "type": "ladder-sea-cave",
+      "type": "ladder-mourningHavoc",
       "id": "test_levelobject_056",
       "position": {
         "x": -24,
@@ -514,7 +496,7 @@
       }
     },
     {
-      "type": "platform-droppable-vertical-graveyard",
+      "type": "platform-droppable-peaks",
       "id": "test_levelobject_059",
       "position": {
         "x": -90,
@@ -523,7 +505,7 @@
       }
     },
     {
-      "type": "platform-droppable-theBorder",
+      "type": "platform-droppable-duskMountains",
       "id": "test_levelobject_060",
       "position": {
         "x": -84,
@@ -532,7 +514,7 @@
       }
     },
     {
-      "type": "platform-droppable-theBorder-2",
+      "type": "platform-droppable-duskMountains-2",
       "id": "test_levelobject_061",
       "position": {
         "x": -78,
@@ -541,7 +523,7 @@
       }
     },
     {
-      "type": "platform-droppable-garden",
+      "type": "platform-droppable-patio",
       "id": "test_levelobject_062",
       "position": {
         "x": -72,
@@ -550,7 +532,7 @@
       }
     },
     {
-      "type": "platform-droppable-garden-2",
+      "type": "platform-droppable-patio-2",
       "id": "test_levelobject_063",
       "position": {
         "x": -66,
@@ -631,7 +613,7 @@
       }
     },
     {
-      "type": "platform-solid-church-3-withCarpet",
+      "type": "platform-solid-albero-withCarpet-3",
       "id": "test_levelobject_075",
       "position": {
         "x": -78,
@@ -667,7 +649,7 @@
       }
     },
     {
-      "type": "platform-solid-theHolyLand",
+      "type": "platform-solid-holyLine",
       "id": "test_levelobject_079",
       "position": {
         "x": -54,
@@ -676,7 +658,7 @@
       }
     },
     {
-      "type": "platform-solid-theHolyLand-2",
+      "type": "platform-solid-holyLine-2",
       "id": "test_levelobject_080",
       "position": {
         "x": -48,
@@ -685,7 +667,7 @@
       }
     },
     {
-      "type": "platform-solid-theHolyLand-3",
+      "type": "platform-solid-holyLine-3",
       "id": "test_levelobject_081",
       "position": {
         "x": -42,
@@ -694,7 +676,7 @@
       }
     },
     {
-      "type": "platform-droppable-theHolyLand-4",
+      "type": "platform-droppable-holyLine-4",
       "id": "test_levelobject_082",
       "position": {
         "x": -36,
@@ -703,7 +685,7 @@
       }
     },
     {
-      "type": "platform-solid-village",
+      "type": "platform-solid-albero-1",
       "id": "test_levelobject_083",
       "position": {
         "x": -30,
@@ -721,7 +703,7 @@
       }
     },
     {
-      "type": "platform-droppable-village-woodenFloor",
+      "type": "platform-droppable-albero-woodenFloor",
       "id": "test_levelobject_085",
       "position": {
         "x": -102,
@@ -730,7 +712,7 @@
       }
     },
     {
-      "type": "platform-solid-village-caveStone",
+      "type": "platform-solid-albero-caveStone",
       "id": "test_levelobject_086",
       "position": {
         "x": -96,
@@ -874,7 +856,7 @@
       }
     },
     {
-      "type": "platform-solid-jibraels-cave",
+      "type": "platform-solid-holyLine-jibraelsCave",
       "id": "test_levelobject_103",
       "position": {
         "x": -78,
@@ -883,7 +865,7 @@
       }
     },
     {
-      "type": "platform-solid-mountain-1",
+      "type": "platform-solid-oliveWither-1",
       "id": "test_levelobject_104",
       "position": {
         "x": -72,
@@ -892,7 +874,7 @@
       }
     },
     {
-      "type": "platform-droppable-mountain-1-wooden-1",
+      "type": "platform-droppable-oliveWither-wooden-1",
       "id": "test_levelobject_105",
       "position": {
         "x": -66,
@@ -910,7 +892,7 @@
       }
     },
     {
-      "type": "platform-ice-cave",
+      "type": "platform-oliveWither-iceCave",
       "id": "test_levelobject_107",
       "position": {
         "x": -54,
@@ -919,7 +901,7 @@
       }
     },
     {
-      "type": "platform-mountain-underground",
+      "type": "platform-oliveWither-underground",
       "id": "test_levelobject_108",
       "position": {
         "x": -48,
@@ -928,7 +910,7 @@
       }
     },
     {
-      "type": "platform-mountain-underground-2",
+      "type": "platform-oliveWither-underground-2",
       "id": "test_levelobject_109",
       "position": {
         "x": -42,
@@ -937,7 +919,7 @@
       }
     },
     {
-      "type": "platform-vertical-graveyard",
+      "type": "platform-peaks",
       "id": "test_levelobject_110",
       "position": {
         "x": -36,
@@ -946,7 +928,7 @@
       }
     },
     {
-      "type": "platform-vertical-graveyard-wooden",
+      "type": "platform-peaks-wooden",
       "id": "test_levelobject_111",
       "position": {
         "x": -30,
@@ -955,7 +937,7 @@
       }
     },
     {
-      "type": "platform-vertical-graveyard-2",
+      "type": "platform-peaks-2",
       "id": "test_levelobject_112",
       "position": {
         "x": -24,
@@ -964,7 +946,7 @@
       }
     },
     {
-      "type": "platform-vertical-graveyard-3",
+      "type": "platform-peaks-3",
       "id": "test_levelobject_113",
       "position": {
         "x": -102,
@@ -973,7 +955,7 @@
       }
     },
     {
-      "type": "platform-vertical-graveyard-elevator",
+      "type": "platform-peaks-elevator",
       "id": "test_levelobject_114",
       "position": {
         "x": -96,
@@ -1009,7 +991,7 @@
       }
     },
     {
-      "type": "platform-theBorder",
+      "type": "platform-duskMountains",
       "id": "test_levelobject_118",
       "position": {
         "x": -72,
@@ -1018,7 +1000,7 @@
       }
     },
     {
-      "type": "platform-theBorder-2",
+      "type": "platform-duskMountains-2",
       "id": "test_levelobject_119",
       "position": {
         "x": -66,
@@ -1027,7 +1009,7 @@
       }
     },
     {
-      "type": "platform-theBorder-3",
+      "type": "platform-duskMountains-3",
       "id": "test_levelobject_120",
       "position": {
         "x": -60,
@@ -1036,7 +1018,7 @@
       }
     },
     {
-      "type": "platform-moveable-in-theBorder",
+      "type": "platform-moveable-duskMountains",
       "id": "test_levelobject_121",
       "position": {
         "x": -54,
@@ -1045,7 +1027,7 @@
       }
     },
     {
-      "type": "platform-descent",
+      "type": "platform-grievanceAscends",
       "id": "test_levelobject_122",
       "position": {
         "x": -48,
@@ -1063,7 +1045,7 @@
       }
     },
     {
-      "type": "platform-garden",
+      "type": "platform-patio",
       "id": "test_levelobject_124",
       "position": {
         "x": -36,
@@ -1072,7 +1054,7 @@
       }
     },
     {
-      "type": "platform-archcathedral",
+      "type": "platform-cathedral",
       "id": "test_levelobject_125",
       "position": {
         "x": -30,
@@ -1135,7 +1117,7 @@
       }
     },
     {
-      "type": "platform-cemetery",
+      "type": "platform-canvases",
       "id": "test_levelobject_132",
       "position": {
         "x": -72,
@@ -1144,7 +1126,7 @@
       }
     },
     {
-      "type": "platform-cemetery-2",
+      "type": "platform-canvases-2",
       "id": "test_levelobject_133",
       "position": {
         "x": -66,
@@ -1153,7 +1135,7 @@
       }
     },
     {
-      "type": "platform-rooftop-1",
+      "type": "platform-rooftops-1",
       "id": "test_levelobject_134",
       "position": {
         "x": -60,
@@ -1171,7 +1153,7 @@
       }
     },
     {
-      "type": "platform-rooftop-2",
+      "type": "platform-rooftops-2",
       "id": "test_levelobject_136",
       "position": {
         "x": -48,
@@ -1180,7 +1162,7 @@
       }
     },
     {
-      "type": "platform-rooftop-3",
+      "type": "platform-rooftops-3",
       "id": "test_levelobject_137",
       "position": {
         "x": -42,
@@ -1189,7 +1171,7 @@
       }
     },
     {
-      "type": "platform-rooftop-4-up",
+      "type": "platform-rooftops-4-up",
       "id": "test_levelobject_138",
       "position": {
         "x": -36,
@@ -1198,7 +1180,7 @@
       }
     },
     {
-      "type": "platform-ash-mount",
+      "type": "platform-oliveWither-ashMount",
       "id": "test_levelobject_139",
       "position": {
         "x": -30,
@@ -1234,7 +1216,7 @@
       }
     },
     {
-      "type": "platform-tree-1",
+      "type": "platform-ferrousTree-1",
       "id": "test_levelobject_143",
       "position": {
         "x": -90,
@@ -1243,7 +1225,7 @@
       }
     },
     {
-      "type": "platform-tree-2",
+      "type": "platform-ferrousTree-2",
       "id": "test_levelobject_144",
       "position": {
         "x": -84,
@@ -1252,7 +1234,7 @@
       }
     },
     {
-      "type": "platform-dawn-room",
+      "type": "platform-dawning",
       "id": "test_levelobject_145",
       "position": {
         "x": -78,
@@ -1333,7 +1315,7 @@
       }
     },
     {
-      "type": "platform-maze-of-the-sleeper-1",
+      "type": "platform-saltEchoes-1",
       "id": "test_levelobject_154",
       "position": {
         "x": -24,
@@ -1342,7 +1324,7 @@
       }
     },
     {
-      "type": "platform-maze-of-the-sleeper-2",
+      "type": "platform-saltEchoes-2",
       "id": "test_levelobject_155",
       "position": {
         "x": -102,
@@ -1351,7 +1333,7 @@
       }
     },
     {
-      "type": "platform-maze-of-the-sleeper-3",
+      "type": "platform-saltEchoes-3",
       "id": "test_levelobject_156",
       "position": {
         "x": -96,
@@ -1360,7 +1342,7 @@
       }
     },
     {
-      "type": "platform-sea-cave-1",
+      "type": "platform-mourningHavoc-1",
       "id": "test_levelobject_157",
       "position": {
         "x": -90,
@@ -1369,7 +1351,7 @@
       }
     },
     {
-      "type": "platform-sea-cave-2",
+      "type": "platform-mourningHavoc-2",
       "id": "test_levelobject_158",
       "position": {
         "x": -84,
@@ -1378,7 +1360,7 @@
       }
     },
     {
-      "type": "platform-sea-cave-3",
+      "type": "platform-mourningHavoc-3",
       "id": "test_levelobject_159",
       "position": {
         "x": -78,
@@ -1387,7 +1369,7 @@
       }
     },
     {
-      "type": "platform-sea-cave-4",
+      "type": "platform-mourningHavoc-4",
       "id": "test_levelobject_160",
       "position": {
         "x": -72,
@@ -1396,7 +1378,7 @@
       }
     },
     {
-      "type": "platform-sea-cave-5",
+      "type": "platform-mourningHavoc-5",
       "id": "test_levelobject_161",
       "position": {
         "x": -66,
@@ -1405,7 +1387,7 @@
       }
     },
     {
-      "type": "platform-sea-cave-wooden-1",
+      "type": "platform-mourningHavoc-wooden-1",
       "id": "test_levelobject_162",
       "position": {
         "x": -60,
@@ -1414,7 +1396,7 @@
       }
     },
     {
-      "type": "platform-sea-cave-wooden-2",
+      "type": "platform-mourningHavoc-wooden-2",
       "id": "test_levelobject_163",
       "position": {
         "x": -54,
@@ -1423,7 +1405,7 @@
       }
     },
     {
-      "type": "platform-sea-cave-ship-1-1",
+      "type": "platform-mourningHavoc-ship-2",
       "id": "test_levelobject_164",
       "position": {
         "x": -48,
@@ -1432,7 +1414,7 @@
       }
     },
     {
-      "type": "platform-sea-cave-wooden",
+      "type": "platform-mourningHavoc-wooden",
       "id": "test_levelobject_165",
       "position": {
         "x": -42,
@@ -1477,7 +1459,7 @@
       }
     },
     {
-      "type": "shelf-01",
+      "type": "interactable-buyableItemDisplay-1",
       "id": "test_levelobject_171",
       "position": {
         "x": -90,
@@ -1486,7 +1468,7 @@
       }
     },
     {
-      "type": "shelf-02",
+      "type": "interactable-buyableItemDisplay-2",
       "id": "test_levelobject_172",
       "position": {
         "x": -84,
@@ -1495,7 +1477,7 @@
       }
     },
     {
-      "type": "shelf-03",
+      "type": "interactable-buyableItemDisplay-3",
       "id": "test_levelobject_173",
       "position": {
         "x": -78,
@@ -1504,7 +1486,7 @@
       }
     },
     {
-      "type": "liquid-mud-of-theHolyLand",
+      "type": "trap-mud-holyLine",
       "id": "test_levelobject_174",
       "position": {
         "x": -72,
@@ -1513,7 +1495,7 @@
       }
     },
     {
-      "type": "liquid-water-of-cistern",
+      "type": "trap-water-cistern",
       "id": "test_levelobject_175",
       "position": {
         "x": -66,
@@ -1522,7 +1504,7 @@
       }
     },
     {
-      "type": "chest-gold-cistern",
+      "type": "interactable-chest-cistern-gold",
       "id": "RB19",
       "position": {
         "x": -60,
@@ -1540,7 +1522,7 @@
       }
     },
     {
-      "type": "wallClimber-mountain-1",
+      "type": "climbableWall-oliveWither-1",
       "id": "test_levelobject_179",
       "position": {
         "x": -42,
@@ -1558,7 +1540,7 @@
       }
     },
     {
-      "type": "wallClimber-mountain-2",
+      "type": "climbableWall-oliveWither-2",
       "id": "test_levelobject_181",
       "position": {
         "x": -30,
@@ -1567,7 +1549,7 @@
       }
     },
     {
-      "type": "wallClimber-verticalGraveyard",
+      "type": "climbableWall-peaks",
       "id": "test_levelobject_182",
       "position": {
         "x": -24,
@@ -1576,7 +1558,7 @@
       }
     },
     {
-      "type": "wallClimber-border",
+      "type": "climbableWall-duskMountains",
       "id": "test_levelobject_183",
       "position": {
         "x": -102,
@@ -1585,7 +1567,7 @@
       }
     },
     {
-      "type": "wallClimber-border-2",
+      "type": "climbableWall-duskMountains-2",
       "id": "test_levelobject_184",
       "position": {
         "x": -96,
@@ -1594,7 +1576,7 @@
       }
     },
     {
-      "type": "wallClimber-archcathedral",
+      "type": "climbableWall-cathedral",
       "id": "test_levelobject_185",
       "position": {
         "x": -90,
@@ -1603,7 +1585,7 @@
       }
     },
     {
-      "type": "wallClimber-tree",
+      "type": "climbableWall-dawning",
       "id": "test_levelobject_186",
       "position": {
         "x": -84,
@@ -1612,7 +1594,7 @@
       }
     },
     {
-      "type": "wallClimber-prison",
+      "type": "climbableWall-prison",
       "id": "test_levelobject_187",
       "position": {
         "x": -78,
@@ -1621,7 +1603,7 @@
       }
     },
     {
-      "type": "wallClimber-arena",
+      "type": "climbableWall-arena",
       "id": "test_levelobject_188",
       "position": {
         "x": -72,
@@ -1630,7 +1612,7 @@
       }
     },
     {
-      "type": "wall-church-1",
+      "type": "sprite-albero-wall-1",
       "id": "test_levelobject_189",
       "position": {
         "x": -66,
@@ -1639,7 +1621,7 @@
       }
     },
     {
-      "type": "wall-church-2",
+      "type": "sprite-albero-wall-2",
       "id": "test_levelobject_190",
       "position": {
         "x": -60,
@@ -1648,7 +1630,7 @@
       }
     },
     {
-      "type": "wall-church-3",
+      "type": "sprite-albero-wall-3",
       "id": "test_levelobject_191",
       "position": {
         "x": -54,
@@ -1657,7 +1639,7 @@
       }
     },
     {
-      "type": "props-church-1",
+      "type": "sprite-albero-pillar",
       "id": "test_levelobject_192",
       "position": {
         "x": -48,
@@ -1666,7 +1648,7 @@
       }
     },
     {
-      "type": "props-church-2",
+      "type": "sprite-albero-arch",
       "id": "test_levelobject_193",
       "position": {
         "x": -42,
@@ -1675,7 +1657,7 @@
       }
     },
     {
-      "type": "door-church",
+      "type": "door-albero-church",
       "id": "test_levelobject_194",
       "position": {
         "x": -36,
@@ -1684,7 +1666,7 @@
       }
     },
     {
-      "type": "door-stone",
+      "type": "door-albero-stone",
       "id": "test_levelobject_195",
       "position": {
         "x": -30,
@@ -1693,7 +1675,7 @@
       }
     },
     {
-      "type": "door-brotherhood",
+      "type": "door-holyLine",
       "id": "test_levelobject_196",
       "position": {
         "x": -24,
@@ -1720,7 +1702,7 @@
       }
     },
     {
-      "type": "door-wallHole",
+      "type": "door-albero-wallHole",
       "id": "test_levelobject_199",
       "position": {
         "x": -90,
@@ -1747,7 +1729,7 @@
       }
     },
     {
-      "type": "background-store",
+      "type": "sprite-shopBackground",
       "id": "test_levelobject_202",
       "position": {
         "x": -72,
@@ -1756,7 +1738,7 @@
       }
     },
     {
-      "type": "background-albero-stone",
+      "type": "sprite-albero-stone",
       "id": "test_levelobject_203",
       "position": {
         "x": -66,
@@ -1765,7 +1747,7 @@
       }
     },
     {
-      "type": "shopkeeper",
+      "type": "npc-candelaria",
       "id": "test_levelobject_204",
       "position": {
         "x": -60,
@@ -1774,7 +1756,7 @@
       }
     },
     {
-      "type": "interactable-albero-donationBox",
+      "type": "interactable-donationBox",
       "id": "test_levelobject_205",
       "position": {
         "x": -54,
@@ -1783,7 +1765,7 @@
       }
     },
     {
-      "type": "interactable-albero-meaCulpaAltar",
+      "type": "interactable-meaCulpaAltar",
       "id": "test_levelobject_206",
       "position": {
         "x": -48,
@@ -1792,7 +1774,7 @@
       }
     },
     {
-      "type": "teleport",
+      "type": "interactable-teleporter",
       "id": "test_levelobject_207",
       "position": {
         "x": -42,
@@ -1801,7 +1783,7 @@
       }
     },
     {
-      "type": "predieu",
+      "type": "interactable-prieDieu",
       "id": "test_levelobject_208",
       "position": {
         "x": -36,
@@ -1810,7 +1792,7 @@
       }
     },
     {
-      "type": "props-mercyDreams-candleVirgin",
+      "type": "sprite-mercyDreams-candleVirgin",
       "id": "test_levelobject_209",
       "position": {
         "x": -30,

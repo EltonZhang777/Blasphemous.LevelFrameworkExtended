@@ -73,7 +73,7 @@
       }
     },
     {
-      "type": "platform-solid-church-3-withCarpet",
+      "type": "platform-solid-albero-withCarpet-3",
       "id": "test_levelobject_12",
       "position": {
         "x": -37.143,
@@ -118,7 +118,7 @@
       }
     },
     {
-      "type": "platform-solid-theHolyLand",
+      "type": "platform-solid-holyLine",
       "id": "test_levelobject_17",
       "position": {
         "x": -94.286,
@@ -127,7 +127,7 @@
       }
     },
     {
-      "type": "platform-solid-theHolyLand-2",
+      "type": "platform-solid-holyLine-2",
       "id": "test_levelobject_18",
       "position": {
         "x": -88.571,
@@ -136,7 +136,7 @@
       }
     },
     {
-      "type": "platform-solid-theHolyLand-3",
+      "type": "platform-solid-holyLine-3",
       "id": "test_levelobject_19",
       "position": {
         "x": -82.857,
@@ -145,7 +145,7 @@
       }
     },
     {
-      "type": "platform-droppable-theHolyLand-4",
+      "type": "platform-droppable-holyLine-4",
       "id": "test_levelobject_20",
       "position": {
         "x": -77.143,
@@ -154,7 +154,7 @@
       }
     },
     {
-      "type": "platform-solid-village",
+      "type": "platform-solid-albero-1",
       "id": "test_levelobject_21",
       "position": {
         "x": -71.429,
@@ -172,7 +172,7 @@
       }
     },
     {
-      "type": "platform-droppable-village-woodenFloor",
+      "type": "platform-droppable-albero-woodenFloor",
       "id": "test_levelobject_23",
       "position": {
         "x": -60.0,
@@ -181,7 +181,7 @@
       }
     },
     {
-      "type": "platform-solid-village-caveStone",
+      "type": "platform-solid-albero-caveStone",
       "id": "test_levelobject_24",
       "position": {
         "x": -54.286,
@@ -361,7 +361,7 @@
       }
     },
     {
-      "type": "platform-solid-jibraels-cave",
+      "type": "platform-solid-holyLine-jibraelsCave",
       "id": "test_levelobject_45",
       "position": {
         "x": -20.0,
