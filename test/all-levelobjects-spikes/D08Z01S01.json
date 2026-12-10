@@ -46,15 +46,6 @@
       }
     },
     {
-      "type": "spikes-canvases-2",
-      "id": "test_levelobject_13",
-      "position": {
-        "x": -60.0,
-        "y": 16,
-        "z": 0
-      }
-    },
-    {
       "type": "spikes-rooftops",
       "id": "test_levelobject_6",
       "position": {

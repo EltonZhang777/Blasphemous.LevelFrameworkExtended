@@ -2,7 +2,7 @@
 
 An extension for [Blasphemous](https://store.steampowered.com/app/774361/Blasphemous/) 1 that adds
 Level Objects to the Level Framework, so level editors can place surfaces, hazards, props and
-interactables the base framework does not provide. It registers 287 Object Creators, from solid
+interactables the base framework does not provide. It registers 286 Object Creators, from solid
 platforms and ladders to traps, doors, background sprites and enemy spawners.
 
 ## How object creators are named
@@ -29,7 +29,7 @@ build time or at runtime, and the vocabularies are open so other mods can extend
 
 - If a level edit stopped placing objects after the latest update, the old-to-new id
   mapping: [docs/type-id-migration.md](docs/type-id-migration.md)
-- Full convention, family and region vocabulary, and the classification of all 287 ids:
+- Full convention, family and region vocabulary, and the classification of all 286 ids:
   [docs/level-object-type-ids.md](docs/level-object-type-ids.md)
 - The decision and its trade-offs:
   [ADR 0007](docs/adr/0007-object-creator-id-convention.md), which supersedes ADR 0006 on the family
