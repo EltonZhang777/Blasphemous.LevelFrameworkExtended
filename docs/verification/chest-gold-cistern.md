@@ -1,10 +1,10 @@
 # Chest Modifier 手工验证
 
-适用范围：#89 把 `chest-gold-cistern`（原 `Golden-Chest`）的修饰器由 `NoModifier` 换成框架的 `ChestModifier` 之后的实机复验。
+适用范围：#89 把 `interactable-chest-cistern-gold`（原 `Golden-Chest`）的修饰器由 `NoModifier` 换成框架的 `ChestModifier` 之后的实机复验。
 
 ## id 记录口径
 
-#87 把这一个 creator 的注册名也换掉了：`Golden-Chest` → `chest-gold-cistern`。本文正文只使用当前注册名；唯一例外是「夹具」一节里照录的那段运行原文，它按记录时点原样保留，并在该段末尾注明今天复现时要替换哪个 id。注意这个 creator 的 `id` 字段承载的是**物品 id**，不是对象 id，原因见「契约」。
+#87 把这一个 creator 的注册名换成了 `chest-gold-cistern`，随后的 #121 又把它改成 `interactable-chest-cistern-gold`。本文正文只使用当前注册名；例外是照录的运行原文（「夹具」与「启动日志」两节），它们按记录时点原样保留，并在各自段落后注明当前 id。注意这个 creator 的 `id` 字段承载的是**物品 id**，不是对象 id，原因见「契约」。
 
 ## 契约
 
@@ -27,7 +27,7 @@ new SceneLoader("D01Z05S06_LOGIC", "LOGIC/INTERACTABLES/ACT_Wooden Chest")
 
 ## 验证输入
 
-仓库内没有任何发布的关卡编辑放置这个 creator——`resources/levels/Level Framework Extended/` 的四个文件都不含 `chest-gold-cistern`。所以夹具由 profile 侧的关卡编辑提供：
+仓库内没有任何发布的关卡编辑放置这个 creator——`resources/levels/Level Framework Extended/` 的四个文件都不含 `interactable-chest-cistern-gold`。所以夹具由 profile 侧的关卡编辑提供：
 
 `<profile>\Modding\levels\Level Framework Extended\D08Z01S01.json`，550 bytes，SHA-256 `AD9C241D9A5AE1A11DCC6DE3ACD2E8BD4F3FE58F89235CD9243D6FA0994BDF03`。
 
@@ -43,7 +43,7 @@ new SceneLoader("D01Z05S06_LOGIC", "LOGIC/INTERACTABLES/ACT_Wooden Chest")
 }
 ```
 
-上面这段 JSON 是那次运行所装载夹具的**排版呈现**，不是文件字节本身：profile 上的那份文件是 550 bytes、SHA-256 `AD9C241D9A5AE1A11DCC6DE3ACD2E8BD4F3FE58F89235CD9243D6FA0994BDF03`，本记录的字节数与哈希绑定的是那个文件，不是这段排版文本。其中的 `liquid-mud-of-theholyland` 在 `c9e13675` 时仍是当前注册名，其后的第二轮把它改为 `liquid-mud-of-theHolyLand`；今天要复现这次运行，请把第一行换成 `liquid-mud-of-theHolyLand`，并按改动后的文件重算哈希。
+上面这段 JSON 是那次运行所装载夹具的**排版呈现**，不是文件字节本身：profile 上的那份文件是 550 bytes、SHA-256 `AD9C241D9A5AE1A11DCC6DE3ACD2E8BD4F3FE58F89235CD9243D6FA0994BDF03`，本记录的字节数与哈希绑定的是那个文件，不是这段排版文本。其中的 `liquid-mud-of-theholyland` 在 `c9e13675` 时仍是当前注册名，其后的第二轮把它改为 `liquid-mud-of-theHolyLand`，#121 又把它改为 `trap-mud-holyLine`；`liquid-water-of-cistern` 现在是 `trap-water-cistern`，`chest-gold-cistern` 现在是 `interactable-chest-cistern-gold`。今天要复现这次运行，请把三行的 `type` 换成这三个当前 id，并按改动后的文件重算哈希。
 
 三个 addition 都落在 `y = 8` 的同一条地面上。该地面几何已在 [liquid-modifiers.md](liquid-modifiers.md) 中逐层解析确认：`y = 8.000` 处存在连续实心地面，覆盖 `x` 从 `-113` 到 `-5`，其中 `x` 从 `-61` 到 `-17` 一段上方直到 `y = 26` 无障碍物。因此 `x = -60` 的箱体既不悬空也不被遮挡。这段几何来自对导出 Unity 工程的只读解析，不构成游戏内观察。
 
@@ -68,7 +68,9 @@ new SceneLoader("D01Z05S06_LOGIC", "LOGIC/INTERACTABLES/ACT_Wooden Chest")
 - L446 `[Message:Level Framework] Successfully loaded object of type liquid-water-of-cistern`
 - L447 `[Message:Level Framework] Successfully loaded object of type chest-gold-cistern`
 
-同一次启动共打出 288 条 `Registered custom object creator`，与集成后注册表的 288 条一致。
+以上日志行按 `c9e13675` 那次运行原样照录；`chest-gold-cistern` 现在的注册名是 `interactable-chest-cistern-gold`，两个 `liquid-*` 现在是 `trap-mud-holyLine` 与 `trap-water-cistern`。
+
+同一次启动共打出 288 条 `Registered custom object creator`，与当时（`c9e13675`）集成后注册表的 288 条一致；#121 之后注册表为 286 条，这两个数字绑定的是那次启动。
 
 ## 玩家实机观察
 
