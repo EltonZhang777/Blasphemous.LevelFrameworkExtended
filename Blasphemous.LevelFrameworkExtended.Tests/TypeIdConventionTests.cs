@@ -89,8 +89,7 @@ public class TypeIdConventionTests
             return;
         }
 
-        // The test host aborts inside the repository tree with Win32Exception (5), so the audit is
-        // meant to run from a copy. Walk up from the test assembly so that copy is still found.
+        // Walk up from the test assembly to the repository checkout so the audit reads source text.
         string? root = FindRepositoryRoot(AppContext.BaseDirectory);
         if (root == null)
         {

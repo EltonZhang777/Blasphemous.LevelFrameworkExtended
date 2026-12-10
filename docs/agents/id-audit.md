@@ -1,6 +1,6 @@
 # Object creator id audit
 
-`test/BloodPlatformGraph.Tests/TypeIdConventionTests.cs` is an **advisory** audit of the type ids this mod registers. It reads source text only, adds no reference, and evaluates nothing in a normal test run: it is gated on the environment variable `BFLE_ID_AUDIT`, and it does not fail anything unless that gate is deliberately opened.
+`Blasphemous.LevelFrameworkExtended.Tests/TypeIdConventionTests.cs` is an **advisory** audit of the type ids this mod registers. It reads source text only, adds no reference, and evaluates nothing in a normal test run: it is gated on the environment variable `BFLE_ID_AUDIT`, and it does not fail anything unless that gate is deliberately opened.
 
 The convention it checks is recorded in [Object Creator type ids](../level-object-type-ids.md) and [ADR 0006](../adr/0006-object-creator-type-id-naming.md). The audit does not decide a rename. It reports what it sees, and a human decides.
 
@@ -12,26 +12,19 @@ The audit also cannot make the decision a rename needs. It can detect that two i
 
 ## How to run it
 
-The test host aborts when it runs inside the repository directory, with `Win32Exception (5): Access is denied`. Run the audit from a copy of the working tree outside the repository. Exclude `.git`, `bin` and `obj` so the copy has a checkout and no stale build output:
+Run the suite from the repository root. The `net48` test host runs in place; the net8-era copy workaround is no longer needed.
 
 ```powershell
-robocopy <worktree> <copy> /E /XD .git bin obj /XF .git
-```
-
-`/XF .git` is needed because a linked worktree stores `.git` as a file rather than a directory.
-
-Then run the normal suite from the copy with the variable unset, followed by the audit:
-
-```powershell
-cd <copy>
-dotnet test test\BloodPlatformGraph.Tests --nologo -v q
+dotnet test Blasphemous.LevelFrameworkExtended.Tests --nologo -v q
 
 $env:BFLE_ID_AUDIT = '1'
-dotnet test test\BloodPlatformGraph.Tests --nologo -v q
+dotnet test Blasphemous.LevelFrameworkExtended.Tests --nologo -v q
 Remove-Item Env:BFLE_ID_AUDIT
 ```
 
 With the variable unset the test returns without asserting and passes. With `BFLE_ID_AUDIT=1` it collects every violation and fails once, with one `id: rule: detail` line per violation, so a single run shows all of them. On the tree this page was written against the audit reports 286 registered ids across 13 families and 0 violations; those numbers are a snapshot, not an assertion.
+
+> The files under `docs/verification/` predate the migration. Their paths and commands are historical records; use the paths on this page for current runs.
 
 The audit finds the repository root by walking up from `AppContext.BaseDirectory` until a directory contains `Blasphemous.LevelFrameworkExtended/LevelFrameworkExtended.cs`. It never uses a hardcoded absolute path. If no ancestor contains that file, it fails with a message saying the audit only works inside a checkout.
 
