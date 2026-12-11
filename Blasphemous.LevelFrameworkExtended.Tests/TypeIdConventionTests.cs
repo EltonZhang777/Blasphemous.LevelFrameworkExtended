@@ -7,14 +7,14 @@ using System.Text.RegularExpressions;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Blasphemous.LevelFrameworkExtended.BloodPlatformGraphTests;
+namespace Blasphemous.LevelFrameworkExtended.Tests;
 
 /// <summary>
 /// Advisory audit of the type ids registered by the mod.
 /// </summary>
 /// <remarks>
-/// This test reads source text, not the game assemblies, so it runs in the existing net8.0
-/// project and adds no reference. It is gated on <c>BFLE_ID_AUDIT=1</c>: a normal test run does
+/// This test reads source text, not the game assemblies, so it runs in the existing net48
+/// project at the repository root and adds no reference. It is gated on <c>BFLE_ID_AUDIT=1</c>: a normal test run does
 /// not evaluate the convention, and a violation never fails a build. When the gate is open the
 /// audit collects every violation and reports them in one assertion message, one
 /// <c>id: rule: detail</c> line each.
@@ -89,8 +89,7 @@ public class TypeIdConventionTests
             return;
         }
 
-        // The test host aborts inside the repository tree with Win32Exception (5), so the audit is
-        // meant to run from a copy. Walk up from the test assembly so that copy is still found.
+        // Walk up from the test assembly to the repository checkout so the audit reads source text.
         string? root = FindRepositoryRoot(AppContext.BaseDirectory);
         if (root == null)
         {
@@ -265,7 +264,8 @@ public class TypeIdConventionTests
 
         foreach (string file in fixtureFiles)
         {
-            string relative = Path.GetRelativePath(root, file).Replace('\\', '/');
+            // Path.GetRelativePath is not available on net48; every path comes from the checkout root.
+            string relative = file.Substring(root.Length).TrimStart('\\', '/').Replace('\\', '/');
             if (relative.Split('/').Any(segment => segment is "bin" or "obj"))
             {
                 continue;
@@ -387,7 +387,7 @@ public class TypeIdConventionTests
     private static string FamilyOf(string id)
     {
         int separator = id.IndexOf('-');
-        return separator < 0 ? id : id[..separator];
+        return separator < 0 ? id : id.Substring(0, separator);
     }
 
     private readonly record struct RegisteredId(string Id, string Source, int Line);

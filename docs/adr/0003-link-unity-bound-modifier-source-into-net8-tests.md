@@ -1,6 +1,6 @@
 # Link Unity-bound modifier source into the net8 test project
 
-- Status: Accepted
+- Status: Superseded by [ADR 0008](0008-net48-test-project-and-ci-baseline.md)
 - Date: 2026-12-06
 
 ## Context

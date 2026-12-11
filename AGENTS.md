@@ -6,6 +6,19 @@ See [AGENTS.local.md](AGENTS.local.md)
 
 `Blasphemous.LevelFrameworkExtended` — a Blasphemous 1 mod built on the ModdingAPI framework that **extends** the _Level Framework_.
 
+## Repository boundary
+
+- `Blasphemous.LevelFrameworkExtended/` is the `net35` Mod project and the only project that ships.
+- `Blasphemous.LevelFrameworkExtended.Tests/` is the adjacent `net48` xUnit project. It references the Mod through `ProjectReference`, is non-packable, and its output must never enter the package.
+- `resources/` holds the files copied beside the plugin. `PackageMod.targets` owns the publish folder, the zip, and the opt-in game deployment.
+
+## Mandatory constraints
+
+- Game deployment is opt-in: `DeployToGame` is unset by default; set it to `true` with an existing `DevFolder` only when you intend to write to a game installation.
+- `README.md` is the authority for install and usage. It is stale in the known ways recorded in ADR 0008; the separate README-repair specification owns the fix.
+- Run the tests from the repository root: `dotnet test Blasphemous.LevelFrameworkExtended.Tests --nologo -v q`. The CI baseline is `windows-latest` with the .NET 10 SDK and the `net48` test project.
+- The package contains only `plugins/LevelFrameworkExtended.dll`, `data/Blasphemous.NewbieEltonLibs.dll`, and the four `levels/Level Framework Extended/*.json` entries. No test assembly or test dependency may enter it.
+
 ## Stack & Dependencies
 
 - Source of `Blasphemous.Framework.Levels` is vendored read-only at `.references/Blasphemous.Framework.Levels/` — read it before touching framework-dependent code.
