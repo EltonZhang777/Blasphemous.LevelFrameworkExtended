@@ -644,14 +644,11 @@ public class LevelFrameworkExtended : BlasMod
             new LiquidModifier(new Vector2(2f, 0.7f))),
         #endregion Liquid
         
-        #region Chest And Collectible
+        #region Chest
         new LevelObject("interactable-chest-cistern-gold",
             new SceneLoader("D01Z05S06_LOGIC", "LOGIC/INTERACTABLES/ACT_Wooden Chest"),//可能会用到{0}、{2}，下同
             new ChestModifier()),
-        new LevelObject("collectible",
-            new SceneLoader("D01Z04S11_LOGIC", "LOGIC/{0}/{0}/{2}"),
-            new NoModifier("collectible")), 
-        #endregion Chest And Collectible
+        #endregion Chest
 
         #region WallClimber
         new LevelObject("climbableWall-oliveWither-1",
@@ -794,9 +791,6 @@ public class LevelFrameworkExtended : BlasMod
         new LevelObject("sprite-shopBackground",
             new SceneLoader("D01BZ02S01_DECO", "MIDDLEGROUND/{0}/{0}/{0}"),
             new NoModifier("sprite-shopBackground")),
-        new LevelObject("sprite-albero-stone",
-            new SceneLoader("D01BZ02S01_DECO", "MIDDLEGROUND/{0}/{0}/{1}"),//和{2}合并注册
-            new NoModifier("sprite-albero-stone")),
 
         #endregion ArtResource//先不写
 

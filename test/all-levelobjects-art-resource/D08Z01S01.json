@@ -8,15 +8,6 @@
         "y": 10,
         "z": 0
       }
-    },
-    {
-      "type": "sprite-albero-stone",
-      "id": "test_levelobject_2",
-      "position": {
-        "x": -60.0,
-        "y": 13,
-        "z": 0
-      }
     }
   ],
   "modifications": [],

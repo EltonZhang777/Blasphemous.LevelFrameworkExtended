@@ -1512,15 +1512,6 @@
         "z": 0
       }
     },
-        {
-      "type": "collectible",
-      "id": "test_levelobject_178",
-      "position": {
-        "x": -48,
-        "y": 70.5,
-        "z": 0
-      }
-    },
     {
       "type": "climbableWall-oliveWither-1",
       "id": "test_levelobject_179",
@@ -1733,15 +1724,6 @@
       "id": "test_levelobject_202",
       "position": {
         "x": -72,
-        "y": 80.5,
-        "z": 0
-      }
-    },
-    {
-      "type": "sprite-albero-stone",
-      "id": "test_levelobject_203",
-      "position": {
-        "x": -66,
         "y": 80.5,
         "z": 0
       }
