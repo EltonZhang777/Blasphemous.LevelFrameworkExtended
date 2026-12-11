@@ -58,7 +58,7 @@ You can install a release without the .NET SDK, or build the mod from source.
 1. Restore the solution: `dotnet restore Blasphemous.LevelFrameworkExtended.sln`.
 2. Build the default package: `dotnet build Blasphemous.LevelFrameworkExtended.sln --configuration Release --no-restore -p:DeployToGame=false`.
 3. Run the solution-level tests after the Release build: `dotnet test Blasphemous.LevelFrameworkExtended.sln --configuration Release --no-build`.
-4. Check the success signals: the build exits 0, `publish\LevelFrameworkExtended.zip` exists, the test summary reports 0 failed / 172 passed, and the default build does not write to the game.
+4. Check the success signals: the build exits 0, `publish\LevelFrameworkExtended.zip` exists, the test summary reports **0 failed**. Check that it also reports a **non-zero total**; a total of 0 means the adapter did not discover the tests. The default build does not write to the game.
 
 CI runs the same solution-level test gate after its Release build.
 
