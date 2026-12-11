@@ -1,88 +1,183 @@
 # Blasphemous Level Framework Extended
 
-An extension for [Blasphemous](https://store.steampowered.com/app/774361/Blasphemous/) 1 that adds
-Level Objects to the Level Framework, so level editors can place surfaces, hazards, props and
-interactables the base framework does not provide. It registers 286 Object Creators, from solid
-platforms and ladders to traps, doors, background sprites and enemy spawners.
+## Introduction
 
-## How object creators are named
+A BepInEx 5 mod for [Blasphemous](https://store.steampowered.com/app/774361/Blasphemous/) 1 that extends the game's [Level Framework](https://github.com/BrandenEK/Blasphemous.Framework.Levels) with additional Level Objects and Object Creators that level editors can place. It adds 286 Object Creators, including solid platforms, ladders, traps, doors, background sprites, and enemy spawners, and ships example level edits in `resources/`. See the [type-id reference](docs/level-object-type-ids.md) for the full list.
 
-Every Object Creator is registered under a string `type` id, and that id is what a level edit refers
-to. The mod uses one naming convention for these ids:
+## Getting the code
 
-```text
-<family>-<category(optional)>-<region>-<discriminator(optional)>
+`main` is the release branch and is far behind `dev`, the development branch. A default clone checks out `main`, so switch to `dev` before you build:
+
+```powershell
+git clone https://github.com/EltonZhang777/Blasphemous.LevelFrameworkExtended.git
+cd Blasphemous.LevelFrameworkExtended
+git switch dev
 ```
 
-`-` separates functional segments and a multi-word segment is camelCase, so
-`platform-droppable-cistern-2` reads as the second droppable platform in the Desecrated Cistern.
-The family names the object's scene role rather than its Unity component, and the region token comes
-from the game's own English map name.
+Prefer a short local path without spaces or special characters, for example `C:\Dev\Blasphemous.LevelFrameworkExtended`. This keeps MSBuild property values and command lines simple.
 
-The convention is a community guideline, not an enforced grammar: nothing validates a type id at
-build time or at runtime, and the vocabularies are open so other mods can extend them.
+A fresh clone contains:
+
+- `Blasphemous.LevelFrameworkExtended/` — the Mod project.
+- `Blasphemous.LevelFrameworkExtended.Tests/` — the xUnit test project at the repository root.
+- `PackageMod.targets` — the package and opt-in deployment target.
+- `resources/` — the level edits shipped in the Mod Package.
+- `docs/` — the type-id reference, migration notice, ADRs, agent notes, and verification records.
+- `scripts/` — repository checks, including `check-crlf.ps1`.
+- `.github/workflows/` — CI and release workflows.
+- `AGENTS.md`, `GLOSSARY.md`, `LICENSE`, and `README.md` — repository conventions, domain vocabulary, license, and this file.
+- `test/properties-contract-d08z01s01/` — contract fixtures. Other level-edit fixtures are also under `test/`, but the test project is not.
+- `.references/` — local-only vendored Level Framework source. It is not in a fresh clone.
+- `publish/` — build output. Git ignores it.
+
+## Prerequisites
+
+- Windows 10 or 11 (64-bit). The game and BepInEx are Windows-only.
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Run `dotnet --list-sdks`; the output must include a `10.x` line. The repository has no `global.json` pin, so there is no repository-specific SDK version to install.
+- NuGet access to nuget.org and the BepInEx package feed. The repository's `NuGet.Config` already adds the BepInEx feed, so you do not need to configure any package source manually.
+- [Git for Windows](https://git-scm.com/download/win). Run `git --version` to confirm it is installed.
+- PowerShell. Windows 10 and 11 include it, and every command block in this README uses it.
+- Optional: Visual Studio 2022 or Visual Studio Code with C# support. The command-line tools are enough.
+- The game is not required to build or test. You need it only for opt-in deployment and in-game verification.
+
+## Getting started
+
+You can install a release without the .NET SDK, or build the mod from source.
+
+### Install a release
+
+1. Install BepInEx 5 (x64) into the game folder. Follow the [BepInEx installation guide](https://docs.bepinex.dev/articles/user_guide/installation/index.html).
+2. Download `LevelFrameworkExtended.zip` from the [Releases page](https://github.com/EltonZhang777/Blasphemous.LevelFrameworkExtended/releases).
+3. Extract the zip into `<game>\Modding\`. The zip contains `plugins/LevelFrameworkExtended.dll`, `data/Blasphemous.NewbieEltonLibs.dll`, and `levels/Level Framework Extended/*.json`.
+4. Launch the game.
+5. Open `<game>\BepInEx\LogOutput.log` and check for `Loading [Level Framework Extended <version>]` and `Registering mod: Blasphemous.LevelFrameworkExtended (<version>)`. The version may differ. Also check that there are no `Failed to load` errors.
+
+### Build and run from source
+
+1. Restore the solution: `dotnet restore Blasphemous.LevelFrameworkExtended.sln`.
+2. Build the default package: `dotnet build Blasphemous.LevelFrameworkExtended.sln --configuration Release --no-restore -p:DeployToGame=false`.
+3. Run the local tests: `dotnet test Blasphemous.LevelFrameworkExtended.Tests --nologo -v q`.
+4. Check the success signals: the build exits 0, `publish\LevelFrameworkExtended.zip` exists, the test summary reports 0 failed, and the default build does not write to the game.
+
+CI runs the solution-level test gate after the Release build: `dotnet test Blasphemous.LevelFrameworkExtended.sln --configuration Release --no-build`.
+
+> [!NOTE]
+> Game deployment is opt-in. The default build uses `DeployToGame=false`, creates the Mod Package under `publish\`, and does not touch the game.
+
+See [Build, test, and deploy](#build-test-and-deploy) for package inspection, formatting, and opt-in deployment.
+
+## Build, test, and deploy
+
+Run every command from the repository root. The build commands target the solution, not the Mod project alone, because the packaging target reads solution-relative resources.
+
+### Build and test
+
+```powershell
+dotnet restore Blasphemous.LevelFrameworkExtended.sln
+dotnet build Blasphemous.LevelFrameworkExtended.sln --configuration Release --no-restore -p:DeployToGame=false
+dotnet test Blasphemous.LevelFrameworkExtended.Tests --nologo -v q
+```
+
+Restore once, then use `--no-restore` for later builds. The local test command is the one in `AGENTS.md`, and it builds the test project before it runs.
+
+CI uses the solution-level test gate after the Release build:
+
+```powershell
+dotnet test Blasphemous.LevelFrameworkExtended.sln --configuration Release --no-build
+```
+
+### Inspect the Mod Package
+
+```powershell
+tar -tf .\publish\LevelFrameworkExtended.zip
+```
+
+The archive contains:
+
+- `plugins/LevelFrameworkExtended.dll`
+- `data/Blasphemous.NewbieEltonLibs.dll`
+- `levels/Level Framework Extended/*.json` (four level edits)
+
+If `tar` is not available, extract the zip to a temporary folder and list the files:
+
+```powershell
+$temp = Join-Path $env:TEMP "LevelFrameworkExtended-package"
+Expand-Archive -Path .\publish\LevelFrameworkExtended.zip -DestinationPath $temp -Force
+Get-ChildItem $temp -Recurse -File
+```
+
+### Format
+
+```powershell
+dotnet format Blasphemous.LevelFrameworkExtended.sln whitespace --verify-no-changes
+dotnet format Blasphemous.LevelFrameworkExtended.sln style --severity warn --verify-no-changes
+```
+
+CI runs both commands, and both must exit 0. `dotnet_format.bat` is a local convenience wrapper; it is not the CI gate.
+
+### Deploy to the game (opt-in)
+
+```powershell
+dotnet build Blasphemous.LevelFrameworkExtended.sln --configuration Release -p:DeployToGame=true -p:DevFolder="C:\Program Files (x86)\Steam\steamapps\common\Blasphemous\Modding\" --no-restore
+```
+
+`DevFolder` must point at the game's `Modding\` directory. The default Steam path above is only an example. The trailing backslash inside the quotes is intentional. The default `DeployToGame=false` never touches the game.
+
+### Continuous integration
+
+CI runs on Windows with the .NET 10 SDK. It builds and tests every push to `main` and every pull request, and checks CRLF line endings and formatting. See [`.github/workflows/`](.github/workflows/).
+
+## Object creator ids (for level editors)
 
 > [!WARNING]
-> Type ids are resolved case-sensitively and a mismatch is silent. A level edit whose `type` differs
-> from the registration only in casing is skipped without an error or a log line. No two registered
-> ids may differ only in casing.
+> Type ids are resolved case-sensitively, and a mismatch is silent. A level edit whose `type` differs from the registration only in casing is skipped without an error or a log line.
 
-- If a level edit stopped placing objects after the latest update, the old-to-new id
-  mapping: [docs/type-id-migration.md](docs/type-id-migration.md)
-- Full convention, family and region vocabulary, and the classification of all 286 ids:
-  [docs/level-object-type-ids.md](docs/level-object-type-ids.md)
-- The decision and its trade-offs:
-  [ADR 0007](docs/adr/0007-object-creator-id-convention.md), which supersedes ADR 0006 on the family
-  vocabulary
+If an update breaks an existing level edit, the old-to-new id mapping is in [`docs/type-id-migration.md`](docs/type-id-migration.md).
+
+The full reference is [`docs/level-object-type-ids.md`](docs/level-object-type-ids.md). The decision and its trade-offs are in [ADR 0007](docs/adr/0007-object-creator-id-convention.md).
 
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
-| `Blasphemous.LevelFrameworkExtended/` | The mod's source, including all object registrations in `LevelFrameworkExtended.cs` |
-| `test/` | xUnit tests and level-edit fixtures |
-| `resources/` | Level edits shipped with the mod |
-| `docs/adr/` | Accepted decisions |
-| `docs/agents/` | Repository workflow notes |
-| `docs/verification/` | Manual verification records |
-| `GLOSSARY.md` | Domain vocabulary |
-| `.references/` | Vendored dependencies, read-only |
-
-## Building
-
-The mod targets `net35` and consumes the game's assemblies through NuGet, so a build needs no local
-game installation:
-
-```powershell
-dotnet restore
-dotnet build --configuration Release --no-restore
-```
-
-The test project under `test/BloodPlatformGraph.Tests` targets `net8.0` and compiles production
-source directly rather than referencing the mod assembly:
-
-```powershell
-dotnet test test\BloodPlatformGraph.Tests
-```
-
-A successful build copies the plugin and `resources/` into a local `publish/` folder and, when the
-game is installed at the conventional Steam path, into the game's `Modding/` directory.
-
-## Formatting
-
-`dotnet_format.bat` restores the solution and applies `dotnet format` across whitespace, style and
-info-level diagnostics. Pass a solution or project path to override the auto-detected target:
-
-```powershell
-.\dotnet_format.bat
-```
+| `Blasphemous.LevelFrameworkExtended.sln` | The solution that contains the Mod and test projects. |
+| `Blasphemous.LevelFrameworkExtended/` | The Mod source, including object registrations. |
+| `Blasphemous.LevelFrameworkExtended.Tests/` | The xUnit tests that reference the Mod. |
+| `PackageMod.targets` | The package and opt-in deployment target. |
+| `resources/` | The level edits shipped in the Mod Package. |
+| `docs/` | The type-id reference, migration notice, ADRs, agent notes, and verification records. |
+| `scripts/` | Repository checks, including `check-crlf.ps1`. |
+| `.github/workflows/` | CI and release workflows. |
+| `AGENTS.md` | Repository conventions for contributors and agents. |
+| `GLOSSARY.md` | Domain vocabulary. |
+| `LICENSE` | MIT. |
+| `test/properties-contract-d08z01s01/` | Contract fixtures; the test project is no longer under `test/`. |
+| `.references/` | Local-only vendored Level Framework source; not in a fresh clone. |
+| `publish/` | Build output; ignored by Git. |
 
 ## Contributing
 
-Report bugs and request features through
-[GitHub issues](https://github.com/EltonZhang777/Blasphemous.LevelFrameworkExtended/issues).
-`AGENTS.md` describes the conventions this repository expects for changes and for level-edit work.
+Report bugs and request features through [GitHub Issues](https://github.com/EltonZhang777/Blasphemous.LevelFrameworkExtended/issues). Search existing issues first, and open an issue before non-trivial work.
+
+Read [`AGENTS.md`](AGENTS.md) for the repository conventions. This section covers only the contribution flow.
+
+Fork the repository, clone your fork, and add the upstream remote:
+
+```powershell
+git clone https://github.com/<your-user>/Blasphemous.LevelFrameworkExtended.git
+cd Blasphemous.LevelFrameworkExtended
+git remote add upstream https://github.com/EltonZhang777/Blasphemous.LevelFrameworkExtended.git
+```
+
+Create a branch from `dev` and open a pull request against `dev`:
+
+```powershell
+git switch dev
+git switch -c <branch> origin/dev
+```
+
+`main` is release-only. Maintainers may chain pull requests to feature branches. CI validates every pull request with the Windows/.NET 10 build, tests, CRLF check, and both formatting gates.
 
 ## License
 
-[MIT](LICENSE) © 2026 Elton Zhang
+MIT. See [`LICENSE`](LICENSE).
