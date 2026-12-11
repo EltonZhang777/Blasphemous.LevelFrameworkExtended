@@ -1,6 +1,7 @@
 using Blasphemous.Framework.Levels;
 using Blasphemous.Framework.Levels.Modifiers;
 using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Properties;
+using Blasphemous.NewbieEltonLibs.Extensions.GameLibs;
 using UnityEngine;
 
 namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers;
@@ -89,8 +90,7 @@ public class ColliderModifer : FillableObjectModifier, IModifier, IPropertiesCon
             colliderObject.layer = obj.layer;
         }
 
-        BoxCollider2D collider = colliderObject.GetComponent<BoxCollider2D>()
-            ?? colliderObject.AddComponent<BoxCollider2D>();
+        BoxCollider2D collider = colliderObject.GetOrElseAddComponent<BoxCollider2D>();
         collider.size = _size;
         collider.offset = _offset;
 
