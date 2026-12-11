@@ -1,5 +1,6 @@
 using Blasphemous.Framework.Levels;
 using Blasphemous.Framework.Levels.Modifiers;
+using Blasphemous.NewbieEltonLibs.Extensions.GameLibs;
 using UnityEngine;
 
 namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers;
@@ -44,9 +45,7 @@ public class LiquidModifier : IModifier
     {
         obj.name = data.id;
 
-        BoxCollider2D collider = obj.GetComponent<BoxCollider2D>();
-        if (collider == null)
-            collider = obj.AddComponent<BoxCollider2D>();
+        BoxCollider2D collider = obj.GetOrElseAddComponent<BoxCollider2D>();
 
         collider.isTrigger = false;
         collider.size = _size;
