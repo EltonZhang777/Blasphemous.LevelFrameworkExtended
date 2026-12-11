@@ -19,7 +19,7 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 
     <!-- Single source of truth for the prerequisite library version -->
-    <NewbieEltonLibsVersion>0.2.1</NewbieEltonLibsVersion>
+    <NewbieEltonLibsVersion>0.4.0</NewbieEltonLibsVersion>
   </PropertyGroup>
 
   <ItemGroup>
