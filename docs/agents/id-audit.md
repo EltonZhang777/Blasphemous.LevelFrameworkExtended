@@ -1,14 +1,20 @@
 # Object creator id audit
 
-`Blasphemous.LevelFrameworkExtended.Tests/TypeIdConventionTests.cs` is an **advisory** audit of the type ids this mod registers. It reads source text only, adds no reference, and evaluates nothing in a normal test run: it is gated on the environment variable `BFLE_ID_AUDIT`, and it does not fail anything unless that gate is deliberately opened.
+`Blasphemous.LevelFrameworkExtended.Tests/TypeIdConventionTests.cs` is an **advisory** audit of the type ids this mod registers. It reads source text only, adds no reference, and its convention checks evaluate nothing in a normal test run: they are gated on the environment variable `BFLE_ID_AUDIT`, and they do not fail anything unless that gate is deliberately opened. The one ungated check in the same file is described in [The ungated registration check](#the-ungated-registration-check).
 
 The convention it checks is recorded in [Object Creator type ids](../level-object-type-ids.md) and [ADR 0006](../adr/0006-object-creator-type-id-naming.md). The audit does not decide a rename. It reports what it sees, and a human decides.
 
 ## Why it is advisory
 
-The registry does not yet exhaust the object kinds the mod will grow, and the family and region vocabularies are deliberately open. A build gate would therefore stop work on a new family or a new region before the table could record it. An unknown family is information, not a failure of the tree, and the audit is not wired into CI.
+The registry does not yet exhaust the object kinds the mod will grow, and the family and region vocabularies are deliberately open. A build gate would therefore stop work on a new family or a new region before the table could record it. An unknown family is information, not a failure of the tree, so these convention checks are not wired into CI.
 
 The audit also cannot make the decision a rename needs. It can detect that two ids are equal under a case-insensitive comparison, but it cannot know whether a name is the one the game uses, or whether a region segment describes the right place. Those are judgements about content. Renaming an id changes a public level-edit identifier, so the decision stays with a human even when the audit reports a violation.
+
+## The ungated registration check
+
+One check in the same file is not gated on `BFLE_ID_AUDIT`: `EveryClimbableWallRegistrationUsesParameterlessWallClimbModifier` asserts that each of the nine `climbableWall` registrations is built with a parameterless `WallClimbModifier`. That association is a shipped contract rather than an open spelling convention, so reverting one registration to the pass-through modifier must fail a normal test run. The check reads the same source file with the same repository-root lookup and adds no assembly reference.
+
+This is a deliberate exception to ADR 0007's statement that the audit does not run in CI and does not fail a build. The wall-climb spec requires this one association to be a normal-run gate; ADR 0007's advisory stance still governs every convention check above.
 
 ## How to run it
 
@@ -22,7 +28,7 @@ dotnet test Blasphemous.LevelFrameworkExtended.Tests --nologo -v q
 Remove-Item Env:BFLE_ID_AUDIT
 ```
 
-With the variable unset the test returns without asserting and passes. With `BFLE_ID_AUDIT=1` it collects every violation and fails once, with one `id: rule: detail` line per violation, so a single run shows all of them. On the tree this page was written against the audit reports 286 registered ids across 13 families and 0 violations; those numbers are a snapshot, not an assertion.
+With the variable unset the convention checks return without asserting and pass; the climbable-wall registration check always runs. With `BFLE_ID_AUDIT=1` the convention checks collect every violation and fail once, with one `id: rule: detail` line per violation, so a single run shows all of them. On the tree this page was written against the audit reports 286 registered ids across 13 families and 0 violations; those numbers are a snapshot, not an assertion.
 
 > The files under `docs/verification/` predate the migration. Their paths and commands are historical records; use the paths on this page for current runs.
 
@@ -46,6 +52,7 @@ All three lists reach the registry through the same `OnRegisterServices` loop, s
 4. **Framework collision.** No id equals one of the ids Level Framework registers itself: `item-ground`, `item-shrine`, `chest-iron`, `chest-gold`, `chest-relic`, `platform-wood`, `platform-blood`, `spikes-wasteland`, `lantern`, `bell-iron`. The list is copied from the framework's `RegisterObjectCreator` calls (around lines 279-314 of the vendored `LevelFramework.cs`) and can drift: a stale copy can miss a newly added framework id or flag an id the framework has since removed, and it cannot distinguish the two.
 5. **Fixtures resolve.** Every `"type"` value in every `*.json` file under `test/` names a registered id or one of the ten framework ids, and every registered id is named by at least one fixture. The fixtures are read from the checkout, not from `bin/`: only one fixture is copied to the output directory.
 6. **Display name equals id.** For each `new NoModifier("…")`, `new CenteredColliderModifier("…")` and `new StaticMovingPlatformModifier("…")` whose name is a literal, the name equals the id of the nearest preceding non-comment `new LevelObject("<id>"` line. This is the check that would have caught the 70 registrations the naming spec corrects.
+7. **Climbable-wall association.** Each of the nine `climbableWall` registrations constructs `new WallClimbModifier()` with no arguments. Unlike the checks above, this one is not gated on `BFLE_ID_AUDIT`; see [The ungated registration check](#the-ungated-registration-check).
 
 The region vocabulary is deliberately **not** a hard check. A region token is only knowable from the scene a creator loads, which is a judgement about where a family lives, so the audit does not infer one.
 

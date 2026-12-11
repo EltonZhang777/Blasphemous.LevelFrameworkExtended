@@ -18,6 +18,11 @@ namespace Blasphemous.LevelFrameworkExtended.Tests;
 /// not evaluate the convention, and a violation never fails a build. When the gate is open the
 /// audit collects every violation and reports them in one assertion message, one
 /// <c>id: rule: detail</c> line each.
+/// <para>
+/// The climbable-wall registration check in this class is the one exception: it is not gated,
+/// because the association it asserts is a shipped contract. See
+/// <c>docs/agents/id-audit.md</c>.
+/// </para>
 /// </remarks>
 public class TypeIdConventionTests
 {
@@ -38,6 +43,30 @@ public class TypeIdConventionTests
     private static readonly Regex DisplayNameRegex = new(
         @"new\s+(?:NoModifier|CenteredColliderModifier|StaticMovingPlatformModifier)\s*\(\s*""([^""]*)""",
         RegexOptions.CultureInvariant);
+    private static readonly Regex ConstructorRegex = new(
+        @"new\s+([A-Za-z_][A-Za-z0-9_.]*)\s*\(",
+        RegexOptions.CultureInvariant);
+    private static readonly Regex ParameterlessWallClimbModifierRegex = new(
+        @"\Anew\s+WallClimbModifier\s*\(\s*\)",
+        RegexOptions.CultureInvariant);
+
+    // The climbable-wall family the wall-climb modifier is delivered for. Each id must keep a
+    // parameterless WallClimbModifier: reverting one to a pass-through modifier must fail a normal
+    // test run, so this list is asserted, not merely reported. A new climbable-wall registration is
+    // added here deliberately, so a future tuned hitbox can pass arguments without failing this
+    // audit by accident.
+    private static readonly string[] ClimbableWallIds =
+    [
+        "climbableWall-oliveWither-1",
+        "climbableWall-oliveWither-2",
+        "climbableWall-peaks",
+        "climbableWall-duskMountains",
+        "climbableWall-duskMountains-2",
+        "climbableWall-cathedral",
+        "climbableWall-dawning",
+        "climbableWall-prison",
+        "climbableWall-arena"
+    ];
 
     private static readonly HashSet<string> KnownFamilies = new(StringComparer.Ordinal)
     {
@@ -121,6 +150,61 @@ public class TypeIdConventionTests
         foreach (string line in information)
         {
             _output.WriteLine(line);
+        }
+
+        Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
+    }
+
+    /// <summary>
+    /// Asserts that every climbable-wall registration installs a parameterless wall-climb modifier.
+    /// </summary>
+    /// <remarks>
+    /// This check is deliberately not gated on <c>BFLE_ID_AUDIT</c>: the association is a shipped
+    /// contract, so reverting one registration to the pass-through modifier must fail a normal test
+    /// run. It reads source text only and adds no assembly reference.
+    /// </remarks>
+    [Fact]
+    public void EveryClimbableWallRegistrationUsesParameterlessWallClimbModifier()
+    {
+        string? root = FindRepositoryRoot(AppContext.BaseDirectory);
+        Assert.True(
+            root != null,
+            "The climbable-wall registration audit could not find the repository root. It walks up " +
+            $"from '{AppContext.BaseDirectory}' looking for " +
+            $"{ModSourceDirectory}/{MainSourceFile}. The audit only works inside a checkout.");
+        if (root == null)
+        {
+            return;
+        }
+
+        string path = Path.Combine(root, ModSourceDirectory, MainSourceFile);
+        string[] lines = File.ReadAllLines(path);
+        List<string> violations = [];
+
+        foreach (string id in ClimbableWallIds)
+        {
+            int start = FindLine(lines, $"new LevelObject(\"{id}\"");
+            if (start < 0)
+            {
+                violations.Add(
+                    $"{id}: registration: no 'new LevelObject(\"{id}\", ...)' registration in " +
+                    $"{ModSourceDirectory}/{MainSourceFile}");
+                continue;
+            }
+
+            string registration = ReadRegistrationBlock(lines, start);
+            MatchCollection constructors = ConstructorRegex.Matches(registration);
+            Match? modifier = constructors.Count > 0 ? constructors[constructors.Count - 1] : null;
+            if (modifier == null ||
+                !ParameterlessWallClimbModifierRegex.IsMatch(registration.Substring(modifier.Index)))
+            {
+                string found = modifier == null
+                    ? "no constructor"
+                    : $"new {modifier.Groups[1].Value}(";
+                violations.Add(
+                    $"{id}: registration: expected 'new WallClimbModifier()' but found " +
+                    $"'{found}' at {ModSourceDirectory}/{MainSourceFile}:{start + 1}");
+            }
         }
 
         Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
@@ -388,6 +472,34 @@ public class TypeIdConventionTests
     {
         int separator = id.IndexOf('-');
         return separator < 0 ? id : id.Substring(0, separator);
+    }
+
+    private static int FindLine(string[] lines, string marker)
+    {
+        for (int index = 0; index < lines.Length; index++)
+        {
+            if (lines[index].Contains(marker, StringComparison.Ordinal))
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>
+    /// Returns a registration's source lines: from its first line up to the next registration.
+    /// </summary>
+    private static string ReadRegistrationBlock(string[] lines, int start)
+    {
+        int end = start + 1;
+        while (end < lines.Length &&
+               !lines[end].TrimStart().StartsWith("new LevelObject(", StringComparison.Ordinal))
+        {
+            end++;
+        }
+
+        return string.Join("\n", lines, start, end - start);
     }
 
     private readonly record struct RegisteredId(string Id, string Source, int Line);

@@ -43,6 +43,8 @@ Expressed as a regular expression, for readers who want to check an id by eye:
 This pattern is descriptive. It is not wired into the build, and no test or tool enforces it. The
 opt-in advisory audit at [docs/agents/id-audit.md](agents/id-audit.md) (`BFLE_ID_AUDIT=1`) reports ids
 that break the convention, but it is not a gate: it does not run in CI and it does not fail a build.
+One check in the same file is ungated: the nine `climbableWall` registrations must construct
+`new WallClimbModifier()`, so that association does fail a normal test run.
 
 ### Casing is significant at runtime
 
