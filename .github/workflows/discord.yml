@@ -4,24 +4,29 @@ on:
   release:
     types: [ published ]
 
+permissions:
+  contents: read
+
 jobs:
   discord:
     if: ${{ !github.event.release.draft && !github.event.release.prerelease }}
     runs-on: ubuntu-latest
 
+    env:
+      WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+      RELEASE_NAME: ${{ github.event.release.name }}
+      RELEASE_URL: ${{ github.event.release.html_url }}
+
     steps:
-    - name: Check Major Version
-      id: check
-      run: |
-        TAG="${{ github.event.release.tag_name }}"
-        MAJOR=$(printf '%s' "$TAG" | sed -nE 's/^[vV]?([0-9]+).*/\1/p')
-        if [ -z "$MAJOR" ]; then MAJOR=0; fi
-        echo "major=$MAJOR" >> "$GITHUB_OUTPUT"
-        echo "Parsed major version: $MAJOR (tag: $TAG)"
+    - name: Warn Missing Webhook
+      if: env.WEBHOOK_URL == ''
+      run: echo "::warning::WEBHOOK_URL is not set; skipping the Discord notification."
 
     - name: Notify Discord
-      if: ${{ steps.check.outputs.major != '0' }}
-      uses: SethCohen/github-releases-to-discord@v1
-      with:
-        webhook_url: ${{ secrets.WEBHOOK_URL }}
-        footer_timestamp: true
+      if: env.WEBHOOK_URL != ''
+      run: |
+        payload=$(jq -n --arg content "Release published: $RELEASE_NAME - $RELEASE_URL" '{content: $content}')
+        curl --silent --show-error --fail-with-body \
+          -H "Content-Type: application/json" \
+          -d "$payload" \
+          "$WEBHOOK_URL"

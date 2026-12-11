@@ -121,7 +121,7 @@ stand. The one textual claim of ADR 0006 that this record supersedes is its reje
 source-scanning test:
 
 - **"A source-scanning test was considered and rejected."** A source-scanning audit now exists at
-  `test/BloodPlatformGraph.Tests/TypeIdConventionTests.cs`. It is gated behind the environment variable
+  `Blasphemous.LevelFrameworkExtended.Tests/TypeIdConventionTests.cs`. It is gated behind the environment variable
   `BFLE_ID_AUDIT=1`, documented in `docs/agents/id-audit.md`, and advisory: it does not run in CI, is
   not part of a build, and does not fail one. ADR 0006's conclusion that conformance is not enforced
   therefore stands; only the rejection of scanning is superseded.
