@@ -16,7 +16,7 @@ git switch dev
 
 Prefer a short local path without spaces or special characters, for example `C:\Dev\Blasphemous.LevelFrameworkExtended`. This keeps MSBuild property values and command lines simple.
 
-A fresh clone contains:
+The checkout shape is:
 
 - `Blasphemous.LevelFrameworkExtended/` — the Mod project.
 - `Blasphemous.LevelFrameworkExtended.Tests/` — the xUnit test project at the repository root.
@@ -34,7 +34,7 @@ A fresh clone contains:
 
 - Windows 10 or 11 (64-bit). The game and BepInEx are Windows-only.
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Run `dotnet --list-sdks`; the output must include a `10.x` line. The repository has no `global.json` pin, so there is no repository-specific SDK version to install.
-- NuGet access to nuget.org and the BepInEx package feed. The repository's `NuGet.Config` already adds the BepInEx feed, so you do not need to configure any package source manually.
+- NuGet access to nuget.org and the BepInEx package feed. The repository's `NuGet.Config` adds `https://nuget.bepinex.dev/v3/index.json`, so restore needs no extra setup.
 - [Git for Windows](https://git-scm.com/download/win). Run `git --version` to confirm it is installed.
 - PowerShell. Windows 10 and 11 include it, and every command block in this README uses it.
 - Optional: Visual Studio 2022 or Visual Studio Code with C# support. The command-line tools are enough.
@@ -47,19 +47,20 @@ You can install a release without the .NET SDK, or build the mod from source.
 ### Install a release
 
 1. Install BepInEx 5 (x64) into the game folder. Follow the [BepInEx installation guide](https://docs.bepinex.dev/articles/user_guide/installation/index.html).
-2. Download `LevelFrameworkExtended.zip` from the [Releases page](https://github.com/EltonZhang777/Blasphemous.LevelFrameworkExtended/releases).
-3. Extract the zip into `<game>\Modding\`. The zip contains `plugins/LevelFrameworkExtended.dll`, `data/Blasphemous.NewbieEltonLibs.dll`, and `levels/Level Framework Extended/*.json`.
-4. Launch the game.
-5. Open `<game>\BepInEx\LogOutput.log` and check for `Loading [Level Framework Extended <version>]` and `Registering mod: Blasphemous.LevelFrameworkExtended (<version>)`. The version may differ. Also check that there are no `Failed to load` errors.
+2. Install the two mods this mod depends on: [Blasphemous ModdingAPI](https://github.com/BrandenEK/Blasphemous.ModdingAPI/releases) 3.0.1 or newer and [Blasphemous Framework.Levels](https://github.com/BrandenEK/Blasphemous.Framework.Levels/releases) 0.2.0 or newer. The [Blasphemous Mod Installer](https://github.com/BrandenEK/Blasphemous.Modding.Installer) installs both; if you install manually, follow each release page.
+3. Download `LevelFrameworkExtended.zip` from the [Releases page](https://github.com/EltonZhang777/Blasphemous.LevelFrameworkExtended/releases).
+4. Extract the zip into `<game>\Modding\`. The zip contains `plugins/LevelFrameworkExtended.dll`, `data/Blasphemous.NewbieEltonLibs.dll`, and `levels/Level Framework Extended/*.json`.
+5. Launch the game.
+6. Open `<game>\BepInEx\LogOutput.log` and check for `Loading [Level Framework Extended <version>]` and `Registering mod: Blasphemous.LevelFrameworkExtended (<version>)`. The version may differ. Also check that there are no `Failed to load` errors.
 
 ### Build and run from source
 
 1. Restore the solution: `dotnet restore Blasphemous.LevelFrameworkExtended.sln`.
 2. Build the default package: `dotnet build Blasphemous.LevelFrameworkExtended.sln --configuration Release --no-restore -p:DeployToGame=false`.
-3. Run the local tests: `dotnet test Blasphemous.LevelFrameworkExtended.Tests --nologo -v q`.
-4. Check the success signals: the build exits 0, `publish\LevelFrameworkExtended.zip` exists, the test summary reports 0 failed, and the default build does not write to the game.
+3. Run the solution-level tests after the Release build: `dotnet test Blasphemous.LevelFrameworkExtended.sln --configuration Release --no-build`.
+4. Check the success signals: the build exits 0, `publish\LevelFrameworkExtended.zip` exists, the test summary reports 0 failed / 172 passed, and the default build does not write to the game.
 
-CI runs the solution-level test gate after the Release build: `dotnet test Blasphemous.LevelFrameworkExtended.sln --configuration Release --no-build`.
+CI runs the same solution-level test gate after its Release build.
 
 > [!NOTE]
 > Game deployment is opt-in. The default build uses `DeployToGame=false`, creates the Mod Package under `publish\`, and does not touch the game.
@@ -75,16 +76,10 @@ Run every command from the repository root. The build commands target the soluti
 ```powershell
 dotnet restore Blasphemous.LevelFrameworkExtended.sln
 dotnet build Blasphemous.LevelFrameworkExtended.sln --configuration Release --no-restore -p:DeployToGame=false
-dotnet test Blasphemous.LevelFrameworkExtended.Tests --nologo -v q
-```
-
-Restore once, then use `--no-restore` for later builds. The local test command is the one in `AGENTS.md`, and it builds the test project before it runs.
-
-CI uses the solution-level test gate after the Release build:
-
-```powershell
 dotnet test Blasphemous.LevelFrameworkExtended.sln --configuration Release --no-build
 ```
+
+Restore once, then use `--no-restore` for later builds. The solution-level test command is the gate CI runs. For a faster inner loop, `AGENTS.md` names the project-level `dotnet test Blasphemous.LevelFrameworkExtended.Tests --nologo -v q`; it rebuilds the test project in Debug, so it does not exercise the Release gate or the Release package.
 
 ### Inspect the Mod Package
 
