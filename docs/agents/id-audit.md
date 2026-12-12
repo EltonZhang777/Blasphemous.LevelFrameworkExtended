@@ -25,7 +25,7 @@ Remove-Item Env:BFLE_ID_AUDIT
 With the variable unset the test returns without asserting and passes. With `BFLE_ID_AUDIT=1` it collects every violation and fails once, with one `id: rule: detail` line per violation, so a single run shows all of them. On the tree this page was written against the audit reports:
 
 ```text
-id-audit: 296 registered ids across 13 families; 0 violation(s).
+id-audit: 313 registered ids across 12 families; 0 violation(s).
 ```
 
 Those numbers are a snapshot, not an assertion.

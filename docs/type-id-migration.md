@@ -12,6 +12,10 @@ column; some of those right-hand ids were renamed a second time, so look the res
 [Corrections after the first rename](#corrections-after-the-first-rename) before writing it. A release
 cut from the head commit registers only the ids that second section ends at.
 
+A later batch deleted five further registrations, so the [deleted table](#deleted) lists seven in
+total. A level edit naming any of them has no rename to apply; the table names the id to use instead,
+or says that there is none.
+
 ## First release: the 258 ids changed before this one
 
 The tables in this section cover the previous release: 252 ids in the main mapping and six in the
@@ -321,28 +325,32 @@ load. See [the chest verification record](verification/chest-gold-cistern.md).
 
 ## Ids that are gone, not renamed
 
-These are not renames, and the two cases are not the same kind of loss.
+These are not renames, and the two cases are not the same kind of loss: a deleted id has no
+replacement, a parked id was withdrawn pending repair.
 
 ### Deleted
 
-Both ids are gone. Only one of them has a framework-provided replacement.
+Seven ids are gone. Only one of them has a framework-provided replacement. The first two were deleted
+by the naming passes; the last five by the registration-repair batch (#163), whose
+[audit page](registration-audit.md) carries the per-row evidence.
 
 | Deleted id | Use instead | Why |
 | --- | --- | --- |
 | `Iron-Chest` | `chest-iron` | The mod loaded the same scene and path as the framework id with a no-op modifier, so the framework chest provides the same object and also works as one. |
 | `platform-Blood` | nothing | Its name borrows the blood platform's, but it loaded a Floor collider from another scene and had no consumer: the blood platform this mod's graph uses is the framework's `platform-blood`, whose scene, path and modifier are the correct definition. There is no replacement, because the mod's entry was the wrong object under a misleading name. |
+| `collectible` | `item-ground` | The framework already registers `item-ground` with an explicit `ACT_Collectible` loader and `GroundItemModifier`; this entry advertised the same capability under a second id and a placeholder path. |
+| `sprite-albero-stone` | nothing | The path re-cloned `MIDDLEGROUND/AfterPlayer/Props/Shelfs`, an element the shop scene already places as part of its own decoration, so the creator added a duplicate of what the scene contains rather than a distinct object. |
+| `enemy-EN10` | `enemy-headThrower` | The arguments resolve to the same spawner as the live entry — same scene, path and lift — so two registrations described one spawner and the registry would drop one silently. |
+| `enemy-EN18` | `enemy-reekLeader` | The same case as `enemy-EN10`, against `enemy-reekLeader`. |
+| `enemy-EV05` | `enemy-headThrower` | The source spawner is the exploding variant of the same `HeadThrower` entity and the registration named it `HeadThrower` at the same lift, so no distinct enemy identity was proven. |
 
 ### Parked
 
-These three registrations are commented out in this release. They have no replacement, and they are
-expected to return once their scene and path are corrected, so treat them as unavailable for now
-rather than as permanently removed.
-
-| Parked id | In-game entity | Why |
-| --- | --- | --- |
-| `enemy-EN10` | `HeadThrower` | The same entity as `enemy-headThrower`, with the same source scene, path and lift, so the two registrations were interchangeable. |
-| `enemy-EN18` | `ReekLeader` | The same entity as `enemy-reekLeader`, with the same source scene, path and lift. |
-| `enemy-EV05` | `HeadThrower` | The same entity as `enemy-headThrower`, cloned from a different source room. |
+No registration is parked in this release. The three ids this page used to list as parked —
+`enemy-EN10`, `enemy-EN18` and `enemy-EV05` — went with the deletions above instead of being
+re-enabled: the first two duplicated live spawners exactly and the third was the exploding variant of
+one of them at the same lift. A level edit that names one of the three should use the live id in the
+table above.
 
 ## What did not change
 
@@ -668,14 +676,15 @@ is still `trap-glassSwitchBulb`, `traps-ladder-opener` is still `trap-lever`, an
 | --- | --- |
 | `shopkeeper` | `npc-candelaria` |
 
-### The two deleted ids
+### The ids deleted by the naming passes
 
 | Deleted id | Why |
 | --- | --- |
 | `spikes-cemetery` | It shared the loader scene `D05Z02S01_DECO` and the path `MIDDLEGROUND/AfterPlayer/Gameplay/Spikes/{0}` with `spikes-canvases`, but it passed the untuned `SpikeModifier()` — hitbox 1.8 × 0.8 — where the survivor carries `SpikeModifier(new Vector2(3f, 0.8f))`, hitbox 3.0 × 0.8. It was reinstated under a new id and then withdrawn; see *Considered and withdrawn* below. |
 | `spikes-tower` | Byte-for-byte the same creator as `spikes-rooftops`: same scene loader `D06Z01S04_DECO`, same path, same `SpikeModifier()`, differing only in the id. |
 
-Nothing else is deleted.
+Nothing else was deleted by the naming passes. The five ids the registration-repair batch removed are
+in the [deleted table](#deleted) above.
 
 **Considered and withdrawn.** `#125` registered `spikes-cemetery`'s narrower hitbox again as
 `spikes-canvases-2`, on the argument that two hitbox widths of one object are two creators — the shape
@@ -698,6 +707,11 @@ placed instance are untouched.
 The registry holds 286 ids after this release, and the family table on the convention page describes
 the result.
 
+The registry holds **313** ids once the registration-repair batch (#163) closes, which ran last: it
+deleted `collectible` and `sprite-albero-stone` and kept every other id, while the lostdreams root added
+nineteen ids before the batch closed. The [registration audit](registration-audit.md) records what the
+batch found, row by row, including the eleven registrations that could not be confirmed.
+
 
 ### Renamed after this release
 
@@ -711,6 +725,8 @@ row that produced the old name, because that row records what the first pass did
 
 - The convention itself, the family and region vocabulary, and the current registry:
   [level-object-type-ids.md](level-object-type-ids.md)
+- The row-by-row audit of every registration this batch settled, and the ones it could not:
+  [registration-audit.md](registration-audit.md)
 - The decision and its trade-offs:
   [ADR 0007](adr/0007-object-creator-id-convention.md), which supersedes
   [ADR 0006](adr/0006-object-creator-type-id-naming.md) on the family vocabulary
