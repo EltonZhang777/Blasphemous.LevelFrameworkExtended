@@ -752,6 +752,18 @@ public class LevelFrameworkExtended : BlasMod
         new LevelObject("sprite-wasteland-grass-3",
             new SceneLoader("D01Z03S06_DECO", "MIDDLEGROUND/AfterPlayer/AnimatedProps/MovingGrass_ChurchesField_2"),
             new NoModifier("sprite-wasteland-grass-3")),
+        new LevelObject("sprite-wasteland-shadowWall",
+            new SceneLoader("D01Z03S04_DECO", "MIDDLEGROUND/AfterPlayer/Walls/wall (9)"),
+            new NoModifier("sprite-wasteland-shadowWall")),
+        new LevelObject("sprite-wasteland-interiorDoor-1",
+            new SceneLoader("D01Z03S04_DECO", "MIDDLEGROUND/SideDoors/tower-spritesheet_44 (1)"),
+            new NoModifier("sprite-wasteland-interiorDoor-1")),
+        new LevelObject("sprite-wasteland-interiorDoor-2",
+            new SceneLoader("D01Z03S04_DECO", "MIDDLEGROUND/SideDoors/tower-spritesheet_45 (1)"),
+            new NoModifier("sprite-wasteland-interiorDoor-2")),
+        new LevelObject("sprite-wasteland-doorLighting",
+            new SceneLoader("D01Z03S04_DECO", "MIDDLEGROUND/Lighting/cave-room-spritesheet_6 (3)"),
+            new NoModifier("sprite-wasteland-doorLighting")),
         #endregion Props
 
         #region Door
