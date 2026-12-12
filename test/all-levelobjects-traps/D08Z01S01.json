@@ -215,6 +215,15 @@
         "y": 16,
         "z": 0
       }
+    },
+    {
+      "type": "trap-glassSwitchBulb-actionable",
+      "id": "test_levelobject_25",
+      "position": {
+        "x": -100.0,
+        "y": 19,
+        "z": 0
+      }
     }
   ],
   "modifications": [],

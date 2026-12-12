@@ -81,8 +81,11 @@ public class LevelFrameworkExtended : BlasMod
             new SceneLoader("D01Z03S01_LOGIC", "LOGIC/{0}/{0}/{0}"),
             new NoModifier("trap-trunk")),
         new LevelObject("trap-glassSwitchBulb",
-            new SceneLoader("D01Z04S01_LOGIC", "LOGIC/{0}/{2}/{0}"),
+            new SceneLoader("D01Z04S01_LOGIC", "LOGIC/INTERACTABLES/ACT_SHOCK_RECEIVER"),
             new NoModifier("trap-glassSwitchBulb")),
+        new LevelObject("trap-glassSwitchBulb-actionable",
+            new SceneLoader("D05Z02S11_LOGIC", "LOGIC/INTERACTABLES/ACT_SHOCK_RECEIVER"),
+            new NoModifier("trap-glassSwitchBulb-actionable")),
         new LevelObject("trap-spear",
             new SceneLoader("D01Z04S05_LOGIC", "TRAPS/TRAP_Spikes"),
             new NoModifier("trap-spear")),//If you wanna blood spritesheet,in:D01Z04S05_DECO,MIDDLEGROUND/AfterPlayer/Props/Blood/cathedral-sprite-sheet_173
