@@ -1,0 +1,46 @@
+{
+  "additions": [
+    {
+      "type": "sprite-wasteland-shadowWall",
+      "id": "test_levelobject_1",
+      "position": {
+        "x": -100.0,
+        "y": 10,
+        "z": 0
+      },
+      "properties": []
+    },
+    {
+      "type": "sprite-wasteland-interiorDoor-1",
+      "id": "test_levelobject_2",
+      "position": {
+        "x": -93.333,
+        "y": 10,
+        "z": 0
+      },
+      "properties": []
+    },
+    {
+      "type": "sprite-wasteland-interiorDoor-2",
+      "id": "test_levelobject_3",
+      "position": {
+        "x": -86.666,
+        "y": 10,
+        "z": 0
+      },
+      "properties": []
+    },
+    {
+      "type": "sprite-wasteland-doorLighting",
+      "id": "test_levelobject_4",
+      "position": {
+        "x": -80.0,
+        "y": 10,
+        "z": 0
+      },
+      "properties": []
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}

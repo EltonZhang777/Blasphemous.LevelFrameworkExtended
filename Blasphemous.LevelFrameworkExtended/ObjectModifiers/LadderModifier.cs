@@ -99,7 +99,7 @@ public class LadderModifier : FillableObjectModifier, IModifier, IPropertiesCont
     public LadderModifier(float segmentLength)
     {
         _segmentLength = segmentLength;
-        _size = new Vector2(segmentLength, segmentLength);
+        _size = UnityStructs.Vector2(segmentLength, segmentLength);
     }
 
     private static FillableProperties ConvertToFillableProperties(LadderProperties ladder)

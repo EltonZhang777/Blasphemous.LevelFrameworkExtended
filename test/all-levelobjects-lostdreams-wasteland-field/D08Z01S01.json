@@ -1,0 +1,96 @@
+{
+  "additions": [
+    {
+      "type": "sprite-wasteland-stoneDiagonal",
+      "id": "test_levelobject_1",
+      "position": {
+        "x": -100.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "sprite-wasteland-stoneVertical",
+      "id": "test_levelobject_2",
+      "position": {
+        "x": -93.333,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "sprite-wasteland-tree",
+      "id": "test_levelobject_3",
+      "position": {
+        "x": -86.667,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "sprite-wasteland-rock-1",
+      "id": "test_levelobject_4",
+      "position": {
+        "x": -80.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "sprite-wasteland-rock-2",
+      "id": "test_levelobject_5",
+      "position": {
+        "x": -73.333,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "sprite-wasteland-grass-1",
+      "id": "test_levelobject_6",
+      "position": {
+        "x": -66.667,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "sprite-wasteland-grass-2",
+      "id": "test_levelobject_7",
+      "position": {
+        "x": -60.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "sprite-wasteland-grass-3",
+      "id": "test_levelobject_8",
+      "position": {
+        "x": -53.333,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "platform-droppable-wasteland-rock",
+      "id": "test_levelobject_9",
+      "position": {
+        "x": -46.667,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "platform-solid-wasteland-wall",
+      "id": "test_levelobject_10",
+      "position": {
+        "x": -40.0,
+        "y": 10,
+        "z": 0
+      }
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}
