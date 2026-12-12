@@ -250,6 +250,9 @@ public class LevelFrameworkExtended : BlasMod
         new LevelObject("platform-blood-groupRegister",
             new BloodPlatformGraphTemplate(),
             new BloodPlatformGraphModifier()),
+        new LevelObject("platform-droppable-wasteland-rock",
+            new SceneLoader("D01Z03S06_DECO", "MIDDLEGROUND/AfterPlayer/Floor/churches-field-spritesheet-improved_0"),
+            new ColliderModifer("OneWayDown", UnityStructs.Vector2(4f, 1.4f), UnityStructs.Vector2(0f, -0.3f))),
         #endregion Droppable Platforms
 
         #region Solid Objects
@@ -620,6 +623,9 @@ public class LevelFrameworkExtended : BlasMod
         new LevelObject("platform-amanecidas-4",
             new SceneLoader("D21Z01S04_DECO", "MIDDLEGROUND/AfterPlayer/Floor/{0}"),
             new ColliderModifer("Floor", UnityStructs.Vector2(4f, 1.03125f), UnityStructs.Vector2(0f, -0.265625f))),
+        new LevelObject("platform-solid-wasteland-wall",
+            new SceneLoader("D01Z03S06_DECO", "MIDDLEGROUND/AfterPlayer/SideDoor/churches-field-spritesheet-improved_73"),
+            new ColliderModifer("Floor", UnityStructs.Vector2(2f, 2f), UnityStructs.Vector2(0f, 0f))),
         #endregion Solid Objects
 
         #region Background Textures
@@ -722,6 +728,30 @@ public class LevelFrameworkExtended : BlasMod
         new LevelObject("sprite-patio-bricks",
             new SceneLoader("D04Z01S01_DECO", "MIDDLEGROUND/AfterPlayer/Arcs/garden-spritesheet_41 (6)"),
             new NoModifier("sprite-patio-bricks")),
+        new LevelObject("sprite-wasteland-stoneDiagonal",
+            new SceneLoader("D01Z03S06_DECO", "MIDDLEGROUND/AfterPlayer/Walls/churches-field-spritesheet-improved_20"),
+            new NoModifier("sprite-wasteland-stoneDiagonal")),
+        new LevelObject("sprite-wasteland-stoneVertical",
+            new SceneLoader("D01Z03S06_DECO", "MIDDLEGROUND/AfterPlayer/Walls/churches-field-spritesheet-improved_25"),
+            new NoModifier("sprite-wasteland-stoneVertical")),
+        new LevelObject("sprite-wasteland-tree",
+            new SceneLoader("D01Z03S06_DECO", "MIDDLEGROUND/AfterPlayer/Props/Trees/churches-field-spritesheet-improved_41"),
+            new NoModifier("sprite-wasteland-tree")),
+        new LevelObject("sprite-wasteland-rock-1",
+            new SceneLoader("D01Z03S06_DECO", "MIDDLEGROUND/AfterPlayer/Props/Rocks/churches-field-spritesheet-improved_14"),
+            new NoModifier("sprite-wasteland-rock-1")),
+        new LevelObject("sprite-wasteland-rock-2",
+            new SceneLoader("D01Z03S06_DECO", "MIDDLEGROUND/AfterPlayer/Props/Rocks/churches-field-spritesheet-improved_48"),
+            new NoModifier("sprite-wasteland-rock-2")),
+        new LevelObject("sprite-wasteland-grass-1",
+            new SceneLoader("D01Z03S06_DECO", "MIDDLEGROUND/AfterPlayer/AnimatedProps/MovingGrass_ChurchesField_1"),
+            new NoModifier("sprite-wasteland-grass-1")),
+        new LevelObject("sprite-wasteland-grass-2",
+            new SceneLoader("D01Z03S06_DECO", "MIDDLEGROUND/AfterPlayer/Props/Bushes/churches-field-spritesheet-improved_38 (2)"),
+            new NoModifier("sprite-wasteland-grass-2")),
+        new LevelObject("sprite-wasteland-grass-3",
+            new SceneLoader("D01Z03S06_DECO", "MIDDLEGROUND/AfterPlayer/AnimatedProps/MovingGrass_ChurchesField_2"),
+            new NoModifier("sprite-wasteland-grass-3")),
         #endregion Props
 
         #region Door
