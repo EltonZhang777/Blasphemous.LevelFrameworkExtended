@@ -83,7 +83,7 @@ public class PropertiesParserTests
         PropertiesDiagnostic diagnostic = Assert.Single(result.Diagnostics);
         Assert.Equal(0, diagnostic.Index);
         Assert.Equal(PropertiesDiagnosticKind.EmptyValue, diagnostic.Kind);
-        Assert.Equal(PropertiesDiagnosticSeverity.Error, diagnostic.Severity);
+        Assert.Equal(PropertiesDiagnosticSeverity.Warning, diagnostic.Severity);
     }
 
     [Fact]
@@ -267,7 +267,16 @@ public class PropertiesParserTests
             },
             result.Diagnostics.Select(diagnostic => diagnostic.Kind));
         Assert.Equal(new[] { 1, 2, 3, 4, 5 }, result.Diagnostics.Select(diagnostic => diagnostic.Index));
-        Assert.All(result.Diagnostics, diagnostic => Assert.Equal(PropertiesDiagnosticSeverity.Error, diagnostic.Severity));
+        Assert.Equal(
+            new[]
+            {
+                PropertiesDiagnosticSeverity.Error,
+                PropertiesDiagnosticSeverity.Error,
+                PropertiesDiagnosticSeverity.Error,
+                PropertiesDiagnosticSeverity.Warning,
+                PropertiesDiagnosticSeverity.Error
+            },
+            result.Diagnostics.Select(diagnostic => diagnostic.Severity));
     }
 
     [Fact]

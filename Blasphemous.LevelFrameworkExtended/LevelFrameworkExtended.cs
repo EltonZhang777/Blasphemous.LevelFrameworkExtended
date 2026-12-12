@@ -3,9 +3,12 @@ using Blasphemous.Framework.Levels.Modifiers;
 using Blasphemous.LevelFrameworkExtended.Components;
 using Blasphemous.LevelFrameworkExtended.ObjectLoaders;
 using Blasphemous.LevelFrameworkExtended.ObjectModifiers;
+using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Levers;
+using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Switches;
 using Blasphemous.ModdingAPI;
 using Gameplay.GameControllers.Environment.AreaEffects;
 using System.Collections.Generic;
+using Tools.Level.Interactables;
 using UnityEngine;
 
 namespace Blasphemous.LevelFrameworkExtended;
@@ -81,8 +84,11 @@ public class LevelFrameworkExtended : BlasMod
             new SceneLoader("D01Z03S01_LOGIC", "LOGIC/{0}/{0}/{0}"),
             new NoModifier("trap-trunk")),
         new LevelObject("trap-glassSwitchBulb",
-            new SceneLoader("D01Z04S01_LOGIC", "LOGIC/{0}/{2}/{0}"),
-            new NoModifier("trap-glassSwitchBulb")),
+            new SceneLoader("D01Z04S01_LOGIC", "LOGIC/INTERACTABLES/ACT_SHOCK_RECEIVER"),
+            new GlassSwitchModifier("trap-glassSwitchBulb")),
+        new LevelObject("trap-glassSwitchBulb-actionable",
+            new SceneLoader("D05Z02S11_LOGIC", "LOGIC/INTERACTABLES/ACT_SHOCK_RECEIVER"),
+            new GlassSwitchModifier("trap-glassSwitchBulb-actionable")),
         new LevelObject("trap-spear",
             new SceneLoader("D01Z04S05_LOGIC", "TRAPS/TRAP_Spikes"),
             new NoModifier("trap-spear")),//If you wanna blood spritesheet,in:D01Z04S05_DECO,MIDDLEGROUND/AfterPlayer/Props/Blood/cathedral-sprite-sheet_173
@@ -96,8 +102,11 @@ public class LevelFrameworkExtended : BlasMod
             new SceneLoader("D01Z05S08_LOGIC", "TRAPS/PoisonAreaEffect/{0}"),
             new PoisonAreaEffectModifier()),
         new LevelObject("trap-switch-convent-golden",
-            new SceneLoader("D02Z03S02_LOGIC", "LOGIC/INTERACTABLES/{1}/{2}"),
-            new NoModifier("trap-switch-convent-golden")),
+            new SceneLoader("D02Z03S02_LOGIC", "LOGIC/INTERACTABLES/ACT_Lever_Golden"),
+            new LeverModifier("trap-switch-convent-golden", LeverMode.OneActivation)),
+        new LevelObject("trap-switch-convent-golden-multiple",
+            new SceneLoader("D02Z03S02_LOGIC", "LOGIC/INTERACTABLES/ACT_Lever_Golden"),
+            new LeverModifier("trap-switch-convent-golden-multiple", LeverMode.MultipleActivation)),
         new LevelObject("trap-oilPot",
             new SceneLoader("D02Z03S06_LOGIC", "TRAPS/{0}"),
             new NoModifier("trap-oilPot")),
@@ -133,8 +142,32 @@ public class LevelFrameworkExtended : BlasMod
             new SceneLoader("D20Z01S04_LOGIC", "TRAPS"),// shortcut: source scene has no Electric Ball object, replace when its Unity scene is identified.
             new NoModifier("trap-electricBall")),
         new LevelObject("trap-lever",
-            new SceneLoader("D20Z01S04_LOGIC", "LOGIC/INTERACTABLES/{2}"),
-            new NoModifier("trap-lever")),
+            new SceneLoader("D01Z05S02_LOGIC", "LOGIC/INTERACTABLES/ACT_Lever"),
+            new LeverModifier("trap-lever", LeverMode.OneActivation)),
+        new LevelObject("trap-lever-multiple",
+            new SceneLoader("D01Z05S02_LOGIC", "LOGIC/INTERACTABLES/ACT_Lever"),
+            new LeverModifier("trap-lever-multiple", LeverMode.MultipleActivation)),
+        new LevelObject("trap-lever-top",
+            new SceneLoader("D01Z05S25_LOGIC", "LOGIC/INTERACTABLES/ACT_LeverTop"),
+            new LeverModifier("trap-lever-top", LeverMode.MultipleActivation)),
+        new LevelObject("trap-lever-top-elevator",
+            new SceneLoader("D01Z05S25_LOGIC", "LOGIC/INTERACTABLES/ACT_LeverTop"),
+            new LeverModifier("trap-lever-top-elevator", LeverMode.Elevator)),
+        new LevelObject("trap-lever-top-2",
+            new SceneLoader("D09Z01S10_LOGIC", "LOGIC/INTERACTABLES/ACT_LeverTop2"),
+            new LeverModifier("trap-lever-top-2", LeverMode.MultipleActivation)),
+        new LevelObject("trap-lever-bottom",
+            new SceneLoader("D09Z01S02_LOGIC", "LOGIC/INTERACTABLES/ACT_LeverBottom"),
+            new LeverModifier("trap-lever-bottom", LeverMode.MultipleActivation)),
+        new LevelObject("trap-lever-bottom-elevator",
+            new SceneLoader("D09Z01S02_LOGIC", "LOGIC/INTERACTABLES/ACT_LeverBottom"),
+            new LeverModifier("trap-lever-bottom-elevator", LeverMode.Elevator)),
+        new LevelObject("trap-lever-down",
+            new SceneLoader("D06Z01S19_LOGIC", "LOGIC/INTERACTABLES/ACT_BridgeElevator/ACT_LeverDown"),
+            new LeverModifier("trap-lever-down", LeverMode.MultipleActivation)),
+        new LevelObject("trap-lever-up",
+            new SceneLoader("D06Z01S01_LOGIC", "LOGIC/ACT_BridgeElevator/ACT_LeverUp"),
+            new LeverModifier("trap-lever-up", LeverMode.Elevator)),
         new LevelObject("trap-foldedLadder",
             new SceneLoader("D20Z02S04_LOGIC", "LOGIC/INTERACTABLES/ACT_Ladder"),
             new FoldedLadderModifier()),

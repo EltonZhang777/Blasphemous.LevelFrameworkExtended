@@ -40,6 +40,7 @@ public static class PropertiesParser
                 diagnostics.Add(Diagnostic(
                     index,
                     PropertiesDiagnosticKind.NullElement,
+                    PropertiesDiagnosticSeverity.Error,
                     null,
                     $"properties[{index}]: element is null"));
                 continue;
@@ -51,6 +52,7 @@ public static class PropertiesParser
                 diagnostics.Add(Diagnostic(
                     index,
                     PropertiesDiagnosticKind.MissingSeparator,
+                    PropertiesDiagnosticSeverity.Error,
                     null,
                     $"properties[{index}]: element '{element.Trim()}' has no '=' separator"));
                 continue;
@@ -62,6 +64,7 @@ public static class PropertiesParser
                 diagnostics.Add(Diagnostic(
                     index,
                     PropertiesDiagnosticKind.EmptyName,
+                    PropertiesDiagnosticSeverity.Error,
                     null,
                     $"properties[{index}]: element '{element.Trim()}' has an empty name"));
                 continue;
@@ -73,6 +76,7 @@ public static class PropertiesParser
                 diagnostics.Add(Diagnostic(
                     index,
                     PropertiesDiagnosticKind.EmptyValue,
+                    PropertiesDiagnosticSeverity.Warning,
                     name,
                     $"properties[{index}]: '{name}' has an empty value"));
                 continue;
@@ -83,6 +87,7 @@ public static class PropertiesParser
                 diagnostics.Add(Diagnostic(
                     index,
                     PropertiesDiagnosticKind.DuplicateName,
+                    PropertiesDiagnosticSeverity.Error,
                     name,
                     $"properties[{index}]: '{name}' was already declared at properties[{entries[existing].Index}]; the later value wins"));
                 entries[existing] = new PropertiesEntry(index, name, value);
@@ -99,9 +104,10 @@ public static class PropertiesParser
     private static PropertiesDiagnostic Diagnostic(
         int index,
         PropertiesDiagnosticKind kind,
+        PropertiesDiagnosticSeverity severity,
         string? name,
         string message) =>
-        new(index, kind, PropertiesDiagnosticSeverity.Error, name, message);
+        new(index, kind, severity, name, message);
 }
 
 /// <summary>Result of parsing a raw properties array.</summary>
@@ -144,18 +150,21 @@ public sealed class PropertiesEntry
 
 /// <summary>Raised severity level of a <see cref="PropertiesDiagnostic"/>.</summary>
 /// <remarks>
-/// Stage one emits <see cref="Error"/> only. <see cref="Warning"/> is part of the contract so the
-/// stage-two binder can report non-fatal findings, such as the unknown-key warning ADR 0004
-/// introduces, through the same vocabulary.
+/// Stage one reports an empty value as <see cref="Warning"/> because the rest of the properties
+/// still bind. Every other stage-one problem is an <see cref="Error"/>; stage two also uses this
+/// vocabulary for its non-fatal findings, such as the unknown-key warning ADR 0004 introduces.
 /// </remarks>
 public enum PropertiesDiagnosticSeverity
 {
     /// <summary>
-    /// The element was ignored; no pair was produced. Malformed and duplicate-declaration
-    /// diagnostics are always this level.
+    /// The element was ignored and no pair was produced. Missing separators, empty names, null
+    /// elements and duplicate declarations are always this level.
     /// </summary>
     Error,
-    /// <summary>The input was accepted but deserves attention; stage two may emit this level.</summary>
+    /// <summary>
+    /// The problem is not fatal. An empty value is skipped while the remaining properties still
+    /// bind; stage two also reports non-fatal findings at this level.
+    /// </summary>
     Warning
 }
 
@@ -166,7 +175,10 @@ public enum PropertiesDiagnosticKind
     MissingSeparator,
     /// <summary>The text before the separator is empty after trimming.</summary>
     EmptyName,
-    /// <summary>The text after the separator is empty after trimming.</summary>
+    /// <summary>
+    /// The text after the separator is empty after trimming. The pair is skipped and the input is
+    /// treated as a <see cref="PropertiesDiagnosticSeverity.Warning"/>: the level still loads.
+    /// </summary>
     EmptyValue,
     /// <summary>The array element is <see langword="null"/>.</summary>
     NullElement,
@@ -182,7 +194,12 @@ public enum PropertiesDiagnosticKind
     /// </summary>
     MissingRequired,
     /// <summary>No instance could be produced at all. Stage two only.</summary>
-    DocumentBindFailed
+    DocumentBindFailed,
+    /// <summary>
+    /// The value is usable but the game rewrites it before reading or writing it; the rewritten
+    /// form is what will be used. Stage two only.
+    /// </summary>
+    NormalisedValue
 }
 
 /// <summary>One problem found while parsing properties.</summary>
