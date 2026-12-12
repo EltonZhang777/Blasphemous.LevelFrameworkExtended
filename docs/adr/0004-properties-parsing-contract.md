@@ -39,7 +39,7 @@ To honour "never throws", the binding stage must catch `JsonException` rather th
 
 ## Amendment (2026-12-12): an empty value is a warning, not an error
 
-The flag-binding work (#147) has to report a blank `flag_changed_on_trigger` exactly once and must not fail a scene that carries it. Stage one used to emit `EmptyValue` at error severity while stage two also reported the unusable value, so a single blank element produced two diagnostics and one of them was an error. Stage one now emits `EmptyValue` at warning severity, and `PropertiesDiagnosticKind` gained a `NormalisedValue` warning for a value the consumer had to rewrite.
+The flag-binding work (#147) has to report a blank `flag_changed_on_trigger` exactly once and must not fail a scene that carries it. Stage one used to emit `EmptyValue` at error severity; the pair is then dropped, so a blank element produced exactly one diagnostic, but that diagnostic was an error. Stage one now emits `EmptyValue` at warning severity, and `PropertiesDiagnosticKind` gained a `NormalisedValue` warning for a value the consumer had to rewrite.
 
 This is a deliberate widening of a shared component, not a local fix: severity lives in `PropertiesParser`, so every consumer of the contract - the collider, the ladder and the blood-platform properties - now logs an empty value as a warning where it used to log an error. Parsing results, accepted keys and bound values are unchanged; only the reported severity moved, and a blank value still yields no bound member. Readers of an older run sheet in `verification/properties-contract.md` that shows an empty value as an error should treat that line as describing the pre-amendment contract.
 

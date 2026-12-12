@@ -278,6 +278,11 @@ the lever mode it forces, and the flag family it belongs to.
 | `trap-switch-convent-golden` (preserved) | `D02Z03S02_LOGIC` | `LOGIC/INTERACTABLES/ACT_Lever_Golden` | `OneActivation` | one-shot lever |
 | `trap-switch-convent-golden-multiple` (new) | `D02Z03S02_LOGIC` | `LOGIC/INTERACTABLES/ACT_Lever_Golden` | `MultipleActivation` | multiple-activation lever |
 
+A placement that declares `flag_changed_on_trigger` must also carry an `ObjectData.id`: the flag
+writer's persistent identity is derived from the type, the id and the position, so a placement without
+an id gets no identity, no writer and no write, and it does not log either. The id is therefore
+required for the property to do anything, and a level edit that omits it fails silently.
+
 `trap-glassSwitchBulb`, `trap-lever` and `trap-switch-convent-golden` are preserved spellings and the
 other ten are new registrations, not renames. The new lever ids extend the region-free `trap-lever`
 stem **on purpose**, even though rule 2 of ADR 0007 would give a reusable object a region segment: the

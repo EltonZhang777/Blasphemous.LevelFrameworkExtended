@@ -13,6 +13,22 @@
 - **观察旗标的方式**：在 `<scene>` 里另放一个可观察的 addition，把它的 `condition` 写成 `"flag:<flag_id>"`；每次写旗后重新载入场景或读档，确认该对象出现。若关卡里已有监听该旗标的门、陷阱或平台，也可以直接看它的反应。mod 的日志只记录诊断，不记录写旗，因此日志不能单独作为旗标为真的证据。
 - 每个项目开始前清空或换用新的存档槽，避免上一项留下的已消费状态和旗标污染下一项；需要跨启动时，把「保存—退出—启动—读档」的每一步都记下来。
 
+## 实现边界（读表前先看）
+
+- 运行时由三个 patch 类加一个 prefix 组成：`TriggerReceiver_LoadFlagRepair_Patch`（仅在读档时修复接收器）、`TriggerReceiver_Break_Flag_Patch`、`Lever_InteractionEnd_Patch`，另有 `ActionableSwitch_Use_Prefix`。需求文本写作「恰好两个 adapter」，实际比它多一个读档修复钩子和一个 prefix；这是有意的实现偏差，不是重复注册。
+- 读档修复只属于玻璃罩接收器一族。拉杆在读档时走 `SetCurrentPersistentState` 与瞬时置位方法，不经过 `InteractionEnd`，因此拉杆读档不写任何旗标（对应第 12 项）。
+- 程序化翻转不镜像：其他对象直接调用 `Use()` 或改写 `Consumed`，不会被本功能观察，因此不会写旗标。这是被接受的取舍，实机验证也不覆盖它。
+- 要写旗标就必须有 `ObjectData.id`。派生身份以 type + id + position 组成，缺 `id` 时当前实现不挂 writer，也不会为该 placement 打印日志；声明了 `flag_changed_on_trigger` 却没写 `id` 的编辑不会报错，只会静默不写旗。
+
+## 回报格式
+
+每个项目按下列四项回报，缺项记为「未记录」：
+
+- **对象**：实际使用的 `type` 与 `id`，以及放置位置；同一项有多个对象时逐个列出。
+- **是否写旗**：本次操作后 `<flag_id>` 的读数（true / false），以及读到的时点（交互后立即读、还是重载场景后读）。
+- **诊断日志**：该 `id` 的全部日志行；必须显式回答是否出现 `LeverModifier` 或 `GlassSwitchModifier` 的告警行（这两类告警分别表示「加载对象里没有 `Lever`」与「加载对象里没有 `TriggerReceiver`」）。
+- **证据**：破碎效果、拉杆位置、可交互性等可观察现象的记录；跨存档时写清保存与读档的顺序。
+
 ## 运行项目
 
 ### 1. 无 `flag_changed_on_trigger` 的玻璃罩开关
