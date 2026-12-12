@@ -799,6 +799,9 @@ public class LevelFrameworkExtended : BlasMod
                 "village-sprite-sheet_17 (1)@-471.28125,11.21875",
                 "village-sprite-sheet_18@-468.03125,11.59375",
                 "village-sprite-sheet_19@-468.03125,9.8125")),
+        new LevelObject("interactable-doorTeleportAnchor",
+            new SceneLoader("D17Z01S10_LOGIC", "DOORS/{0}"),
+            new DoorTeleportAnchorModifier()),
         #endregion Door
 
         #region ArtResource

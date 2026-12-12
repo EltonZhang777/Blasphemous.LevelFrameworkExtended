@@ -1,0 +1,77 @@
+# Door teleport anchor
+
+`interactable-doorTeleportAnchor` turns a placed door into a teleport anchor. It clones a door from `D17Z01S10_LOGIC`, renames the placement from the level edit's instance `id`, points the door at another scene and door, and places the arrival point at an offset relative to the placement. The type is registered in the `Door` region of `Blasphemous.LevelFrameworkExtended/LevelFrameworkExtended.cs`; the loader path is `DOORS/{0}`, where `{0}` is the framework's zero-based child index. The `DOORS` root's first child is `ACT_Door_D17Z01S13E (W)` in the exported scene.
+
+The registration deliberately passes no display name. The placed object is named `Door[<data.id>]`, and the door's `identificativeName` is the same level-edit `id`, never the type id.
+
+## Properties
+
+Every property is one element of `ObjectData.properties` in the flat `<key> = <value>` form. Leading and trailing whitespace is trimmed from both sides; the key is matched ignoring case; the value is never case-folded. All five keys are required.
+
+| Key | Type | Meaning |
+| --- | --- | --- |
+| `target_scene` | string | Section-less level name the door leads to, for example `D01Z02S01`. Do not add a section suffix such as `_LOGIC` or `_DECO`, and do not use a scene asset path. |
+| `target_door` | string | `identificativeName` of the destination door. The game compares this ordinally, so its case matters. It is neither the type id nor the placement id. |
+| `exit_orientation` | string | Exit direction, exactly `left` or `right`. The value is not an enum and is never case-folded: `Left`, `RIGHT` and any other word are rejected. |
+| `spawn_offset_x` | float | Arrival point X offset relative to the placed object. Negative and fractional values are valid. |
+| `spawn_offset_y` | float | Arrival point Y offset relative to the placed object. Negative and fractional values are valid. |
+
+Example addition:
+
+```json
+{
+  "type": "interactable-doorTeleportAnchor",
+  "id": "cistern-anchor-west",
+  "position": { "x": -100.0, "y": 10, "z": 0 },
+  "properties": [
+    "target_scene = D01Z02S01",
+    "target_door = door-albero",
+    "exit_orientation = right",
+    "spawn_offset_x = -2.5",
+    "spawn_offset_y = 0"
+  ]
+}
+```
+
+`target_scene` has no load-time validation: the game only discovers an unknown destination scene when the door is used, and `target_door` is likewise compared at use time. The loader validates only presence, the two orientation words, and the two offsets.
+
+## Local-offset semantics
+
+The arrival point is written as:
+
+```csharp
+door.spawnPoint.localPosition = new Vector3(spawnOffsetX, spawnOffsetY, 0f);
+```
+
+This is a local position, not a world position. It is relative to the placed object's transform, so it follows the placement's rotation and scale; the Z component is always zero. This differs from the LostDreams1 source edit, which writes an absolute world position to the spawn point.
+
+To convert an arrival point copied from an absolute-world edit:
+
+1. Read the intended world arrival point `T` and the placed door's world position `P`.
+2. Compute `d = T - P`.
+3. Undo the placement rotation `θ` (in degrees) and scale `S`:
+
+   ```text
+   localX = ( d.x * cos(θ) + d.y * sin(θ) ) / S.x
+   localY = ( -d.x * sin(θ) + d.y * cos(θ) ) / S.y
+   ```
+
+4. Use those values for `spawn_offset_x` and `spawn_offset_y`.
+
+If the placement has no rotation and unit scale, `spawn_offset_x` and `spawn_offset_y` are simply `T.x - P.x` and `T.y - P.y`. The formula assumes the template's `Spawn Point` is a direct child of the placed object; an extra intermediate parent would add that parent's own rotation and scale to the result.
+
+## Failure behaviour
+
+The modifier never throws on a configuration problem, so a broken edit cannot stop the level from loading. The following are configuration failures:
+
+- a missing required key, or a value that is empty after trimming;
+- an `exit_orientation` other than exactly `left` or `right`;
+- a `Door` component that is absent from the loaded object;
+- a `null` `spawnPoint` on the `Door` component.
+
+On a failure the modifier logs an error that names the type id and the instance id, leaves the object in place, and makes it inert:
+
+- disables the `Door` component;
+- on the children named `Interactable` and `Interactor`, disables every `Collider2D` and every `Behaviour`.
+
+Every component and child lookup is null-checked, so a template change that removes one of those children does not turn the fallback into an exception. A successful configuration instead sets `identificativeName`, `targetScene`, `targetDoor`, `exitOrientation`, and the local spawn point described above.
