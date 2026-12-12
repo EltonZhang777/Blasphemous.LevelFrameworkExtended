@@ -38,9 +38,7 @@ internal sealed class GlassSwitchModifier(string name) : IModifier, IPropertiesC
     /// <param name="data">The level data of the object.</param>
     public void Apply(GameObject obj, ObjectData data)
     {
-        PropertiesParseResult parsed = PropertiesParser.Parse(data.properties);
-        PropertiesDiagnosticLog.Report(data.id, parsed.Diagnostics);
-        Apply(obj, data, parsed);
+        new PropertiesContractDecorator(this).Apply(obj, data);
     }
 
     /// <summary>Applies the glass-cover configuration using already parsed properties.</summary>

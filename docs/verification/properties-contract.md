@@ -182,6 +182,8 @@ Warning）。它没有产生
 
 未出现 `NullReferenceException`、`JsonSerializationException`、`TypeInitializationException`。
 
+本节的诊断表是启动 HEAD `f4e5c0d` 那次运行的历史记录：当时空值（`EmptyValue`）记为 Error，表和引文都按那个状态照录。按 [ADR 0004](../adr/0004-properties-parsing-contract.md) 的修订（2026-12-12），当前严重级是 Warning；这次放宽落在共享的 `PropertiesParser` 上，影响 properties 契约的所有消费者，不只旗标属性。因此本节是历史记录，不是当前契约的快照，页内日志行号、字节数与 SHA-256 也不随本次修订改写。
+
 ## 实现说明与偏差
 
 - 装饰器在注册期替换标记 modifier（`Components/LevelObject.cs:34-35`：
