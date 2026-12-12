@@ -4,9 +4,10 @@ This page records the audit of the 46 registrations the registration-repair batc
 unconfirmed. It covers every one of them with a verdict, and the deletions the batch made.
 
 The batch ran last, after the switch-flag-binding root and the lostdreams root were merged, because both
-of them move the registry. The count below is measured at that merged tip, not carried over from an
-earlier estimate: the registry holds **313 registered ids**, and ticket #169 ran last and owns that
-number.
+of them move the registry. The count below is measured at that merged tip — `cdbb2f7`, which includes
+the switch placement-identity fix — and not carried over from an earlier estimate: the registry holds
+**313 registered ids**, the id audit there reports `313 registered ids across 12 families; 0
+violation(s)`, and ticket #169 ran last and owns that number.
 
 Ticket #170 then repaired the five registrations the audit had proved were load defects, and settled the
 sixth as a decoration; the verdicts below are the ones after that repair, so the table is final.
