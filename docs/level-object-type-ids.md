@@ -4,8 +4,9 @@ This page states the naming convention for the `type` ids registered by this mod
 registry as it stands at the commit this page was written against. The convention is a community
 guideline, not an enforced grammar: nothing in this repository validates a type id.
 
-The registry holds **286 registered creators**, and all 286 satisfy the pattern below. The page is a
-snapshot, not a permanent record: it describes the registry it has, and it is regenerated when the
+The registry holds **296 registered creators**, a provisional number: the batch-final count is owned by
+#169, which may add or remove ids before the batch closes. All 296 satisfy the pattern below. The page
+is a snapshot, not a permanent record: it describes the registry it has, and it is regenerated when the
 registry moves.
 
 The decision record is [ADR 0007](adr/0007-object-creator-id-convention.md), which settles the family
@@ -59,13 +60,14 @@ Two consequences follow, and both are recommendations rather than rules:
   that id does not exist, the addition is skipped without a log line, and the scene loads with the
   object missing.
 
-After the second naming pass, no two of the 286 ids differ only in casing.
+After the second naming pass, no two of the 296 ids differ only in casing.
 
 ### The display name equals the id
 
 A registration may pass a display name to its modifier (`NoModifier`, `CenteredColliderModifier`,
-`StaticMovingPlatformModifier`). Rule 6 of ADR 0007 requires that name to equal the id the creator is
-registered under, so a registration reads as the same string twice:
+`StaticMovingPlatformModifier`, `LeverModifier`, `GlassSwitchModifier`). Rule 6 of ADR 0007 requires
+that name to equal the id the creator is registered under, so a registration reads as the same string
+twice:
 
 ```csharp
 new LevelObject("trap-bell-face", …, new NoModifier("trap-bell-face"))
@@ -79,14 +81,14 @@ change is not something an editor has to act on.
 ## Family vocabulary
 
 The family segment is open. The values below are the ones this mod uses, with the population of each
-measured on the registry at this commit; they sum to 286. A new family is allowed when it is genuinely
+measured on the registry at this commit; they sum to 296. A new family is allowed when it is genuinely
 a new scene role, and it is added to this table when it is introduced.
 
 | Family | Count | Scene role |
 | --- | --- | --- |
 | `platform` | 131 | A standable surface, solid or droppable |
 | `enemy` | 51 | A spawner: one living enemy instantiated from a cloned vanilla spawn point |
-| `trap` | 25 | A level-logic hazard, trigger or damaging effect |
+| `trap` | 35 | A level-logic hazard, trigger or damaging effect |
 | `ladder` | 20 | A climbable surface |
 | `spikes` | 13 | A damaging surface |
 | `interactable` | 13 | A point the player interacts with, granting or changing something |
@@ -97,7 +99,7 @@ a new scene role, and it is added to this table when it is introduced.
 | `empty` | 1 | A reserved literal, not a scene-role family (see below) |
 | `collectible` | 1 | A collectible picked up from the ground |
 | `boss` | 1 | A boss encounter, spawned with its own fight trigger |
-| **total** | **286** | |
+| **total** | **296** | |
 
 **The family table is the spelling authority.** There is no rule deriving a token from grammar, and no
 rule that a family token is plural or singular as a class. `trap` is singular; `spikes` stays plural
@@ -254,21 +256,59 @@ same reasoning leaves `empty`, `collectible`, `interactable-teleporter` and `int
 region-free, and gives `platform-gnarledTongue-horizontal` its semantic discriminator instead of a
 region.
 
+## Glass-cover switches and levers
+
+The registry carries thirteen glass-cover and lever ids. Three predate this batch and keep their
+spellings; the other ten extend those stems. Each row records the scene and object its loader names,
+the lever mode it forces, and the flag family it belongs to.
+
+| id | Source scene | Source object | Lever mode | Flag family |
+| --- | --- | --- | --- | --- |
+| `trap-glassSwitchBulb` (preserved) | `D01Z04S01_LOGIC` | `LOGIC/INTERACTABLES/ACT_SHOCK_RECEIVER` | — | one-shot glass |
+| `trap-glassSwitchBulb-actionable` (new) | `D05Z02S11_LOGIC` | `LOGIC/INTERACTABLES/ACT_SHOCK_RECEIVER` | — | one-shot glass |
+| `trap-lever` (preserved) | `D01Z05S02_LOGIC` | `LOGIC/INTERACTABLES/ACT_Lever` | `OneActivation` | one-shot lever |
+| `trap-lever-multiple` (new) | `D01Z05S02_LOGIC` | `LOGIC/INTERACTABLES/ACT_Lever` | `MultipleActivation` | multiple-activation lever |
+| `trap-lever-top` (new) | `D01Z05S25_LOGIC` | `LOGIC/INTERACTABLES/ACT_LeverTop` | `MultipleActivation` | multiple-activation lever |
+| `trap-lever-top-elevator` (new) | `D01Z05S25_LOGIC` | `LOGIC/INTERACTABLES/ACT_LeverTop` | `Elevator` | elevator lever |
+| `trap-lever-top-2` (new) | `D09Z01S10_LOGIC` | `LOGIC/INTERACTABLES/ACT_LeverTop2` | `MultipleActivation` | multiple-activation lever |
+| `trap-lever-bottom` (new) | `D09Z01S02_LOGIC` | `LOGIC/INTERACTABLES/ACT_LeverBottom` | `MultipleActivation` | multiple-activation lever |
+| `trap-lever-bottom-elevator` (new) | `D09Z01S02_LOGIC` | `LOGIC/INTERACTABLES/ACT_LeverBottom` | `Elevator` | elevator lever |
+| `trap-lever-down` (new) | `D06Z01S19_LOGIC` | `LOGIC/INTERACTABLES/ACT_BridgeElevator/ACT_LeverDown` | `MultipleActivation` | multiple-activation lever |
+| `trap-lever-up` (new) | `D06Z01S01_LOGIC` | `LOGIC/ACT_BridgeElevator/ACT_LeverUp` | `Elevator` | elevator lever |
+| `trap-switch-convent-golden` (preserved) | `D02Z03S02_LOGIC` | `LOGIC/INTERACTABLES/ACT_Lever_Golden` | `OneActivation` | one-shot lever |
+| `trap-switch-convent-golden-multiple` (new) | `D02Z03S02_LOGIC` | `LOGIC/INTERACTABLES/ACT_Lever_Golden` | `MultipleActivation` | multiple-activation lever |
+
+`trap-glassSwitchBulb`, `trap-lever` and `trap-switch-convent-golden` are preserved spellings and the
+other ten are new registrations, not renames. The new lever ids extend the region-free `trap-lever`
+stem **on purpose**, even though rule 2 of ADR 0007 would give a reusable object a region segment: the
+stem already exists, and introducing a second spelling for the same reusable object would be worse than
+one recorded exception. The same applies to `trap-glassSwitchBulb`: its actionable variant extends the
+preserved region-free stem. This is an exception, not a new rule — it grants no region-free stem to any
+other trap family, and a later glass-cover or lever object that does not extend one of these stems
+takes the region segment rule 2 requires. The `trap-switch-convent-golden` stem carries the `convent`
+token, and its `-multiple` variant keeps it.
+
 ## Conformance
 
-At this commit, **286 of 286 registered ids satisfy the pattern above.** The count is informational: it
-is not a gate, and nothing fails when it changes.
+At this commit, **296 of 296 registered ids satisfy the pattern above.** The total is provisional: the
+batch-final count is owned by #169. The count is informational: it is not a gate, and nothing fails
+when it changes.
 
 The registry is fed from three places, all through the same `OnRegisterServices` loop, so all three
 are governed by this convention:
 
-- 234 ids from the inline creator list in `LevelFrameworkExtended.cs`
+- 244 ids from the inline creator list in `LevelFrameworkExtended.cs`
 - 51 `enemy-*` spawners from `Components/EnemySpawnObjects.cs`
 - 1 `boss` id from `Components/ElderBrotherObjects.cs`
 
 The second naming pass deleted two ids and both came from the inline list, so it fell from 236 to 234
 while the two component sources did not move. The registry therefore fell from 288 to 286 ids:
 236 → 234 inline, with the 51 `enemy` spawners and the 1 `boss` unchanged.
+
+The trap batch then added ten inline ids and deleted none: `trap-glassSwitchBulb-actionable`, the eight
+new `trap-lever-*` variants and `trap-switch-convent-golden-multiple`. The inline list moved from 234
+to 244 and the registry from 286 to 296, with the two component sources again unchanged. The total is
+provisional until #169 settles the batch.
 
 Before the first convention pass (commit `8c26947a7a59147328bd24f6d4c1018abb7aa474`), the inline list
 held 238 ids and 41 of them already satisfied the pattern. The other 197 failed for reasons a reader of
@@ -286,7 +326,7 @@ The first convention pass (commit `8c26947a7a59147328bd24f6d4c1018abb7aa474`) re
 needs.
 
 Level Framework registers a handful of type ids of its own alongside this mod's, so an id that does
-not appear among the 286 can still be valid. Those framework ids are outside what this page counts,
+not appear among the 296 can still be valid. Those framework ids are outside what this page counts,
 and two of them are named below because they are the reason two of this mod's registrations went away.
 
 **Deleted by the first pass.** `Iron-Chest` duplicated the framework's own `chest-iron`, which has the

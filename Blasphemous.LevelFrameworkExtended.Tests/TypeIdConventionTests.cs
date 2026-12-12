@@ -36,7 +36,7 @@ public class TypeIdConventionTests
         @"internal\s+const\s+string\s+ObjectId\s*=\s*""([^""]+)""",
         RegexOptions.CultureInvariant);
     private static readonly Regex DisplayNameRegex = new(
-        @"new\s+(?:NoModifier|CenteredColliderModifier|StaticMovingPlatformModifier)\s*\(\s*""([^""]*)""",
+        @"new\s+(?:NoModifier|CenteredColliderModifier|StaticMovingPlatformModifier|LeverModifier|GlassSwitchModifier)\s*\(\s*""([^""]*)""",
         RegexOptions.CultureInvariant);
 
     private static readonly HashSet<string> KnownFamilies = new(StringComparer.Ordinal)

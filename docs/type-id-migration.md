@@ -552,6 +552,15 @@ section had published:
 
 ### `trap` — 25 ids
 
+Every row below is a rename. The ten glass-cover and lever ids added after this release —
+`trap-glassSwitchBulb-actionable`, `trap-lever-multiple`, `trap-lever-top`, `trap-lever-top-elevator`,
+`trap-lever-top-2`, `trap-lever-bottom`, `trap-lever-bottom-elevator`, `trap-lever-down`,
+`trap-lever-up` and `trap-switch-convent-golden-multiple` — are **new registrations, not renames**: no
+earlier release registered them, so there is no retired spelling to map and a reader should not look
+for one. The three preserved trap ids below keep their rows: `bell-that-can-be-broken-and-open-some-other-doors-or-traps`
+is still `trap-glassSwitchBulb`, `traps-ladder-opener` is still `trap-lever`, and
+`traps-switch-convent-golden` is still `trap-switch-convent-golden`.
+
 | Old id | New id |
 | --- | --- |
 | `bell-face` | `trap-bell-face` |
