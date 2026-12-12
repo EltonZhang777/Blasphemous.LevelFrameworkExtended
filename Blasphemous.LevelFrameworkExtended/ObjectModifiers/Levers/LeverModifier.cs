@@ -85,7 +85,12 @@ internal sealed class LeverModifier : IModifier, IPropertiesContract
         SwitchFlagBindResult binding = SwitchFlagBinding.Bind(parsed);
         PropertiesDiagnosticLog.Report(data.id, binding.Diagnostics);
 
-        string? identity = SwitchPlacementIdentity.Derive(data.id);
+        string? identity = SwitchPlacementIdentity.Derive(
+            _name,
+            data.id,
+            data.position.X,
+            data.position.Y,
+            data.position.Z);
         UniqueId? uniqueId = obj.GetComponent<UniqueId>();
         if (identity != null && uniqueId != null)
         {

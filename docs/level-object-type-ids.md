@@ -297,6 +297,15 @@ only by `CanBeConsumed` when the player interacts — so assigning it at placeme
 `LeverVariantTableTests` reads this table and the registry and fails if any of the eleven rows disagrees
 on scene, object, mode or flag family.
 
+The two bridge-elevator rows point at differently shaped paths: `trap-lever-down` loads
+`LOGIC/INTERACTABLES/ACT_BridgeElevator/ACT_LeverDown` from `D06Z01S19_LOGIC`, while `trap-lever-up`
+loads `LOGIC/ACT_BridgeElevator/ACT_LeverUp` from `D06Z01S01_LOGIC`. The missing `INTERACTABLES`
+segment in the second path is the scene's real structure, not a transcription slip: each row was read
+back from the scene export of the scene it names, and the two levers were exported from different
+scenes, so the same group does not sit under the same parent twice. Neither path uses a positional
+child index, and both name the object that carries the `Lever` component rather than the
+`ACT_BridgeElevator` group above it.
+
 ## Conformance
 
 At this commit, **296 of 296 registered ids satisfy the pattern above.** The total is provisional: the

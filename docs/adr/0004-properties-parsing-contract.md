@@ -36,3 +36,12 @@ Unknown keys move from silently ignored to warned-then-ignored. This is a new ob
 `BloodPlatformGraph` uses a different grammar (a declaration list with semicolon-separated fields and bracketed vectors, which already guards `equals < 0`) and is not folded into this contract. "A single parser" therefore means a single **flat scalar key/value** parser, not a single `IndexOf('=')` in the repository.
 
 To honour "never throws", the binding stage must catch `JsonException` rather than `JsonSerializationException`: an unparsable number throws `JsonReaderException`, which is a sibling of `JsonSerializationException` rather than a subclass, so catching the latter alone still lets the exception escape.
+
+## Amendment (2026-12-12): an empty value is a warning, not an error
+
+The flag-binding work (#147) has to report a blank `flag_changed_on_trigger` exactly once and must not fail a scene that carries it. Stage one used to emit `EmptyValue` at error severity while stage two also reported the unusable value, so a single blank element produced two diagnostics and one of them was an error. Stage one now emits `EmptyValue` at warning severity, and `PropertiesDiagnosticKind` gained a `NormalisedValue` warning for a value the consumer had to rewrite.
+
+This is a deliberate widening of a shared component, not a local fix: severity lives in `PropertiesParser`, so every consumer of the contract - the collider, the ladder and the blood-platform properties - now logs an empty value as a warning where it used to log an error. Parsing results, accepted keys and bound values are unchanged; only the reported severity moved, and a blank value still yields no bound member. Readers of an older run sheet in `verification/properties-contract.md` that shows an empty value as an error should treat that line as describing the pre-amendment contract.
+
+The change is also expected to meet the registration-repair branch, which edits the same file for an unrelated reason; it is kept as its own small hunk and is not to be reverted to avoid that conflict.
+
