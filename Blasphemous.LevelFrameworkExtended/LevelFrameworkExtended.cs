@@ -94,7 +94,7 @@ public class LevelFrameworkExtended : BlasMod
             new NoModifier("trap-sewage")),//另外：地上的毒液（提示上面有该陷阱用）：D01Z05S01_DECO/{0}/{0}
         new LevelObject("trap-poisonMist",
             new SceneLoader("D01Z05S08_LOGIC", "TRAPS/PoisonAreaEffect/{0}"),
-            new NoModifier("trap-poisonMist")),
+            new PoisonAreaEffectModifier()),
         new LevelObject("trap-switch-convent-golden",
             new SceneLoader("D02Z03S02_LOGIC", "LOGIC/INTERACTABLES/{1}/{2}"),
             new NoModifier("trap-switch-convent-golden")),
