@@ -716,6 +716,12 @@ public class LevelFrameworkExtended : BlasMod
         new LevelObject("sprite-albero-halfArch",
             new SceneLoader("D01BZ04S01_DECO", "MIDDLEGROUND/{0}/Arcs/chapel-spritesheet_25 (1)"),
             new NoModifier("sprite-albero-halfArch")),
+        new LevelObject("sprite-patio-column",
+            new SceneLoader("D04Z01S01_DECO", "MIDDLEGROUND/AfterPlayer/Arcs/garden-spritesheet_31 (3)"),
+            new NoModifier("sprite-patio-column")),
+        new LevelObject("sprite-patio-bricks",
+            new SceneLoader("D04Z01S01_DECO", "MIDDLEGROUND/AfterPlayer/Arcs/garden-spritesheet_41 (6)"),
+            new NoModifier("sprite-patio-bricks")),
         #endregion Props
 
         #region Door
