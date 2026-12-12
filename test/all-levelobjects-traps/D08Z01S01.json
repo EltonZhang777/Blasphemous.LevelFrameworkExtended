@@ -217,11 +217,92 @@
       }
     },
     {
-      "type": "trap-glassSwitchBulb-actionable",
+      "type": "trap-lever-multiple",
       "id": "test_levelobject_25",
       "position": {
         "x": -100.0,
         "y": 19,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-lever-top",
+      "id": "test_levelobject_26",
+      "position": {
+        "x": -88.571,
+        "y": 19,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-lever-top-elevator",
+      "id": "test_levelobject_27",
+      "position": {
+        "x": -77.143,
+        "y": 19,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-lever-top-2",
+      "id": "test_levelobject_28",
+      "position": {
+        "x": -65.714,
+        "y": 19,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-lever-bottom",
+      "id": "test_levelobject_29",
+      "position": {
+        "x": -54.286,
+        "y": 19,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-lever-bottom-elevator",
+      "id": "test_levelobject_30",
+      "position": {
+        "x": -42.857,
+        "y": 19,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-lever-down",
+      "id": "test_levelobject_31",
+      "position": {
+        "x": -31.429,
+        "y": 19,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-lever-up",
+      "id": "test_levelobject_32",
+      "position": {
+        "x": -20.0,
+        "y": 19,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-switch-convent-golden-multiple",
+      "id": "test_levelobject_33",
+      "position": {
+        "x": -8.571,
+        "y": 19,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-glassSwitchBulb-actionable",
+      "id": "test_levelobject_34",
+      "position": {
+        "x": -100.0,
+        "y": 30,
         "z": 0
       }
     }
