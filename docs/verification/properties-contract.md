@@ -182,6 +182,8 @@ Warning）。它没有产生
 
 未出现 `NullReferenceException`、`JsonSerializationException`、`TypeInitializationException`。
 
+本节的诊断表是启动 HEAD `f4e5c0d` 那次运行的历史记录：当时空值（`EmptyValue`）记为 Error，表和引文都按那个状态照录。按 [ADR 0004](../adr/0004-properties-parsing-contract.md) 的修订（2026-12-12），当前严重级是 Warning；这次放宽落在共享的 `PropertiesParser` 上，影响 properties 契约的所有消费者，不只旗标属性。因此本节是历史记录，不是当前契约的快照，页内日志行号、字节数与 SHA-256 也不随本次修订改写。
+
 ## 实现说明与偏差
 
 - 装饰器在注册期替换标记 modifier（`Components/LevelObject.cs:34-35`：
@@ -247,6 +249,11 @@ dotnet vstest <复制后的>\BloodPlatformGraph.Tests.dll
 
 据此，本记录对当前 HEAD 的运行时行为成立；但**这不是一次对 `0ecf571` 的重新实机验证**，本记录不
 宣称做过。
+
+这个结论有一个例外，读本节时不能忽略：后来 ADR 0004 的 2026-12-12 修订把空值的 `EmptyValue`
+从 Error 改成 Warning，落点正是共享的 `PropertiesParser`。因此本记录中的解析结果、绑定结果和
+「关卡仍加载」的观察依然成立，但**任何涉及空值日志级别的行已不再代表当前行为**——当前是
+Warning，本记录里记的是 Error（见上一节末尾的说明）。
 
 ## 证据限制
 

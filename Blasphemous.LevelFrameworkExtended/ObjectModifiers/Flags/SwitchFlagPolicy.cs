@@ -1,6 +1,4 @@
 #nullable enable
-using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Properties;
-using System.Collections.Generic;
 
 namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers.Flags;
 
@@ -83,9 +81,8 @@ public readonly struct SwitchFlagDecision
 /// <remarks>
 /// <para>
 /// The policy only decides. A Harmony adapter locates the component, reads its public persisted
-/// consumed state, asks this object what to do, and then writes <see cref="FlagId"/> and reports
-/// <see cref="Diagnostics"/>. Keeping those steps apart is what lets every rule here be tested
-/// without loading the game.
+/// consumed state, asks this object what to do, and then writes <see cref="FlagId"/>. Keeping those
+/// steps apart is what lets every rule here be tested without loading the game.
 /// </para>
 /// <para>
 /// A policy with no usable <see cref="FlagId"/> writes nothing for every state and every family.
@@ -103,21 +100,15 @@ public sealed class SwitchFlagPolicy
     /// no flag may be written.
     /// </param>
     public SwitchFlagPolicy(string? flagId)
-        : this(flagId, [])
-    {
-    }
-
-    /// <summary>Creates a policy from a binding result, keeping its diagnostics with it.</summary>
-    /// <param name="binding">Binding result to read; <see langword="null"/> means no flag and no diagnostics.</param>
-    public SwitchFlagPolicy(SwitchFlagBindResult? binding)
-        : this(binding?.FlagId, binding?.Diagnostics ?? [])
-    {
-    }
-
-    private SwitchFlagPolicy(string? flagId, List<PropertiesDiagnostic> diagnostics)
     {
         _flagId = string.IsNullOrEmpty(flagId) || flagId!.Trim().Length == 0 ? null : flagId;
-        Diagnostics = diagnostics;
+    }
+
+    /// <summary>Creates a policy from the flag id of a binding result.</summary>
+    /// <param name="binding">Binding result to read; <see langword="null"/> means no flag.</param>
+    public SwitchFlagPolicy(SwitchFlagBindResult? binding)
+        : this(binding?.FlagId)
+    {
     }
 
     /// <summary>The flag id to write, or <see langword="null"/> when nothing may be written.</summary>
@@ -125,9 +116,6 @@ public sealed class SwitchFlagPolicy
 
     /// <summary>Whether a usable flag was declared.</summary>
     public bool CanWrite => _flagId != null;
-
-    /// <summary>Binding diagnostics the adapter should report once, before any transition.</summary>
-    public List<PropertiesDiagnostic> Diagnostics { get; }
 
     /// <summary>Decides the write for one gameplay transition.</summary>
     /// <param name="kind">Switch family the transition belongs to.</param>

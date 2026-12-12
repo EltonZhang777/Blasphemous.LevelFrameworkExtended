@@ -16,7 +16,8 @@ public class LeverFlagKindMapTests
     [InlineData("trap-switch-convent-golden")]
     public void OneShotVariantsNeverLowerTheirFlag(string typeId)
     {
-        Assert.Equal(SwitchFlagKind.OneShotLever, LeverFlagKindMap.For(typeId));
+        Assert.True(LeverFlagKindMap.TryFor(typeId, out SwitchFlagKind kind));
+        Assert.Equal(SwitchFlagKind.OneShotLever, kind);
     }
 
     [Theory]
@@ -25,7 +26,8 @@ public class LeverFlagKindMapTests
     [InlineData("trap-lever-bottom-elevator")]
     public void ElevatorVariantsNeverLowerTheirFlag(string typeId)
     {
-        Assert.Equal(SwitchFlagKind.ElevatorLever, LeverFlagKindMap.For(typeId));
+        Assert.True(LeverFlagKindMap.TryFor(typeId, out SwitchFlagKind kind));
+        Assert.Equal(SwitchFlagKind.ElevatorLever, kind);
     }
 
     [Theory]
@@ -37,6 +39,30 @@ public class LeverFlagKindMapTests
     [InlineData("trap-lever-down")]
     public void MultipleActivationVariantsMayLowerTheirFlagAgain(string typeId)
     {
-        Assert.Equal(SwitchFlagKind.MultipleActivationLever, LeverFlagKindMap.For(typeId));
+        Assert.True(LeverFlagKindMap.TryFor(typeId, out SwitchFlagKind kind));
+        Assert.Equal(SwitchFlagKind.MultipleActivationLever, kind);
+    }
+
+    [Fact]
+    public void AnUnknownVariantHasNoFamilyAndThereforeCannotProduceAWriter()
+    {
+        Assert.False(LeverFlagKindMap.TryFor("trap-lever-undocumented", out SwitchFlagKind kind));
+        Assert.Equal(default, kind);
+
+        // A usable flag and a placement identity are not enough: without a family the placement
+        // must not receive a writer, so it cannot write either value.
+        Assert.False(LeverModifier.ShouldAttachWriter(
+            "MY_FLAG",
+            null,
+            "LFE_SWITCH_trap-lever-undocumented_door_0.000_0.000_0.000",
+            hasUniqueId: true));
+
+        // The same inputs with the documented family do attach one, so the check above is not
+        // simply always false.
+        Assert.True(LeverModifier.ShouldAttachWriter(
+            "MY_FLAG",
+            SwitchFlagKind.OneShotLever,
+            "LFE_SWITCH_trap-lever_door_0.000_0.000_0.000",
+            hasUniqueId: true));
     }
 }

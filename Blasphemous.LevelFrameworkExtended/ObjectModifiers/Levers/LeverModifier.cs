@@ -2,40 +2,49 @@
 using Blasphemous.Framework.Levels;
 using Blasphemous.Framework.Levels.Modifiers;
 using Blasphemous.ModdingAPI;
+using Blasphemous.LevelFrameworkExtended.Components;
+using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Flags;
+using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Properties;
 using Framework.Util;
 using Tools.Level.Interactables;
 using UnityEngine;
-using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Flags;
-using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Properties;
 
 namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers.Levers;
 
 /// <summary>Loads a lever variant and forces the mode and flag family its type id promises.</summary>
 /// <remarks>
 /// A placement that declares <c>flag_changed_on_trigger</c> also gains a placement-specific
-/// persistent identity and one <see cref="LeverFlagBehaviour"/> that mirrors later gameplay
-/// transitions into the declared flag. Loading a save goes through the lever's persistence
-/// methods, not through the observed interaction, so it never writes a flag.
+/// persistent identity and one <see cref="SwitchFlagWriter"/> that mirrors later gameplay
+/// transitions into the declared flag. Only the lever patch calls
+/// <see cref="SwitchFlagWriter.ApplyTransition"/>; nothing calls <see cref="SwitchFlagWriter.RepairAfterLoad"/>
+/// for a lever, so loading a save never writes a lever's flag. A type id with no family in
+/// <see cref="LeverFlagKindMap"/> gets no writer at all and therefore writes nothing.
 /// </remarks>
 internal sealed class LeverModifier : IModifier, IPropertiesContract
 {
     private readonly string _name;
     private readonly LeverMode _mode;
-    private readonly SwitchFlagKind _flagKind;
+    private readonly SwitchFlagKind? _flagKind;
 
     /// <summary>Creates a lever modifier whose flag family comes from its registered type id.</summary>
     /// <param name="name">The type id to assign to the object.</param>
     /// <param name="mode">The <see cref="Lever.mode"/> to apply to the loaded lever.</param>
     internal LeverModifier(string name, LeverMode mode)
-        : this(name, mode, LeverFlagKindMap.For(name))
+        : this(
+            name,
+            mode,
+            LeverFlagKindMap.TryFor(name, out SwitchFlagKind kind) ? kind : null)
     {
     }
 
     /// <summary>Creates a lever modifier with an explicit flag family.</summary>
     /// <param name="name">The type id to assign to the object.</param>
     /// <param name="mode">The <see cref="Lever.mode"/> to apply to the loaded lever.</param>
-    /// <param name="flagKind">Switch family used to judge this lever's flag transitions.</param>
-    internal LeverModifier(string name, LeverMode mode, SwitchFlagKind flagKind)
+    /// <param name="flagKind">
+    /// Switch family used to judge this lever's flag transitions, or <see langword="null"/> when the
+    /// type id has no documented family and must not write a flag.
+    /// </param>
+    internal LeverModifier(string name, LeverMode mode, SwitchFlagKind? flagKind)
     {
         _name = name;
         _mode = mode;
@@ -43,16 +52,14 @@ internal sealed class LeverModifier : IModifier, IPropertiesContract
     }
 
     /// <summary>
-    /// Parses this object's properties, reports their diagnostics and delegates.
-    /// This overload exists for callers that do not go through the registration path.
+    /// Parses this object's properties, reports their diagnostics and delegates. This overload
+    /// exists for callers that do not go through the registration path.
     /// </summary>
     /// <param name="obj">The loaded object to modify.</param>
     /// <param name="data">The LevelEdit data for the object.</param>
     public void Apply(GameObject obj, ObjectData data)
     {
-        PropertiesParseResult parsed = PropertiesParser.Parse(data.properties);
-        PropertiesDiagnosticLog.Report(data.id, parsed.Diagnostics);
-        Apply(obj, data, parsed);
+        new PropertiesContractDecorator(this).Apply(obj, data);
     }
 
     /// <summary>
@@ -101,15 +108,44 @@ internal sealed class LeverModifier : IModifier, IPropertiesContract
         if (binding.FlagId == null)
             return;
 
+        // No documented family means no way to tell whether a return transition may lower the
+        // flag. Warn once and attach nothing, so the placement writes nothing at all.
+        if (_flagKind == null)
+        {
+            ModLog.Warn(
+                $"{_name}: type id has no lever flag family; the placement will not write a flag");
+            return;
+        }
+
         // Without a per-placement identity the lever cannot hold its own saved state, so a write
         // here could lower a flag that belongs to another placement.
-        if (identity == null || uniqueId == null)
+        if (!ShouldAttachWriter(binding.FlagId, _flagKind, identity, uniqueId != null))
             return;
 
-        LeverFlagBehaviour behaviour = obj.GetComponent<LeverFlagBehaviour>();
-        if (behaviour == null)
-            behaviour = obj.AddComponent<LeverFlagBehaviour>();
+        SwitchFlagWriter writer = obj.GetComponent<SwitchFlagWriter>();
+        if (writer == null)
+            writer = obj.AddComponent<SwitchFlagWriter>();
 
-        behaviour.Initialize(new SwitchFlagPolicy(binding.FlagId), _flagKind);
+        writer.Configure(_flagKind.Value, new SwitchFlagPolicy(binding.FlagId));
+    }
+
+    /// <summary>Whether a placement has everything a safe flag writer needs.</summary>
+    /// <remarks>
+    /// This is the pure half of the attach decision: a usable flag, a documented family and a
+    /// per-placement persistent identity. It exists so the "no family means no writer" rule can be
+    /// asserted without loading Unity.
+    /// </remarks>
+    /// <param name="flagId">Bound flag id; <see langword="null"/> means no usable flag.</param>
+    /// <param name="flagKind">Resolved lever family; <see langword="null"/> means no family.</param>
+    /// <param name="identity">Derived placement identity.</param>
+    /// <param name="hasUniqueId">Whether the loaded object carries a <see cref="UniqueId"/>.</param>
+    /// <returns><see langword="true"/> exactly when a writer may be attached.</returns>
+    internal static bool ShouldAttachWriter(
+        string? flagId,
+        SwitchFlagKind? flagKind,
+        string? identity,
+        bool hasUniqueId)
+    {
+        return flagId != null && flagKind != null && identity != null && hasUniqueId;
     }
 }

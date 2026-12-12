@@ -104,7 +104,7 @@ public class SwitchFlagPolicyTests
         SwitchFlagPolicy policy = new(binding);
 
         Assert.Equal("MY_FLAG", policy.FlagId);
-        Assert.Single(policy.Diagnostics);
+        Assert.Single(binding.Diagnostics);
     }
 
     [Theory]

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.RegularExpressions;
 using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Flags;
 using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Levers;
@@ -9,48 +10,66 @@ using Xunit;
 namespace Blasphemous.LevelFrameworkExtended.Tests;
 
 /// <summary>
-/// Checks that every lever creator assigns the mode its type id promises, by comparing the
-/// registration source with the documented variant table.
+/// Compares the switch and lever section of the documented type-id table with the registry source
+/// as text.
 /// </summary>
 /// <remarks>
-/// The serialised <c>Lever.mode</c> of a source object cannot be read from the shipped assets, so
-/// the id — not the scene it was cloned from — decides the behaviour, and the mode is assigned by
-/// the modifier rather than inherited. That leaves two places able to drift: the registry and the
-/// table a level author reads. This test reads both as text and fails on any difference, which is
-/// the offline guarantee a level author has that an id behaves as documented.
+/// This is a text-level comparison only: it reads the registration lines in
+/// <c>LevelFrameworkExtended.cs</c> and the documented rows in
+/// <c>docs/level-object-type-ids.md</c>, and fails when the two disagree on id, scene, object, lever
+/// mode or flag family. It does not execute <c>LeverModifier.Apply</c>, so it cannot prove that the
+/// mode or the flag family is assigned at runtime; it proves only that the strings the creator
+/// passes and the table a level author reads agree.
 /// </remarks>
 public class LeverVariantTableTests
 {
     private const string ModSourceDirectory = "Blasphemous.LevelFrameworkExtended";
     private const string MainSourceFile = "LevelFrameworkExtended.cs";
     private const string DocumentationFile = "docs/level-object-type-ids.md";
+    private const string SectionHeading = "## Glass-cover switches and levers";
 
-    // One registration spans three lines: the id, the scene loader and the lever modifier.
-    private static readonly Regex RegistrationRegex = new(
+    // One lever registration spans three lines: the id, the scene loader and the lever modifier.
+    private static readonly Regex LeverRegistrationRegex = new(
         @"new\s+LevelObject\s*\(\s*""([^""]+)"",\s*" +
         @"new\s+SceneLoader\s*\(\s*""([^""]+)"",\s*""([^""]+)""\s*\),\s*" +
         @"new\s+LeverModifier\s*\(\s*""([^""]+)"",\s*LeverMode\.(\w+)\s*\)\s*\)",
         RegexOptions.CultureInvariant | RegexOptions.Singleline);
 
-    // One row of the documented table: id, marker, scene, object, mode, flag family.
+    // A glass-cover registration names no lever mode: its modifier takes only the display name.
+    private static readonly Regex GlassRegistrationRegex = new(
+        @"new\s+LevelObject\s*\(\s*""([^""]+)"",\s*" +
+        @"new\s+SceneLoader\s*\(\s*""([^""]+)"",\s*""([^""]+)""\s*\),\s*" +
+        @"new\s+GlassSwitchModifier\s*\(\s*""([^""]+)""\s*\)\s*\)",
+        RegexOptions.CultureInvariant | RegexOptions.Singleline);
+
+    // One documented row: id, marker, scene, object, lever mode (absent for glass), flag family.
     private static readonly Regex DocumentedRowRegex = new(
         @"^\|\s*`([^`]+)`\s*\((?:preserved|new)\)\s*" +
         @"\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*" +
-        @"\|\s*`(\w+)`\s*\|\s*([^|]+?)\s*\|\s*$",
+        @"\|\s*(?:`(\w+)`|[—–-]|&mdash;)\s*\|\s*([^|]+?)\s*\|\s*$",
         RegexOptions.CultureInvariant);
 
-    /// <summary>The registry and the documented table agree on every lever id.</summary>
+    /// <summary>
+    /// Every documented switch and lever row is registered, and every such registration is
+    /// documented, with the same scene, object, mode and flag family.
+    /// </summary>
     [Fact]
-    public void EveryLeverRegistrationMatchesTheDocumentedTable()
+    public void EveryDocumentedSwitchAndLeverRowMatchesTheRegistry()
     {
         string root = FindRepositoryRoot();
         Dictionary<string, Registration> registered = ReadRegistrations(root);
-        Dictionary<string, DocumentedRow> documented = ReadDocumentedRows(root);
+        DocumentedTable documented = ReadDocumentedRows(root);
+
+        Assert.True(
+            documented.Problems.Count == 0,
+            "The documentation contains switch or lever table rows this test could not use, so " +
+            "they would have been silently skipped:" + Environment.NewLine +
+            string.Join(Environment.NewLine, documented.Problems));
 
         List<string> differences = [];
         foreach (KeyValuePair<string, Registration> entry in registered)
         {
-            if (!documented.TryGetValue(entry.Key, out DocumentedRow row))
+            if (!documented.Rows.TryGetValue(entry.Key, out DocumentedRow row))
             {
                 differences.Add($"{entry.Key}: registered but not documented");
                 continue;
@@ -70,28 +89,54 @@ public class LeverVariantTableTests
                     $"but documented as '{row.ObjectPath}'");
             }
 
-            if (!string.Equals(row.Mode, registration.Mode, StringComparison.Ordinal))
-            {
-                differences.Add(
-                    $"{entry.Key}: mode is {registration.Mode} but documented as {row.Mode}");
-            }
-
-            SwitchFlagKind expectedKind = KindForFamily(row.FlagFamily);
-            SwitchFlagKind actualKind = LeverFlagKindMap.For(entry.Key);
-            if (expectedKind != actualKind)
-            {
-                differences.Add(
-                    $"{entry.Key}: flag family is {actualKind} but documented as {expectedKind}");
-            }
-
             if (!string.Equals(registration.DisplayName, entry.Key, StringComparison.Ordinal))
             {
                 differences.Add(
                     $"{entry.Key}: display name is '{registration.DisplayName}' instead of the id");
             }
+
+            SwitchFlagKind expectedKind = KindForFamily(row.FlagFamily);
+            if (registration.IsGlass)
+            {
+                // A glass-cover row has no lever mode; documenting one would be a contradiction.
+                if (row.Mode != null)
+                {
+                    differences.Add(
+                        $"{entry.Key}: is a glass cover but documents lever mode {row.Mode}");
+                }
+
+                if (expectedKind != SwitchFlagKind.OneShotGlassCover)
+                {
+                    differences.Add(
+                        $"{entry.Key}: flag family is {SwitchFlagKind.OneShotGlassCover} " +
+                        $"but documented as {expectedKind}");
+                }
+
+                continue;
+            }
+
+            if (row.Mode == null)
+            {
+                differences.Add($"{entry.Key}: is a lever but documents no lever mode");
+            }
+            else if (!string.Equals(row.Mode, registration.Mode, StringComparison.Ordinal))
+            {
+                differences.Add(
+                    $"{entry.Key}: mode is {registration.Mode} but documented as {row.Mode}");
+            }
+
+            if (!LeverFlagKindMap.TryFor(entry.Key, out SwitchFlagKind actualKind))
+            {
+                differences.Add($"{entry.Key}: registered as a lever but has no flag family");
+            }
+            else if (expectedKind != actualKind)
+            {
+                differences.Add(
+                    $"{entry.Key}: flag family is {actualKind} but documented as {expectedKind}");
+            }
         }
 
-        foreach (string id in documented.Keys)
+        foreach (string id in documented.Rows.Keys)
         {
             if (!registered.ContainsKey(id))
             {
@@ -101,8 +146,8 @@ public class LeverVariantTableTests
 
         Assert.True(
             differences.Count == 0,
-            "The lever creators and the documented variant table disagree:" + Environment.NewLine +
-            string.Join(Environment.NewLine, differences));
+            "The switch and lever creators and the documented table disagree:" +
+            Environment.NewLine + string.Join(Environment.NewLine, differences));
     }
 
     /// <summary>The lever family covers the eleven base-shape and mode pairs the spec enumerates.</summary>
@@ -110,11 +155,13 @@ public class LeverVariantTableTests
     public void TheRegisteredLeverVariantsCoverEveryDocumentedModeOnce()
     {
         string root = FindRepositoryRoot();
-        Dictionary<string, Registration> registered = ReadRegistrations(root);
-        Dictionary<string, DocumentedRow> documented = ReadDocumentedRows(root);
+        Dictionary<string, Registration> leverRegistrations = ReadRegistrations(root)
+            .Where(entry => !entry.Value.IsGlass)
+            .ToDictionary(entry => entry.Key, entry => entry.Value, StringComparer.Ordinal);
+        DocumentedTable documented = ReadDocumentedRows(root);
 
-        Assert.Equal(11, registered.Count);
-        Assert.Equal(11, documented.Count);
+        Assert.Equal(11, leverRegistrations.Count);
+        Assert.Equal(11, documented.Rows.Values.Count(row => row.Mode != null));
 
         HashSet<(string Base, string Mode)> expected = new()
         {
@@ -132,10 +179,10 @@ public class LeverVariantTableTests
         };
 
         HashSet<(string Base, string Mode)> actual = [];
-        foreach (Registration registration in registered.Values)
+        foreach (Registration registration in leverRegistrations.Values)
         {
             string name = registration.ObjectPath.Substring(registration.ObjectPath.LastIndexOf('/') + 1);
-            actual.Add((name, registration.Mode));
+            actual.Add((name, registration.Mode!));
         }
 
         Assert.Equal(expected, actual);
@@ -164,46 +211,94 @@ public class LeverVariantTableTests
         string text = File.ReadAllText(path);
 
         Dictionary<string, Registration> registered = new(StringComparer.Ordinal);
-        foreach (Match match in RegistrationRegex.Matches(text))
+        foreach (Match match in LeverRegistrationRegex.Matches(text))
         {
             registered[match.Groups[1].Value] = new Registration(
                 match.Groups[2].Value,
                 match.Groups[3].Value,
                 match.Groups[4].Value,
-                match.Groups[5].Value);
+                match.Groups[5].Value,
+                isGlass: false);
+        }
+
+        foreach (Match match in GlassRegistrationRegex.Matches(text))
+        {
+            registered[match.Groups[1].Value] = new Registration(
+                match.Groups[2].Value,
+                match.Groups[3].Value,
+                match.Groups[4].Value,
+                mode: null,
+                isGlass: true);
         }
 
         return registered;
     }
 
-    private static Dictionary<string, DocumentedRow> ReadDocumentedRows(string root)
+    private static DocumentedTable ReadDocumentedRows(string root)
     {
         string path = Path.Combine(root, DocumentationFile);
-        Dictionary<string, DocumentedRow> documented = new(StringComparer.Ordinal);
+        DocumentedTable table = new();
+        bool inSection = false;
 
         foreach (string line in File.ReadAllLines(path))
         {
-            Match match = DocumentedRowRegex.Match(line);
+            string trimmed = line.Trim();
+            if (trimmed.StartsWith("## ", StringComparison.Ordinal))
+            {
+                inSection = string.Equals(trimmed, SectionHeading, StringComparison.Ordinal);
+                continue;
+            }
+
+            if (!inSection || !trimmed.StartsWith("|", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            if (IsTableFraming(trimmed))
+            {
+                continue;
+            }
+
+            Match match = DocumentedRowRegex.Match(trimmed);
             if (!match.Success)
             {
+                table.Problems.Add($"unreadable row: {trimmed}");
                 continue;
             }
 
             string id = match.Groups[1].Value;
-            if (!id.StartsWith("trap-lever", StringComparison.Ordinal) &&
-                !id.StartsWith("trap-switch-convent-golden", StringComparison.Ordinal))
+            if (table.Rows.ContainsKey(id))
             {
+                table.Problems.Add($"duplicate documented id '{id}': {trimmed}");
                 continue;
             }
 
-            documented[id] = new DocumentedRow(
+            table.Rows[id] = new DocumentedRow(
                 match.Groups[2].Value,
                 match.Groups[3].Value,
-                match.Groups[4].Value,
+                match.Groups[4].Success ? match.Groups[4].Value : null,
                 match.Groups[5].Value);
         }
 
-        return documented;
+        return table;
+    }
+
+    private static bool IsTableFraming(string line)
+    {
+        if (line.Contains("| id |", StringComparison.Ordinal))
+        {
+            return true;
+        }
+
+        foreach (char character in line)
+        {
+            if (character != '|' && character != '-' && character != ':' && character != ' ')
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static string FindRepositoryRoot()
@@ -224,19 +319,31 @@ public class LeverVariantTableTests
             "Could not find the repository root from '" + AppContext.BaseDirectory + "'.");
     }
 
-    private sealed class Registration(string scene, string objectPath, string displayName, string mode)
+    private sealed class Registration(
+        string scene,
+        string objectPath,
+        string displayName,
+        string? mode,
+        bool isGlass)
     {
         public string Scene { get; } = scene;
         public string ObjectPath { get; } = objectPath;
         public string DisplayName { get; } = displayName;
-        public string Mode { get; } = mode;
+        public string? Mode { get; } = mode;
+        public bool IsGlass { get; } = isGlass;
     }
 
-    private sealed class DocumentedRow(string scene, string objectPath, string mode, string flagFamily)
+    private sealed class DocumentedRow(string scene, string objectPath, string? mode, string flagFamily)
     {
         public string Scene { get; } = scene;
         public string ObjectPath { get; } = objectPath;
-        public string Mode { get; } = mode;
+        public string? Mode { get; } = mode;
         public string FlagFamily { get; } = flagFamily;
+    }
+
+    private sealed class DocumentedTable
+    {
+        public Dictionary<string, DocumentedRow> Rows { get; } = new(StringComparer.Ordinal);
+        public List<string> Problems { get; } = [];
     }
 }

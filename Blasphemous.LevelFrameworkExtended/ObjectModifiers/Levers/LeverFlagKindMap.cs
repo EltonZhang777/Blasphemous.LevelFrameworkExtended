@@ -13,32 +13,49 @@ namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers.Levers;
 /// <see cref="LeverModifier"/> because the lever variant is the fact the decision depends on.
 /// </para>
 /// <para>
-/// A new one-shot or elevator variant must be added here; every id this table does not name is
-/// treated as a multiple-activation lever, which is the only family that writes false.
+/// A new one-shot or elevator variant must be added here. An id this table does not name has no
+/// family, and a placement without a family gets no flag writer at all: the fallback is "write
+/// nothing", never "behave like the one family that may lower a flag".
 /// </para>
 /// </remarks>
 internal static class LeverFlagKindMap
 {
-    /// <summary>Returns the switch family of a lever type id.</summary>
+    /// <summary>Tries to resolve the switch family of a lever type id.</summary>
     /// <param name="typeId">Registered lever type id, for example <c>trap-lever</c>.</param>
-    /// <returns>
+    /// <param name="kind">
     /// <see cref="SwitchFlagKind.OneShotLever"/> for a lever that stays down,
-    /// <see cref="SwitchFlagKind.ElevatorLever"/> for an elevator lever that returns to rest, and
-    /// <see cref="SwitchFlagKind.MultipleActivationLever"/> for every other lever.
+    /// <see cref="SwitchFlagKind.ElevatorLever"/> for an elevator lever that returns to rest, or
+    /// <see cref="SwitchFlagKind.MultipleActivationLever"/> for a lever that can be pulled again.
+    /// Unspecified when this method returns <see langword="false"/>.
+    /// </param>
+    /// <returns>
+    /// <see langword="true"/> when the id is in the table; <see langword="false"/> when it is not,
+    /// which means the placement has no flag family and must not carry a writer.
     /// </returns>
-    internal static SwitchFlagKind For(string typeId)
+    internal static bool TryFor(string typeId, out SwitchFlagKind kind)
     {
         switch (typeId)
         {
             case "trap-lever":
             case "trap-switch-convent-golden":
-                return SwitchFlagKind.OneShotLever;
+                kind = SwitchFlagKind.OneShotLever;
+                return true;
             case "trap-lever-up":
             case "trap-lever-top-elevator":
             case "trap-lever-bottom-elevator":
-                return SwitchFlagKind.ElevatorLever;
+                kind = SwitchFlagKind.ElevatorLever;
+                return true;
+            case "trap-switch-convent-golden-multiple":
+            case "trap-lever-multiple":
+            case "trap-lever-top":
+            case "trap-lever-top-2":
+            case "trap-lever-bottom":
+            case "trap-lever-down":
+                kind = SwitchFlagKind.MultipleActivationLever;
+                return true;
             default:
-                return SwitchFlagKind.MultipleActivationLever;
+                kind = default;
+                return false;
         }
     }
 }
