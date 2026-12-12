@@ -1,0 +1,134 @@
+# Donor loading
+
+Some creators clone an object that already exists in a shipped scene instead of building one. The
+prie-dieu, the health upgrade, and the fervour upgrade do that: each one addresses a *donor* by
+name through `ObjectLoaders/DonorLoader`. The decision and its alternatives are recorded in
+[ADR 0010](../adr/0010-name-based-donor-loading.md).
+
+## Address a donor by literal names
+
+A donor is a scene plus a `/`-separated path of exact object names, outermost first:
+
+| Type id | Donor scene | Donor path | Object used |
+| --- | --- | --- | --- |
+| `interactable-prieDieu` | `D01Z04S03_LOGIC` | `LOGIC/INTERACTABLES/ACT_PrieDieu` | The shrine with its `PrieDieu` component and animations. |
+| `interactable-healthUpgrade` | `D01Z05S22_LOGIC` | `CHARACTERS/NPCs/DaggerLady` | The Dagger Lady NPC and her `Interaction with NPC` FSM. |
+| `interactable-fervourUpgrade` | `D02Z02S10_LOGIC` | `LOGIC/INTERACTABLES/ACT_BAPTISMAL_FONT` | The baptismal font and its `FSM`. |
+
+Rules the loader enforces:
+
+- Every segment is a literal name. `{0}` and other index syntax is rejected, because a donor is
+  chosen for what it is, not for where it currently sits among its siblings.
+- Names are matched exactly, against direct children of the previous segment; only the first
+  segment is matched against the scene's root objects. Duplicate names resolve to the first match.
+- The scene is loaded additively, its roots are disabled while it is read, the donor is
+  instantiated while inactive, and the scene is unloaded. `DonorLoader` implements
+  `ISceneLoadingLoader`, so `SceneLoaderScope` raises `LevelObject.IsLoadingSceneObject` for the
+  whole window, and `DonorLevelInitPatch` skips `LevelInitializer.Awake` while
+  `DonorLoader.IsLoadingDonorScene` is set.
+
+## What a missing segment reports
+
+A miss produces exactly one `ModLog.Error`:
+
+```
+Donor 'D01Z05S22_LOGIC' path 'CHARACTERS/NPCs/DaggerLady': segment 'DaggerLady' was not found
+under 'NPCs'; it holds: Candelaria, Viridiana
+```
+
+The message names the donor scene and path, the segment that did not match, the parent it was
+looked up under, and every child name that parent holds. If the outermost segment is missing, the
+parent is reported as `the scene root` and the list is the scene's root names. `Result` is left
+null, the scene is unloaded, and the framework logs the failed type and skips the placements; the
+rest of the level still loads.
+
+## Per-placement save identity
+
+The game keys a `PersistentObject` by `UniqueId.uniqueId`: `PersistentObject.GetPersistenID()`
+reads that component and `CreatePersistentData<T>()` stores the string on the save record. The
+donor scenes therefore ship a ready-made id (`ACT_PrieDieu` has
+`0c160f00-3901-4bf2-b67f-99c2830819cf`, `ACT_BAPTISMAL_FONT` has
+`0b41bd2e-639b-4fe3-b7ad-6c7947724c1d`). Cloning without replacing it would make every placement
+share one save record.
+
+`DonorIdentity` rewrites every `UniqueId` on the clone from `ObjectData.id`:
+
+- `lfx-<edit id>` for the first `UniqueId`;
+- `lfx-<edit id>-1`, `-2`, … for any additional one.
+
+The prefix keeps a mod id from ever colliding with a vanilla GUID. If an edit omits `id` (which the
+contract treats as required), the registered type id is used as the stem.
+
+The Dagger Lady carries no `UniqueId`; her save record is the encounter flag below, so there is
+nothing to rewrite on that clone.
+
+## Health upgrade: six vanilla encounters
+
+The donor's `Interaction with NPC` FSM switches on its integer variable `Location`:
+
+- `Location` 0 selects `Arkane 01` → checks and later raises `DAGGER_ENCOUNTER_1_DONE`;
+- … and `Location` 5 selects `Arkane 06` → `DAGGER_ENCOUNTER_6_DONE`.
+
+The state `Life Upgrade` runs `Tools.Playmaker2.Action.LifeUpgrade`, which calls
+`Core.Logic.Penitent.Stats.Life.Upgrade()` and `SetToCurrentMax()`. The mod only chooses the index
+and writes the FSM variable before `ON LEVEL READY` asks the FSM which altar this is.
+
+`location` is optional and 0-5:
+
+| Input | Behaviour |
+| --- | --- |
+| `location=3` and `DAGGER_ENCOUNTER_4_DONE` is clear | Encounter 3 is granted. |
+| `location=3` and the flag is set | The placement is discarded with one error naming location 3. |
+| `location` outside 0-5 | Discarded with one error naming the 0-5 range. |
+| `location` absent, encounters 0 and 1 spent | Encounter 2 is granted (first unused). |
+| `location` absent, all six spent | Discarded with one error saying all six are spent. |
+
+The check reads `Core.Events.GetFlag("DAGGER_ENCOUNTER_n_DONE")`, the same flag the donor's
+`FlagModification` state writes. Do not add a second mod-side flag for this upgrade.
+
+## Fervour upgrade: one flag per placement
+
+The font's `FSM` keeps its save flag in the string variable `Flag Name`. `FlagExists` reads
+`this.flagName.Value` (upper-cased, spaces replaced by `_`) through `Core.Events.GetFlag`, and
+`FlagModification` writes the same value through `Core.Events.SetFlag`. The mod writes that
+variable, so two placements read and write different flags and grant separate upgrades.
+
+`flag` is optional:
+
+- `flag=MY_FONT_FLAG` writes exactly that name into `Flag Name`;
+- absent, the default is `lfx-fervour-<edit id>`.
+
+Because the game normalises ids with `id.Replace(' ', '_').ToUpper()`, two flags that differ only
+in case or spaces are the same flag. Two placements that deliberately set the same `flag` share one
+upgrade by design. The clone's own `UniqueId` is rewritten as well, so the object record is also
+per placement.
+
+## Fail-closed behaviour
+
+If the donor clone no longer has the FSM or the variable the modifier writes, the placement is
+deactivated and destroyed with one `ModLog.Error` naming the FSM and variable. A clone that would
+fall back to the donor's own `Location` or `BAPTISMAL_01_USED` flag is worse than no clone: it could
+consume a vanilla encounter or share a save record.
+
+## How this was verified, and what is still open
+
+Verified statically from the exported Unity project and the decompiled source:
+
+- the three donor paths and the components on each donor object;
+- `PrieDieu`, `LifeUpgrade`, `FervourUpgrade`, `FlagExists`, and `FlagModification` bodies;
+- the `UniqueId` → `PersistentObject` save path;
+- the FSM names, variable names, and flag spellings used above;
+- the ordering that lets a modifier write an FSM variable before `ON LEVEL READY`: ModdingAPI
+  subscribes `LevelManager.OnLevelLoaded` in `PostInitialize` (from the `Core.Initialize` postfix),
+  while `EventManager` subscribes in its `Start` (from `Core.Start`).
+
+Still to confirm in game (this change was made without launching the game):
+
+1. A placed prie-dieu lights and behaves as a checkpoint, and two placed shrines keep separate
+   lighted states.
+2. A Dagger Lady clone grants exactly one of the six life upgrades, raises the matching
+   `DAGGER_ENCOUNTER_n_DONE`, and is gone on a later visit; the absent-`location` case picks the
+   first unused encounter.
+3. Two font placements grant two separate fervour upgrades, and a spent font refuses a second use.
+4. A missing donor segment logs the message above during a real level load and the remaining
+   placements still appear.

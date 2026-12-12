@@ -811,8 +811,8 @@ public class LevelFrameworkExtended : BlasMod
             new SceneLoader("D01Z03S07_LOGIC", "LOGIC/{0}/{0}"),
             new NoModifier("interactable-swordHeartAltar")),
         new LevelObject("interactable-prieDieu",
-            new SceneLoader("D01Z04S03_LOGIC", "LOGIC/{0}/{0}/{1}"),
-            new NoModifier("interactable-prieDieu")),
+            new DonorLoader("D01Z04S03_LOGIC", "LOGIC/INTERACTABLES/ACT_PrieDieu"),
+            new PrieDieuModifier()),
         new LevelObject("sprite-mercyDreams-candleVirgin",
             new SceneLoader("D01Z04S08_DECO", "MIDDLEGROUND/{0}/Props/candle-virgin"),
             new NoModifier("sprite-mercyDreams-candleVirgin")),
@@ -826,11 +826,11 @@ public class LevelFrameworkExtended : BlasMod
             new SceneLoader("D01Z05S27_LOGIC", "CHARACTERS/NPCs/{0}"),
             new NoModifier("npc-nacimiento")),
         new LevelObject("interactable-healthUpgrade",
-            new SceneLoader("D01Z05S21_LOGIC", "CHARACTERS/NPCs"),
-            new NoModifier("interactable-healthUpgrade")),//这个npc的模型找不到
+            new DonorLoader("D01Z05S22_LOGIC", "CHARACTERS/NPCs/DaggerLady"),
+            new HealthUpgradeModifier()),
         new LevelObject("interactable-fervourUpgrade",
-            new SceneLoader("D02Z02S10_LOGIC", "LOGIC/INTERACTABLES/{0}"),
-            new NoModifier("interactable-fervourUpgrade")),
+            new DonorLoader("D02Z02S10_LOGIC", "LOGIC/INTERACTABLES/ACT_BAPTISMAL_FONT"),
+            new FervourUpgradeModifier()),
         #endregion NPCs and builds
     ];
     #endregion LevelObject Creators

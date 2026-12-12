@@ -56,3 +56,7 @@ Locate the Level Framework source from a worktree. See `docs/agents/level-framew
 ### LevelEdit field semantics
 
 Establish how a `LevelEdit` / `ObjectData` field behaves before asserting anything about it. See `docs/agents/leveledit-field-semantics.md`.
+
+### Donor loading
+
+Objects cloned from another scene are addressed by literal name through a dedicated donor loader. See `docs/agents/donor-loading.md`.
