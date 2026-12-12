@@ -131,8 +131,9 @@ public class LevelFrameworkExtended : BlasMod
         new LevelObject("trap-censer-cathedral",
             new SceneLoader("D04Z02S01_LOGIC", "TRAPS/{0}"),
             new NoModifier("trap-censer-cathedral")),
+        // The censer's GuillotineTrap sits on the pendulum root; the Head child carries only the damage area.
         new LevelObject("trap-censer-cathedral-huge",
-            new SceneLoader("D04Z02S16_LOGIC", "TRAPS/{0}/{0}"),
+            new DonorLoader("D04Z02S16_LOGIC", "TRAPS/TRAP_GiantCenserPendulum"),
             new NoModifier("trap-censer-cathedral-huge")),
         new LevelObject("trap-movable-platform",
             new SceneLoader("D05Z01S04_LOGIC", "LOGIC/INTERACTABLES/GEO_BlockOWD_Moving (128x32) (1)"),//这个单位很特殊，请自己查看一下
@@ -143,8 +144,9 @@ public class LevelFrameworkExtended : BlasMod
         new LevelObject("trap-book",
             new SceneLoader("D05Z01S09_DECO", "MIDDLEGROUND/AfterPlayer/Props/RiddleBooks"),
             new NoModifier("trap-book")),
+        // The blade's GuillotineTrap sits on the trap root; the Head child carries only the damage area.
         new LevelObject("trap-guillotine",
-            new SceneLoader("D05Z02S11_LOGIC", "TRAPS/{0}/{0}"),
+            new DonorLoader("D05Z02S11_LOGIC", "TRAPS/TRAP_Guillotine"),
             new NoModifier("trap-guillotine")),
         new LevelObject("trap-lantern-saltEchoes",
             new SceneLoader("D20Z01S04_LOGIC", "LOGIC/INTERACTABLES/{0}"),
@@ -182,8 +184,9 @@ public class LevelFrameworkExtended : BlasMod
         new LevelObject("trap-foldedLadder",
             new SceneLoader("D20Z02S04_LOGIC", "LOGIC/INTERACTABLES/ACT_Ladder"),
             new FoldedLadderModifier()),
+        // The boat's StraightMovingPlatform sits on the platform root; its Body child holds the boat art.
         new LevelObject("trap-ship",
-            new SceneLoader("D20Z02S09_LOGIC", "LOGIC/INTERACTABLES/{3}/{1}"),
+            new DonorLoader("D20Z02S09_LOGIC", "LOGIC/INTERACTABLES/GEO_BlockOWD_Moving (128x32)"),
             new NoModifier("trap-ship")),
         new LevelObject("interactable-turnedThrone",
             new SceneLoader("D24Z01S01_LOGIC", "LOGIC/SCRIPTS/StartingConditionsTrigger/ACT_Platform/Body"),
@@ -896,14 +899,21 @@ public class LevelFrameworkExtended : BlasMod
         new LevelObject("interactable-donationBox",
             new SceneLoader("D01BZ02S01_LOGIC", "LOGIC/INTERACTABLES/{0}"),//这里的元素过于复杂，不能有效的注册，请你来注册
             new NoModifier("interactable-donationBox")),
+        // The working CustomInteraction is ACT_MeaCulpaAltar in the LOGIC scene; the DECO altar is only its art.
         new LevelObject("interactable-meaCulpaAltar",
-            new SceneLoader("D01Z02S06_DECO", "MIDDLEGROUND/{0}/Gameplay/altar"),
+            new CompositeLoader(
+                new DonorLoader("D01Z02S06_LOGIC", "LOGIC/INTERACTABLES/ACT_MeaCulpaAltar"),
+                new SceneLoader("D01Z02S06_DECO", "MIDDLEGROUND/AfterPlayer/Gameplay/altar")),
             new NoModifier("interactable-meaCulpaAltar")),
+        // Same shape: ACT_Teleport holds the CustomInteraction and the teleport UI state machine.
         new LevelObject("interactable-teleporter",
-            new SceneLoader("D01Z02S07_DECO", "MIDDLEGROUND/{0}/Gameplay/teleport-spritesheet_5"),
+            new CompositeLoader(
+                new DonorLoader("D01Z02S07_LOGIC", "LOGIC/INTERACTABLES/ACT_Teleport"),
+                new SceneLoader("D01Z02S07_DECO", "MIDDLEGROUND/AfterPlayer/Gameplay/teleport-spritesheet_5")),
             new NoModifier("interactable-teleporter")),
+        // The scene has no interaction component: the statue is a decorative prop and the id names it.
         new LevelObject("interactable-swordHeartAltar",
-            new SceneLoader("D01Z03S07_LOGIC", "LOGIC/{0}/{0}"),
+            new SceneLoader("D01Z03S07_LOGIC", "LOGIC/INTERACTABLES/ACT_SwordHeart_Statue"),
             new NoModifier("interactable-swordHeartAltar")),
         new LevelObject("interactable-prieDieu",
             new DonorLoader("D01Z04S03_LOGIC", "LOGIC/INTERACTABLES/ACT_PrieDieu"),
