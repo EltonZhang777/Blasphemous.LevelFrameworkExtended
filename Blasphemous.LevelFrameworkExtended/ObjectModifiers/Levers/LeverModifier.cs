@@ -59,6 +59,14 @@ internal sealed class LeverModifier : IModifier, IPropertiesContract
     /// Renames the lever, forces its mode, gives the clone a placement identity and, when the
     /// properties declare a usable flag, attaches the component that mirrors its consumed state.
     /// </summary>
+    /// <remarks>
+    /// The registration path activates the clone before this modifier runs, so <c>Awake</c> has
+    /// already executed when the mode is assigned. That is early enough because nothing reads the
+    /// field during initialisation: <c>Interactable.Awake</c> wires sensors and animation events,
+    /// <c>Lever.Start</c> subscribes to the animator event, and <c>mode</c> is only consulted by
+    /// <c>CanBeConsumed</c> once the player interacts. Force the mode here rather than relying on the
+    /// source scene, whose serialised value cannot be read from the shipped assets.
+    /// </remarks>
     /// <param name="obj">The loaded object to modify.</param>
     /// <param name="data">The LevelEdit data for the object.</param>
     /// <param name="parsed">Pairs produced by <see cref="PropertiesParser"/> before this call.</param>

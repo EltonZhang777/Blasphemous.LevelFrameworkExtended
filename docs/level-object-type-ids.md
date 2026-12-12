@@ -288,6 +288,15 @@ other trap family, and a later glass-cover or lever object that does not extend 
 takes the region segment rule 2 requires. The `trap-switch-convent-golden` stem carries the `convent`
 token, and its `-multiple` variant keeps it.
 
+The **Lever mode** column is what the creator sets, not what the source object serialises. The shipped
+assets do not let a lever's `mode` be read back, so `LeverModifier` assigns `Lever.mode` after the
+clone is loaded: the id decides the behaviour, and a placement never inherits a mode from whichever
+scene its loader points at. Nothing in the game caches the field at initialisation — `Interactable.Awake`
+wires sensors and animation events, `Lever.Start` subscribes to the animator event, and `mode` is read
+only by `CanBeConsumed` when the player interacts — so assigning it at placement time is early enough.
+`LeverVariantTableTests` reads this table and the registry and fails if any of the eleven rows disagrees
+on scene, object, mode or flag family.
+
 ## Conformance
 
 At this commit, **296 of 296 registered ids satisfy the pattern above.** The total is provisional: the
@@ -408,6 +417,10 @@ No row remains outstanding, and the complete old-to-new mapping is in the
 ## Kept deviations
 
 These are deliberate, and a future pass should not treat them as unfinished work.
+
+- The lever `mode` is assigned by the creator from the type id, not read from the source object. The
+  exported assets do not expose the serialised value, so an id that claims a mode would otherwise
+  promise something nothing could verify; the registry entry is now the single source of that decision.
 
 - `platform-moveable-duskMountains` keeps `moveable` while `trap-movable-platform` uses `movable`.
   Both are accepted variants of one word and the pre-rename ids used both, so the difference is
