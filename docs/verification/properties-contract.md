@@ -153,7 +153,8 @@ creator，用它会让「未标记不受影响」这项验收自相矛盾。
 | `contract-unmarked-spike` | **无** | — |
 | `contract-unmarked-platform` | **无** | — |
 
-`contract-unmarked-spike` 的输入确实包含两条会被判为错误的文本（无 `=` 与空值）。它没有产生
+`contract-unmarked-spike` 的输入确实包含两条本会产生诊断的文本（无 `=` 与空值；空值现为
+Warning）。它没有产生
 任何日志，证明标记未被采纳的 creator 完全不进入解析路径。
 
 多节生成在 Editor Mode 的原始对象拾取诊断中得到独立佐证：
