@@ -46,6 +46,7 @@ All three lists reach the registry through the same `OnRegisterServices` loop, s
 4. **Framework collision.** No id equals one of the ids Level Framework registers itself: `item-ground`, `item-shrine`, `chest-iron`, `chest-gold`, `chest-relic`, `platform-wood`, `platform-blood`, `spikes-wasteland`, `lantern`, `bell-iron`. The list is copied from the framework's `RegisterObjectCreator` calls (around lines 279-314 of the vendored `LevelFramework.cs`) and can drift: a stale copy can miss a newly added framework id or flag an id the framework has since removed, and it cannot distinguish the two.
 5. **Fixtures resolve.** Every `"type"` value in every `*.json` file under `test/` names a registered id or one of the ten framework ids, and every registered id is named by at least one fixture. The fixtures are read from the checkout, not from `bin/`: only one fixture is copied to the output directory.
 6. **Display name equals id.** For each `new NoModifier("…")`, `new CenteredColliderModifier("…")` and `new StaticMovingPlatformModifier("…")` whose name is a literal, the name equals the id of the nearest preceding non-comment `new LevelObject("<id>"` line. This is the check that would have caught the 70 registrations the naming spec corrects.
+7. **Deleted ids stay deleted.** The five ids ticket #165 deleted — `collectible`, `sprite-albero-stone`, `enemy-EN10`, `enemy-EN18` and `enemy-EV05` — are a fixed removal set. A creator that registers one again fails with the id and its source line, and a fixture `"type"` that names one fails with the fixture path and the id, without also reporting the generic unresolved-type line. The per-id reason each could never work is in [the registration audit](../registration-audit.md). This guards the #165 removals only.
 
 The region vocabulary is deliberately **not** a hard check. A region token is only knowable from the scene a creator loads, which is a judgement about where a family lives, so the audit does not infer one.
 
@@ -57,6 +58,7 @@ The region vocabulary is deliberately **not** a hard check. A region token is on
 - It cannot see registrations elsewhere. It reads the three source files named above; a new registration path is invisible until this audit learns to read it.
 - It deliberately ignores commented-out registrations. A parked creator is not audited, so re-enabling one is the moment its id becomes visible to the audit again.
 - It cannot check the shipped level edits outside `test/`. Check 5 covers fixtures only; the `Modding/levels` files are outside this audit.
+- It cannot see a deletion that is not on its list. The deletion set is a fixed list of five ids from #165, not a live registry census: an id removed by a later change stays unguarded until it is added to the list, and the check says nothing about ids other specs add or remove.
 - It cannot judge semantics. An id can satisfy the pattern and still name the wrong family, the wrong place, or a discriminator that means nothing.
 
 The audit is a spelling and consistency check, not a correctness check. A clean run says the current text follows the stated rules; it does not say the names are the right names.
