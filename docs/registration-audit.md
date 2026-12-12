@@ -92,6 +92,13 @@ test enforces that no creator may re-register one (#168).
 No file under `resources/levels/` names any of the five, and the fixture entries that did were removed
 with them.
 
+**Three of the five were never registered.** `enemy-EN10`, `enemy-EN18` and `enemy-EV05` were parked
+as commented-out lines under those spellings before this batch, so they had never counted in the
+registry; only `collectible` and `sprite-albero-stone` were live creators. That is why the count falls
+by two and not by five: 286 at the previous release, minus these two, plus ten from the switch root and
+nineteen from the lostdreams root, is the **313** this batch ends on. A future audit that subtracts all
+five deletions lands three short.
+
 ## The six rows #170 settled
 
 The audit found six registrations whose loader reached a child, a grouping transform or a decoration
