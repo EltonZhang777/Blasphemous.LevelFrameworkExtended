@@ -4,6 +4,7 @@ using Blasphemous.LevelFrameworkExtended.Components;
 using Blasphemous.LevelFrameworkExtended.ObjectLoaders;
 using Blasphemous.LevelFrameworkExtended.ObjectModifiers;
 using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Levers;
+using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Switches;
 using Blasphemous.ModdingAPI;
 using Gameplay.GameControllers.Environment.AreaEffects;
 using System.Collections.Generic;
@@ -84,10 +85,10 @@ public class LevelFrameworkExtended : BlasMod
             new NoModifier("trap-trunk")),
         new LevelObject("trap-glassSwitchBulb",
             new SceneLoader("D01Z04S01_LOGIC", "LOGIC/INTERACTABLES/ACT_SHOCK_RECEIVER"),
-            new NoModifier("trap-glassSwitchBulb")),
+            new GlassSwitchModifier("trap-glassSwitchBulb")),
         new LevelObject("trap-glassSwitchBulb-actionable",
             new SceneLoader("D05Z02S11_LOGIC", "LOGIC/INTERACTABLES/ACT_SHOCK_RECEIVER"),
-            new NoModifier("trap-glassSwitchBulb-actionable")),
+            new GlassSwitchModifier("trap-glassSwitchBulb-actionable")),
         new LevelObject("trap-spear",
             new SceneLoader("D01Z04S05_LOGIC", "TRAPS/TRAP_Spikes"),
             new NoModifier("trap-spear")),//If you wanna blood spritesheet,in:D01Z04S05_DECO,MIDDLEGROUND/AfterPlayer/Props/Blood/cathedral-sprite-sheet_173
