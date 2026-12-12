@@ -26,6 +26,17 @@ public class LevelFrameworkExtended : BlasMod
             new EmptyModifier()),
         #endregion Modifications
 
+        #region Invisible Colliders
+        // The framework applies the placement transform before the modifier, so scaling the
+        // placement scales this 1x1, zero-offset collider.
+        new LevelObject("platform-solid-invisible",
+            new EmptyGameObjectLoader(),
+            new ColliderModifer("Floor", UnityStructs.Vector2(1f, 1f), UnityStructs.Vector2(0f, 0f))),
+        new LevelObject("platform-droppable-invisible",
+            new EmptyGameObjectLoader(),
+            new ColliderModifer("OneWayDown", UnityStructs.Vector2(1f, 1f), UnityStructs.Vector2(0f, 0f))),
+        #endregion Invisible Colliders
+
         #region Spikes
         // spikes
         new LevelObject("spikes-jondo-tiny",
