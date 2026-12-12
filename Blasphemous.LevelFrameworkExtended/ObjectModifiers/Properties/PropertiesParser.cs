@@ -176,6 +176,11 @@ public enum PropertiesDiagnosticKind
     UnknownKey,
     /// <summary>One property's value could not be converted; the others still bind. Stage two only.</summary>
     FieldBindFailed,
+    /// <summary>
+    /// A property the target object requires was not supplied; the object keeps the default its
+    /// type declares. Stage two only.
+    /// </summary>
+    MissingRequired,
     /// <summary>No instance could be produced at all. Stage two only.</summary>
     DocumentBindFailed
 }

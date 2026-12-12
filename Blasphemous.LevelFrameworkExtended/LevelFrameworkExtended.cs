@@ -136,8 +136,8 @@ public class LevelFrameworkExtended : BlasMod
             new SceneLoader("D20Z01S04_LOGIC", "LOGIC/INTERACTABLES/{2}"),
             new NoModifier("trap-lever")),
         new LevelObject("trap-foldedLadder",
-            new SceneLoader("D20Z01S04_LOGIC", "LOGIC/INTERACTABLES/{1}"),//有巨大概率需要和上一条合并
-            new NoModifier("trap-foldedLadder")),
+            new SceneLoader("D20Z02S04_LOGIC", "LOGIC/INTERACTABLES/ACT_Ladder"),
+            new FoldedLadderModifier()),
         new LevelObject("trap-ship",
             new SceneLoader("D20Z02S09_LOGIC", "LOGIC/INTERACTABLES/{3}/{1}"),
             new NoModifier("trap-ship")),
