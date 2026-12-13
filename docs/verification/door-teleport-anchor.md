@@ -51,6 +51,8 @@ Walking order, ground objects at y = 8.5 and decorations at y = 10, 4 units apar
 
 The profile fixture that this run overwrites is backed up at `%TEMP%\lostdreams-145-fixture-backup-20261212-135742\D08Z01S01.json` (546 bytes, SHA-256 `326A729C2431FF06726FF155E97191E5449E4B92698CB4ABC850459C54C035F4`); the run sheet at `tmp/issue-145-in-game/RUNSHEET.md` carries the restore command.
 
+The in-game run itself uses the profile copy merged with the wallclimb ticket's three walls: 5003 bytes, SHA-256 `92ADE61D001C97C5389C074F5AC3D19D5668EBCCE8852F86CED8C934BC10E35E`. The batch orchestrator composed it by reserializing the file (indentation and blank-line normalization) and replacing the three wallclimb `type` values; the 21 additions above keep their field values, their coordinates and their door properties unchanged. The three extra entries are `wallclimb-v1`, `wallclimb-v2` and `wallclimb-v3` at x = -112, -20 and -14, y = 10.5; they belong to the wallclimb ticket and are out of scope for #154 to #158.
+
 ## Status
 
 - Automated and static acceptance: pass. The door tests, the registry audit (305 ids, 0 violations), the Release build, the whitespace/style format checks and the CRLF check were run on the integration branch at `d0eff52217bc2ffceda7bdda5400157a99333c41`.
