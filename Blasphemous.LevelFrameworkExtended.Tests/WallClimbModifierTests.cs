@@ -30,6 +30,8 @@ public class WallClimbModifierTests
     // Every configured value is distinct from the other seven and from the defaults, so a size
     // leaking into an offset — or into the other instance — breaks an assertion rather than
     // coincidentally matching one.
+    private const float QuarterTurn = 90f;
+
     private const float FirstSizeX = 2f;
     private const float FirstSizeY = 0.7f;
     private const float FirstOffsetX = -0.5f;
@@ -49,6 +51,36 @@ public class WallClimbModifierTests
         Assert.Equal(DefaultSizeY, modifier.Size.y);
         Assert.Equal(DefaultOffsetX, modifier.Offset.x);
         Assert.Equal(DefaultOffsetY, modifier.Offset.y);
+    }
+
+    [Fact]
+    public void ParameterlessConstructorLeavesTheArtUpright()
+    {
+        WallClimbModifier modifier = new();
+
+        Assert.Equal(0f, modifier.ArtRotation);
+    }
+
+    [Fact]
+    public void RotationConstructorTurnsTheArtAndKeepsTheDefaultHitbox()
+    {
+        WallClimbModifier modifier = new(QuarterTurn);
+
+        Assert.Equal(QuarterTurn, modifier.ArtRotation);
+        Assert.Equal(DefaultSizeX, modifier.Size.x);
+        Assert.Equal(DefaultSizeY, modifier.Size.y);
+        Assert.Equal(DefaultOffsetX, modifier.Offset.x);
+        Assert.Equal(DefaultOffsetY, modifier.Offset.y);
+    }
+
+    [Fact]
+    public void ConfiguredConstructorLeavesTheArtUpright()
+    {
+        WallClimbModifier modifier = new(
+            StubVector(FirstSizeX, FirstSizeY),
+            StubVector(FirstOffsetX, FirstOffsetY));
+
+        Assert.Equal(0f, modifier.ArtRotation);
     }
 
     [Fact]

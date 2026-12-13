@@ -654,10 +654,11 @@ public class LevelFrameworkExtended : BlasMod
         #endregion Chest And Collectible
 
         #region WallClimber
-        // Each modifier takes its own hitbox; three are fitted in game to their art tile (issue #162).
+        // Each modifier takes its own hitbox; three are fitted in game to their art tile (issue #162)
+        // and three turn their horizontal art upright (issue #172).
         new LevelObject("climbableWall-oliveWither-1",
             new SceneLoader("D02Z01S01_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}"),
-            new WallClimbModifier()),
+            new WallClimbModifier(90f)),
         new LevelObject("climbableWall-oliveWither-2",
             new SceneLoader("D02Z01S06_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}"),
             new WallClimbModifier(
@@ -665,7 +666,7 @@ public class LevelFrameworkExtended : BlasMod
                 new Vector2(-0.109f, 0f))),
         new LevelObject("climbableWall-peaks",
             new SceneLoader("D02Z02S01_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{2}"),
-            new WallClimbModifier()),
+            new WallClimbModifier(90f)),
         new LevelObject("climbableWall-duskMountains",
             new SceneLoader("D03Z01S02_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}"),
             new WallClimbModifier()),
@@ -684,7 +685,7 @@ public class LevelFrameworkExtended : BlasMod
                 new Vector2(-0.052f, 0f))),
         new LevelObject("climbableWall-prison",
             new SceneLoader("D09BZ01S01_DECO", "MIDDLEGROUND/Cell 23/AfterPlayer/SideWalls/prision-spritesheet_56 (1)"),
-            new WallClimbModifier()),
+            new WallClimbModifier(90f)),
         new LevelObject("climbableWall-arena",
             new SceneLoader("D19Z01S05_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}"),
             new WallClimbModifier()),

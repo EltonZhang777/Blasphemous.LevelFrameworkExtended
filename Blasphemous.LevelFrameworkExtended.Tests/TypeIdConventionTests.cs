@@ -46,6 +46,9 @@ public class TypeIdConventionTests
     private static readonly Regex WallClimbModifierRegex = new(
         @"new\s+WallClimbModifier\s*\(",
         RegexOptions.CultureInvariant);
+    private static readonly Regex ArtRotationRegex = new(
+        @"new\s+WallClimbModifier\s*\(\s*-?[0-9.]+f\s*\)",
+        RegexOptions.CultureInvariant);
 
     // The climbable-wall family the wall-climb modifier is delivered for. Each id must keep a
     // WallClimbModifier: reverting one to a pass-through modifier must fail a normal test run, so this
@@ -63,6 +66,15 @@ public class TypeIdConventionTests
         "climbableWall-dawning",
         "climbableWall-prison",
         "climbableWall-arena"
+    ];
+
+    // The three source tiles authored horizontally (measured in game: 2.25 x 0.688, 2.0 x 0.938, and
+    // 2.0 x 0.938). Every other climbable wall is already tall and must keep its art upright.
+    private static readonly string[] RotatedClimbableWallIds =
+    [
+        "climbableWall-oliveWither-1",
+        "climbableWall-peaks",
+        "climbableWall-prison"
     ];
 
     private static readonly HashSet<string> KnownFamilies = new(StringComparer.Ordinal)
@@ -196,6 +208,55 @@ public class TypeIdConventionTests
                 violations.Add(
                     $"{id}: registration: expected a 'new WallClimbModifier(' argument but none was " +
                     $"found at {ModSourceDirectory}/{MainSourceFile}:{start + 1}");
+            }
+        }
+
+        Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
+    }
+
+    /// <summary>
+    /// Asserts that exactly the three horizontally authored climbable-wall tiles turn their art, so a
+    /// later edit cannot silently flatten one of them or turn a tile that is already upright.
+    /// </summary>
+    /// <remarks>
+    /// The three horizontal source tiles measure 2.25 x 0.688, 2.0 x 0.938 and 2.0 x 0.938 in game,
+    /// while the hitbox is about 1 wide by 2 tall and the other six tiles are already tall. Like the
+    /// registration check, this is deliberately not gated on <c>BFLE_ID_AUDIT</c>.
+    /// </remarks>
+    [Fact]
+    public void OnlyTheHorizontalClimbableWallTilesRotateTheirArt()
+    {
+        string? root = FindRepositoryRoot(AppContext.BaseDirectory);
+        Assert.True(
+            root != null,
+            "The climbable-wall rotation audit could not find the repository root. It walks up from " +
+            $"'{AppContext.BaseDirectory}' looking for {ModSourceDirectory}/{MainSourceFile}.");
+        if (root == null)
+        {
+            return;
+        }
+
+        string path = Path.Combine(root, ModSourceDirectory, MainSourceFile);
+        string[] lines = File.ReadAllLines(path);
+        List<string> violations = [];
+
+        foreach (string id in ClimbableWallIds)
+        {
+            int start = FindLine(lines, $"new LevelObject(\"{id}\"");
+            if (start < 0)
+            {
+                violations.Add($"{id}: registration: no 'new LevelObject(\"{id}\", ...)' registration");
+                continue;
+            }
+
+            bool rotated = ArtRotationRegex.IsMatch(ReadRegistrationBlock(lines, start));
+            bool expected = RotatedClimbableWallIds.Contains(id);
+            if (rotated != expected)
+            {
+                string wanted = expected ? "an art rotation" : "no art rotation";
+                violations.Add(
+                    $"{id}: registration: expected {wanted} in {ModSourceDirectory}/{MainSourceFile}:" +
+                    $"{start + 1}");
             }
         }
 
