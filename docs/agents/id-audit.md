@@ -12,7 +12,7 @@ The audit also cannot make the decision a rename needs. It can detect that two i
 
 ## The ungated registration check
 
-One check in the same file is not gated on `BFLE_ID_AUDIT`: `EveryClimbableWallRegistrationUsesParameterlessWallClimbModifier` asserts that each of the nine `climbableWall` registrations is built with a parameterless `WallClimbModifier`. That association is a shipped contract rather than an open spelling convention, so reverting one registration to the pass-through modifier must fail a normal test run. The check reads the same source file with the same repository-root lookup and adds no assembly reference.
+One check in the same file is not gated on `BFLE_ID_AUDIT`: `EveryClimbableWallRegistrationUsesWallClimbModifier` asserts that each of the nine `climbableWall` registrations is built with a `WallClimbModifier`, parameterless or configured with its own size and offset. That association is a shipped contract rather than an open spelling convention, so reverting one registration to the pass-through modifier must fail a normal test run. The check reads the same source file with the same repository-root lookup and adds no assembly reference.
 
 This is a deliberate exception to ADR 0007's statement that the audit does not run in CI and does not fail a build. The wall-climb spec requires this one association to be a normal-run gate; ADR 0007's advisory stance still governs every convention check above.
 
@@ -52,7 +52,7 @@ All three lists reach the registry through the same `OnRegisterServices` loop, s
 4. **Framework collision.** No id equals one of the ids Level Framework registers itself: `item-ground`, `item-shrine`, `chest-iron`, `chest-gold`, `chest-relic`, `platform-wood`, `platform-blood`, `spikes-wasteland`, `lantern`, `bell-iron`. The list is copied from the framework's `RegisterObjectCreator` calls (around lines 279-314 of the vendored `LevelFramework.cs`) and can drift: a stale copy can miss a newly added framework id or flag an id the framework has since removed, and it cannot distinguish the two.
 5. **Fixtures resolve.** Every `"type"` value in every `*.json` file under `test/` names a registered id or one of the ten framework ids, and every registered id is named by at least one fixture. The fixtures are read from the checkout, not from `bin/`: only one fixture is copied to the output directory.
 6. **Display name equals id.** For each `new NoModifier("…")`, `new CenteredColliderModifier("…")` and `new StaticMovingPlatformModifier("…")` whose name is a literal, the name equals the id of the nearest preceding non-comment `new LevelObject("<id>"` line. This is the check that would have caught the 70 registrations the naming spec corrects.
-7. **Climbable-wall association.** Each of the nine `climbableWall` registrations constructs `new WallClimbModifier()` with no arguments. Unlike the checks above, this one is not gated on `BFLE_ID_AUDIT`; see [The ungated registration check](#the-ungated-registration-check).
+7. **Climbable-wall association.** Each of the nine `climbableWall` registrations constructs a `WallClimbModifier`, parameterless or configured with its own size and offset. Unlike the checks above, this one is not gated on `BFLE_ID_AUDIT`; see [The ungated registration check](#the-ungated-registration-check).
 
 The region vocabulary is deliberately **not** a hard check. A region token is only knowable from the scene a creator loads, which is a judgement about where a family lives, so the audit does not infer one.
 

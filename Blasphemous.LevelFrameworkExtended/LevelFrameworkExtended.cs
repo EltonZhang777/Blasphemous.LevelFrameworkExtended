@@ -654,12 +654,15 @@ public class LevelFrameworkExtended : BlasMod
         #endregion Chest And Collectible
 
         #region WallClimber
+        // Each modifier takes its own hitbox; three are fitted in game to their art tile (issue #162).
         new LevelObject("climbableWall-oliveWither-1",
             new SceneLoader("D02Z01S01_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}"),
             new WallClimbModifier()),
         new LevelObject("climbableWall-oliveWither-2",
             new SceneLoader("D02Z01S06_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}"),
-            new WallClimbModifier()),
+            new WallClimbModifier(
+                new Vector2(0.466f, WallClimbModifier.DefaultHeight),
+                new Vector2(-0.109f, 0f))),
         new LevelObject("climbableWall-peaks",
             new SceneLoader("D02Z02S01_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{2}"),
             new WallClimbModifier()),
@@ -668,13 +671,17 @@ public class LevelFrameworkExtended : BlasMod
             new WallClimbModifier()),
         new LevelObject("climbableWall-duskMountains-2",
             new SceneLoader("D03Z01S03_DECO", "MIDDLEGROUND/AfterPlayer/Wallclimb/{0}"),
-            new WallClimbModifier()),
+            new WallClimbModifier(
+                new Vector2(0.238f, WallClimbModifier.DefaultHeight),
+                new Vector2(0.064f, 0f))),
         new LevelObject("climbableWall-cathedral",
             new SceneLoader("D04Z02S06_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}"),
             new WallClimbModifier()),
         new LevelObject("climbableWall-dawning",
             new SceneLoader("D08Z03S02_DECO", "MIDDLEGROUND/AfterPlayer/Gameplay/WallClimb/tree-metal-tower-spritesheet-remake_30"),
-            new WallClimbModifier()),
+            new WallClimbModifier(
+                new Vector2(0.373f, WallClimbModifier.DefaultHeight),
+                new Vector2(-0.052f, 0f))),
         new LevelObject("climbableWall-prison",
             new SceneLoader("D09BZ01S01_DECO", "MIDDLEGROUND/Cell 23/AfterPlayer/SideWalls/prision-spritesheet_56 (1)"),
             new WallClimbModifier()),

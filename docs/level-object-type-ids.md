@@ -44,7 +44,8 @@ This pattern is descriptive. It is not wired into the build, and no test or tool
 opt-in advisory audit at [docs/agents/id-audit.md](agents/id-audit.md) (`BFLE_ID_AUDIT=1`) reports ids
 that break the convention, but it is not a gate: it does not run in CI and it does not fail a build.
 One check in the same file is ungated: the nine `climbableWall` registrations must construct
-`new WallClimbModifier()`, so that association does fail a normal test run.
+a `WallClimbModifier`, parameterless or configured with its own size and offset, so that
+association does fail a normal test run.
 
 ### Casing is significant at runtime
 

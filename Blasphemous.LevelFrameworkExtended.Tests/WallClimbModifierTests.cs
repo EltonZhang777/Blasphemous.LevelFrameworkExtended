@@ -19,9 +19,9 @@ namespace Blasphemous.LevelFrameworkExtended.WallClimbModifierTests;
 /// </remarks>
 public class WallClimbModifierTests
 {
-    // The expected values are declared here and nowhere in production code, from the geometry the
-    // parent spec (#144) records for the shipped 1x2 navigation wall: size (1, 1.96875) and offset
-    // (0.5, -0.984375). A swap, a dropped assignment, or a shared default would fail an assertion.
+    // The expected values are declared here and nowhere in production code. The parameterless
+    // constructor carries the geometry measured from the game's navigation wall (issue #160). A swap,
+    // a dropped assignment, or a shared default would fail an assertion.
     private const float DefaultSizeX = 1f;
     private const float DefaultSizeY = 1.96875f;
     private const float DefaultOffsetX = 0.5f;

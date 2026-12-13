@@ -43,18 +43,15 @@ public class TypeIdConventionTests
     private static readonly Regex DisplayNameRegex = new(
         @"new\s+(?:NoModifier|CenteredColliderModifier|StaticMovingPlatformModifier)\s*\(\s*""([^""]*)""",
         RegexOptions.CultureInvariant);
-    private static readonly Regex ConstructorRegex = new(
-        @"new\s+([A-Za-z_][A-Za-z0-9_.]*)\s*\(",
-        RegexOptions.CultureInvariant);
-    private static readonly Regex ParameterlessWallClimbModifierRegex = new(
-        @"\Anew\s+WallClimbModifier\s*\(\s*\)",
+    private static readonly Regex WallClimbModifierRegex = new(
+        @"new\s+WallClimbModifier\s*\(",
         RegexOptions.CultureInvariant);
 
     // The climbable-wall family the wall-climb modifier is delivered for. Each id must keep a
-    // parameterless WallClimbModifier: reverting one to a pass-through modifier must fail a normal
-    // test run, so this list is asserted, not merely reported. A new climbable-wall registration is
-    // added here deliberately, so a future tuned hitbox can pass arguments without failing this
-    // audit by accident.
+    // WallClimbModifier: reverting one to a pass-through modifier must fail a normal test run, so this
+    // list is asserted, not merely reported. A new climbable-wall registration is added here
+    // deliberately. The modifier takes its own size and offset, so a registration tuned for its art
+    // passes those arguments and still satisfies this check.
     private static readonly string[] ClimbableWallIds =
     [
         "climbableWall-oliveWither-1",
@@ -156,15 +153,16 @@ public class TypeIdConventionTests
     }
 
     /// <summary>
-    /// Asserts that every climbable-wall registration installs a parameterless wall-climb modifier.
+    /// Asserts that every climbable-wall registration installs a wall-climb modifier.
     /// </summary>
     /// <remarks>
     /// This check is deliberately not gated on <c>BFLE_ID_AUDIT</c>: the association is a shipped
     /// contract, so reverting one registration to the pass-through modifier must fail a normal test
-    /// run. It reads source text only and adds no assembly reference.
+    /// run. It reads source text only and adds no assembly reference. Configured modifiers, which
+    /// carry their own size and offset, satisfy the check just like parameterless ones.
     /// </remarks>
     [Fact]
-    public void EveryClimbableWallRegistrationUsesParameterlessWallClimbModifier()
+    public void EveryClimbableWallRegistrationUsesWallClimbModifier()
     {
         string? root = FindRepositoryRoot(AppContext.BaseDirectory);
         Assert.True(
@@ -193,17 +191,11 @@ public class TypeIdConventionTests
             }
 
             string registration = ReadRegistrationBlock(lines, start);
-            MatchCollection constructors = ConstructorRegex.Matches(registration);
-            Match? modifier = constructors.Count > 0 ? constructors[constructors.Count - 1] : null;
-            if (modifier == null ||
-                !ParameterlessWallClimbModifierRegex.IsMatch(registration.Substring(modifier.Index)))
+            if (!WallClimbModifierRegex.IsMatch(registration))
             {
-                string found = modifier == null
-                    ? "no constructor"
-                    : $"new {modifier.Groups[1].Value}(";
                 violations.Add(
-                    $"{id}: registration: expected 'new WallClimbModifier()' but found " +
-                    $"'{found}' at {ModSourceDirectory}/{MainSourceFile}:{start + 1}");
+                    $"{id}: registration: expected a 'new WallClimbModifier(' argument but none was " +
+                    $"found at {ModSourceDirectory}/{MainSourceFile}:{start + 1}");
             }
         }
 
