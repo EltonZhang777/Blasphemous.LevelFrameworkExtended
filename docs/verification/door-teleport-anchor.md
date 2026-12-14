@@ -58,8 +58,29 @@ The first in-game session then showed the two teleporting doors failing: enterin
 
 The same session found the wasteland rock platform at x = -44 redundant: its type loaded the `churches-field-spritesheet-improved_0` sub-sprite that the pre-existing `platform-solid-wasteland-floor` already renders from `D01Z03S01_DECO`. The product owner therefore removed `platform-droppable-wasteland-rock` from the registry, its test row and its audit fixture, and dropped the in-game instance. The registry total fell from 305 to 304 (inline list 253 to 252, `platform` 135 to 134); the audit re-run at `eb46d9a` reported 304 ids and 0 violations. The remaining fixture in the profile is 4770 bytes, SHA-256 `2628186D34845A03439CCA3B6B7CD990A2D618A769A0FD92659A1A073365D3FB`.
 
+## Same-level doors and the black screen
+
+The retest at y = 8 still blacked the screen, so the session log in the development copy
+(`BepInEx\LogOutput.log`) was read together with the decompiled base game. Both trial doors
+target `target_scene = D08Z01S01`, the level they stand in. The log shows a `Door has been
+activated` trace for each of them (lines 653 and 739) followed by no `LevelManager: Load and
+activate level` line; the session only continued through the cheat console `load d08z01s01`.
+Every later activation in the log belongs to a vanilla door and is followed by a level load.
+
+`Door.EnterDoor` fades to black and `Door.OnDoorActivated` hands the travel to
+`SpawnManager.SpawnFromDoor`. When the target level equals `LevelManager.currentLevel.LevelName`,
+`SpawnManager.SpawnPlayer` takes the in-place branch and calls `SpawnPlayerOnLevelLoad(false)`,
+which only repositions the existing penitent. The fade back in, the `DOOR` input unlock and the
+restoration of the penitent's sprite, damage area, colliders, physics and shadow live only in
+`LevelManager.LoadAndActivateLevel`, which a same-level target never reaches. The door
+configuration was correct; the base game simply does not finish this arrival.
+
+`DoorSameLevelTeleportPatch` (commit `f8aca94`) adds that missing tail for same-level targets
+only, as described in `docs/door-teleport-anchor.md`. Cross-level behaviour is unchanged. The two
+doors therefore stay where they are and need one more run with the rebuilt mod.
+
 ## Status
 
 - Automated and static acceptance: pass. The door tests, the registry audit (304 ids, 0 violations, re-run at `eb46d9a`), the Release build, the whitespace/style format checks and the CRLF check were run on the integration branch.
-- In-game acceptance: pending, scheduled as a single session on the fixture above. It covers the A/B round trip (landing x, facing and offset), the door art sorting, and the inert fallback with its log line.
+- In-game acceptance: pending, scheduled as a single session on the fixture above. It covers the A/B round trip (landing x, facing and offset), the door art sorting, and the inert fallback with its log line. The same-level arrival now depends on `DoorSameLevelTeleportPatch`, so the retest must run with a build that contains `f8aca94`.
 - Unverified by design: cross-scene arrival. No vanilla door in `D01Z02S01` has a non-empty `identificativeName`, and this fixture cannot create a destination door in another scene within one edit, so the cross-scene part of `target_scene` stays unverified until a real vanilla anchor name is known. The A/B round trip is therefore recorded as evidence for name resolution, teleport, facing and offset, not for cross-scene loading.
