@@ -33,7 +33,7 @@ Doors:
 - `verify-door-return` at x = -100: `target_scene = D08Z01S01`, `target_door = verify-door-teleport`, `exit_orientation = left`, offsets (-2, 0).
 - `verify-door-inert` at x = -96: no `exit_orientation`, so the fallback must keep it in place, inert, and log the type id, the instance id and the missing key.
 
-Walking order, ground objects at y = 8.5 and decorations at y = 10, 4 units apart on the `D08Z01S01` floor (solid from x = -113 to -5 at y = 8):
+Walking order, 4 units apart on the `D08Z01S01` floor (solid from x = -113 to -5 at y = 8). The table keeps the original heights, y = 8.5 for ground objects and y = 10 for decorations; the run fixture later moved every test object to y = 20 (see below), keeping x, ids, types and properties unchanged.
 
 | x | Ticket | Object |
 | --- | --- | --- |
@@ -51,7 +51,9 @@ Walking order, ground objects at y = 8.5 and decorations at y = 10, 4 units apar
 
 The profile fixture that this run overwrites is backed up at `%TEMP%\lostdreams-145-fixture-backup-20261212-135742\D08Z01S01.json` (546 bytes, SHA-256 `326A729C2431FF06726FF155E97191E5449E4B92698CB4ABC850459C54C035F4`); the run sheet at `tmp/issue-145-in-game/RUNSHEET.md` carries the restore command.
 
-The in-game run itself uses the profile copy merged with the wallclimb ticket's three walls: 5003 bytes, SHA-256 `92ADE61D001C97C5389C074F5AC3D19D5668EBCCE8852F86CED8C934BC10E35E`. The batch orchestrator composed it by reserializing the file (indentation and blank-line normalization) and replacing the three wallclimb `type` values; the 21 additions above keep their field values, their coordinates and their door properties unchanged. The three extra entries are `wallclimb-v1`, `wallclimb-v2` and `wallclimb-v3` at x = -112, -20 and -14, y = 10.5; they belong to the wallclimb ticket and are out of scope for #154 to #158.
+The in-game run itself uses the profile copy merged with the wallclimb ticket's three walls. The batch orchestrator composed it by reserializing the file (indentation and blank-line normalization) and replacing the three wallclimb `type` values; the 21 additions above keep their field values, their coordinates and their door properties unchanged. The three extra entries are `wallclimb-v1`, `wallclimb-v2` and `wallclimb-v3` at x = -112, -20 and -14, y = 10.5; they belong to the wallclimb ticket and are out of scope for #154 to #158. That merged file was 5003 bytes, SHA-256 `92ADE61D001C97C5389C074F5AC3D19D5668EBCCE8852F86CED8C934BC10E35E`.
+
+On 2026-12-14 the user asked for every test object to be moved to y = 20 because the original heights made testing inconvenient. All 21 additions were rewritten in place: only `position.y` changed, to 20; ids, types, x, z, door properties and the order of the additions are untouched, and the three wallclimb walls stayed at y = 10.5. The fixture now in the profile is 4968 bytes, SHA-256 `0BC629AE573C3D2CD9960ABA27EB43F4863E1F5E70701CD7BC7281E7D50C2D2C`; the pre-move copy is at `%TEMP%\lostdreams-145-fixture-y20-20261214-181631\profile-D08Z01S01.json`. The move changes only the height at which the acceptance criteria are observed, not what they assert.
 
 ## Status
 
