@@ -2,7 +2,7 @@
 
 适用范围：#147 为玻璃罩开关与拉杆绑定 `flag_changed_on_trigger` 的运行时手工验证。
 
-**本页是空白运行表，不是报告。** 下列十四个项目都尚未执行，仓库中也没有针对本功能的实机运行记录；执行者每完成一项，把观察写进该项目的「记录」栏，并在文末判定表登记。
+**本页最初是空白运行表。** 目前只有阶段 A（玻璃罩开关的第 1–6 项）做过一次实机运行，结果记在文末「实机记录：阶段 A」一节的判定表里；第 7–14 项（拉杆与存档读档）仍未执行。执行者每完成一项，把观察写进该项目的「记录」栏，并在文末判定表登记。
 
 ## 运行前提
 
@@ -139,12 +139,12 @@
 
 | 项目 | 判定（通过 / 失败 / 未执行） | 证据 | 构建 hash |
 | --- | --- | --- | --- |
-| 1 |  |  |  |
-| 2 |  |  |  |
-| 3 |  |  |  |
-| 4 |  |  |  |
-| 5 |  |  |  |
-| 6 |  |  |  |
+| 1 | 通过 | 破碎一次；切房间与回主菜单重进后仍保持已破碎；该 id 无任何日志行；本项未配置旗标 | `EDDCD158` |
+| 2 | 通过 | 破碎后 `SW146_GLASS_FLAG` 写为 true（日志 1173–1174 行）；重进场景后该开关上方观察平台出现 | `EDDCD158` |
+| 3 | 部分通过 | 已破碎状态跨切房间与回主菜单重进保持，日志中无把本项旗标写回 false 的行；保存→退出→读档未执行 | `EDDCD158` |
+| 4 | 通过 | 每次载入恰好一条 `EmptyValue` 警告，该 id 无错误行，无旗标写入，开关上方无平台（本项未配置旗标） | `EDDCD158` |
+| 5 | 未执行 | 正常路径已验证（破碎写 true，日志 981–982 行，平台出现）；「已破碎 + 旗标 false」的存档无法构造 | `EDDCD158` |
+| 6 | 部分通过 | 两个开关的旗标分别在各自破碎时写为 true（日志 977–978、1450–1451 行），互不影响；保存/读档未执行 | `EDDCD158` |
 | 7 |  |  |  |
 | 8 |  |  |  |
 | 9 |  |  |  |
@@ -153,3 +153,23 @@
 | 12 |  |  |  |
 | 13 |  |  |  |
 | 14 |  |  |  |
+
+以上已填的六行来自第一次实机运行（阶段 A），构建与证据见下节；其余八行仍未执行。
+
+## 实机记录：阶段 A（玻璃罩开关，2026-12-14）
+
+- 构建：`verify/batch-1` 分支 `4d6063bf21f9a05951340d0cc9e6849b47f9adac`，插件 142848 bytes，SHA-256 `EDDCD15805358FB9E090C944FA3F72AF168FA2FC5815C55C6EA6A025B8E777A6E`，部署在开发副本的 `Modding\plugins\LevelFrameworkExtended.dll`（写入时间 2026-12-14 19:07:37）。
+- 夹具：`Modding\levels\Level Framework Extended\D08Z01S02.json`，1997 bytes，SHA-256 `F505371EE421834E6B34DBB360FA1A6C887B8319EE0287D96D8E5DFC30CAE644`。十条 additions：六个 `trap-glassSwitchBulb` 位于 `y = 73`、`x = -27 / -23 / -19 / -15 / -11 / -4`，id 依次为 `sw146-1-plain`、`sw146-2-flag`、`sw146-4-empty`、`sw146-5-repair`、`sw146-6-pair-a`、`sw146-6-pair-b`；四个 `platform-solid-brotherhood-1` 位于 `y = 80`，`condition` 分别为 `flag:SW146_GLASS_FLAG`、`flag:SW146_GLASS_REPAIR`、`flag:SW146_GLASS_PAIR_A`、`flag:SW146_GLASS_PAIR_B`。第 1、3 个开关（`x = -27`、`x = -19`）按设计没有对应平台：前者不配置属性，后者是空值。
+- 日志：开发副本的 `BepInEx\LogOutput.log`，155091 bytes，末次写入 2026-12-14 19:11:25。
+- 行为：六个玻璃罩都可以被挥砍打碎；打碎后无论切换房间还是退回主菜单再进入，都保持已破碎状态，且不会再次触发破碎效果。
+- 写旗：`SW146_GLASS_FLAG`、`SW146_GLASS_REPAIR`、`SW146_GLASS_PAIR_A`、`SW146_GLASS_PAIR_B` 各自在对应开关被打碎时写为 true，日志中分别为 1173–1174、981–982、977–978、1450–1451 行的 `[TRACE][EVENTS] Flag <id> has been set to TRUE`。空值开关与无属性开关没有任何旗标写入。
+- 诊断：`sw146-4-empty` 在每次载入 D08Z01S02 时恰好产生一条警告（日志 930、1048、1146、1247 行，原文 `sw146-4-empty: properties[0]: 'flag_changed_on_trigger' has an empty value`），没有任何错误行；其余五个开关完全没有该 id 的日志行。
+- 平台观察：配置了旗标的四个开关，其上方 `y = 80` 的平台在该开关被打碎并离开、重新进入场景后才出现；同一场景内未被打碎的开关上方不出现平台。第 1、3 个开关上方始终没有平台，符合夹具设计。
+- 异常：日志中的 `NullReferenceException` 全部来自原版 `Gameplay.GameControllers.Penitent.Abilities.SoftLanding.AttackDamageableEntities`，没有任何一段堆栈包含 `Level Framework Extended` 的帧。
+- 说明：`[TRACE][EVENTS]` 行由该测试安装内的跟踪组件输出，不是 `Level Framework Extended` 自己的诊断；本 mod 的日志仍然只报告 properties 诊断。旗标为真的最终判据是平台上是否出现。
+
+## 条件求值时机（框架既有行为）
+
+`level` 的 additions 只在关卡预载时按条件过滤一次：`Blasphemous.Framework.Levels/LevelFramework.cs` 的 `OnLevelPreloaded`（第 80–93 行）调用 `AddObjects`，后者在第 136 行用 `CheckCondition` 过滤；`CheckCondition`（第 196–210 行）就在这一刻读取 `Core.Events.GetFlag`。
+
+因此，旗标如果在本次载入之后才被写成 true，当时被过滤掉的 addition 不会被补建，已经建出的对象也不会重新判断条件。要看到 `condition: flag:` 的平台随开关出现，必须离开并重进场景或读档。这是框架的既有设计，不是本 spec 的缺陷；「写旗立刻改变场景」需要另一个能力，不在本表范围内。
