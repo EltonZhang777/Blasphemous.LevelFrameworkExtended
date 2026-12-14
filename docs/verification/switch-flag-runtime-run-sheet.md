@@ -167,6 +167,7 @@
 - 平台观察：配置了旗标的四个开关，其上方 `y = 80` 的平台在该开关被打碎并离开、重新进入场景后才出现；同一场景内未被打碎的开关上方不出现平台。第 1、3 个开关上方始终没有平台，符合夹具设计。
 - 异常：日志中的 `NullReferenceException` 全部来自原版 `Gameplay.GameControllers.Penitent.Abilities.SoftLanding.AttackDamageableEntities`，没有任何一段堆栈包含 `Level Framework Extended` 的帧。
 - 说明：`[TRACE][EVENTS]` 行由该测试安装内的跟踪组件输出，不是 `Level Framework Extended` 自己的诊断；本 mod 的日志仍然只报告 properties 诊断。旗标为真的最终判据是平台上是否出现。
+- 已知边界：带条件的 addition 只在关卡载入时判断一次，写旗之后不会补建或重新判断，因此平台要离开重进场景或读档才刷新。该结论也作为 `Known limitation` 写进了 #146 的 spec（见下一节的行号与原因）。
 
 ## 条件求值时机（框架既有行为）
 
