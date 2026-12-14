@@ -37,21 +37,39 @@ public class TypeIdConventionTests
         @"new\s+(?:NoModifier|CenteredColliderModifier|StaticMovingPlatformModifier|LeverModifier|GlassSwitchModifier)\s*\(\s*""([^""]*)""",
         RegexOptions.CultureInvariant);
 
-    // The ids ticket #165 deleted from the creator sources; docs/registration-audit.md records the
-    // per-id evidence. None of them could work as a distinct creator, so none may come back:
-    // collectible -- Level Framework already provides the ground collectible as item-ground;
-    // sprite-albero-stone -- its path resolved to decoration the shop scene already places;
-    // enemy-EN10 / enemy-EN18 -- the same spawners as the live enemy-headThrower / enemy-reekLeader;
-    // enemy-EV05 -- the exploding HeadThrower variant, not a distinct enemy identity.
-    // This is the #165 deletion set only: ids added or removed by other specs are out of scope,
-    // because this list is a record of that cleanup, not a census of the registry.
-    private static readonly HashSet<string> DeletedTypeIds = new(StringComparer.Ordinal)
+    // Ids removed from the creator sources, with the reason each one is gone. Two different cleanups
+    // put them here, and the message names which one, because "ticket #165 deleted it" would be
+    // wrong for the last entry.
+    //
+    // Ticket #165 proved these could not work as a distinct creator, so none may come back:
+    //   collectible -- Level Framework already provides the ground collectible as item-ground;
+    //   sprite-albero-stone -- its path resolved to decoration the shop scene already places;
+    //   enemy-EN10 / enemy-EN18 -- the same spawners as the live enemy-headThrower / enemy-reekLeader;
+    //   enemy-EV05 -- the exploding HeadThrower variant, not a distinct enemy identity.
+    //
+    // The lostdreams live review deleted this one for a different reason, and it is not a judgement
+    // that the registration was broken: the platform is an art duplicate of an id that already
+    // exists, so the product owner dropped it. It may not be resurrected either.
+    //
+    // This list records those two cleanups. It is not a census of the registry: ids added or removed
+    // by other specs are out of scope.
+    private static readonly Dictionary<string, string> DeletedTypeIds = new(StringComparer.Ordinal)
     {
-        "collectible",
-        "sprite-albero-stone",
-        "enemy-EN10",
-        "enemy-EN18",
-        "enemy-EV05"
+        ["collectible"] =
+            "removed by ticket #165 because Level Framework already provides item-ground",
+        ["sprite-albero-stone"] =
+            "removed by ticket #165 because its path resolved to decoration the shop scene places",
+        ["enemy-EN10"] =
+            "removed by ticket #165 because it named the same spawner as the live enemy-headThrower",
+        ["enemy-EN18"] =
+            "removed by ticket #165 because it named the same spawner as the live enemy-reekLeader",
+        ["enemy-EV05"] =
+            "removed by ticket #165 because it named the exploding HeadThrower variant, not a " +
+            "distinct enemy identity",
+        ["platform-droppable-wasteland-rock"] =
+            "removed by the lostdreams live review because it loads the same " +
+            "churches-field-spritesheet-improved_0 sub-sprite as platform-solid-wasteland-floor, " +
+            "so the product owner dropped it as an art duplicate"
     };
 
     private readonly ITestOutputHelper _output;
@@ -234,17 +252,17 @@ public class TypeIdConventionTests
         }
     }
 
-    // Ticket #165 removed the ids in DeletedTypeIds. A registration that reappears is the deletion
-    // being undone, so the audit names the id and the line it moved back to.
+    // The ids in DeletedTypeIds were removed on purpose. A registration that reappears is a deletion
+    // being undone, so the audit names the id, why it went, and the line it moved back to.
     private static void CheckDeletedCreatorIds(List<RegisteredId> registered, List<string> violations)
     {
         foreach (RegisteredId entry in registered)
         {
-            if (DeletedTypeIds.Contains(entry.Id))
+            if (DeletedTypeIds.TryGetValue(entry.Id, out string? reason))
             {
                 violations.Add(
-                    $"{entry.Id}: deleted id: ticket #165 removed this id and no creator may register " +
-                    $"it again ({entry.Source}:{entry.Line})");
+                    $"{entry.Id}: deleted id: {reason}; no creator may register it again " +
+                    $"({entry.Source}:{entry.Line})");
             }
         }
     }
@@ -283,13 +301,12 @@ public class TypeIdConventionTests
         foreach (FixtureType fixtureType in fixtureTypes)
         {
             namedIds.Add(fixtureType.Type);
-            if (DeletedTypeIds.Contains(fixtureType.Type))
+            if (DeletedTypeIds.TryGetValue(fixtureType.Type, out string? deletedReason))
             {
                 // The specific message replaces the generic "neither registered nor provided" one:
                 // this id is not merely missing from the registry, it was deliberately deleted.
                 violations.Add(
-                    $"{fixtureType.Type}: deleted id: {fixtureType.Source} names an id ticket #165 " +
-                    "removed from the registry");
+                    $"{fixtureType.Type}: deleted id: {fixtureType.Source} names an id {deletedReason}");
             }
             else if (!registeredIds.Contains(fixtureType.Type) && !KnownTypeIds.FrameworkTypeIds.Contains(fixtureType.Type))
             {
