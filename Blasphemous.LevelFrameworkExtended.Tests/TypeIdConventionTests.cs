@@ -47,7 +47,7 @@ public class TypeIdConventionTests
         @"new\s+WallClimbModifier\s*\(",
         RegexOptions.CultureInvariant);
     private static readonly Regex ArtRotationRegex = new(
-        @"new\s+WallClimbModifier\s*\(\s*-?[0-9.]+f\s*\)",
+        @"new\s+WallClimbModifier\s*\((?:[^;]*,\s*)?-?[0-9.]+f\s*\)",
         RegexOptions.CultureInvariant);
 
     // The climbable-wall family the wall-climb modifier is delivered for. Each id must keep a

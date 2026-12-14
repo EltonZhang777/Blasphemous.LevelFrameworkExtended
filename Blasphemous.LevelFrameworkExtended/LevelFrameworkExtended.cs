@@ -655,37 +655,48 @@ public class LevelFrameworkExtended : BlasMod
 
         #region WallClimber
         // Each modifier takes its own hitbox; three are fitted in game to their art tile (issue #162)
-        // and three turn their horizontal art upright (issue #172).
+        // and three turn their horizontal art upright, with the hitbox fitted to the face the player
+        // climbs (issue #172). Sizes and offsets are written through object initializers because the
+        // reference-assembly stubs of the test project throw from the Vector2(float, float) constructor.
         new LevelObject("climbableWall-oliveWither-1",
             new SceneLoader("D02Z01S01_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}"),
-            new WallClimbModifier(90f)),
+            new WallClimbModifier(
+                new Vector2 { x = 0.379f, y = 2.010f },
+                new Vector2 { x = 0.533f, y = -0.959f },
+                90f)),
         new LevelObject("climbableWall-oliveWither-2",
             new SceneLoader("D02Z01S06_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}"),
             new WallClimbModifier(
-                new Vector2(0.466f, WallClimbModifier.DefaultHeight),
-                new Vector2(-0.109f, 0f))),
+                new Vector2 { x = 0.466f, y = WallClimbModifier.DefaultHeight },
+                new Vector2 { x = -0.109f, y = 0f })),
         new LevelObject("climbableWall-peaks",
             new SceneLoader("D02Z02S01_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{2}"),
-            new WallClimbModifier(90f)),
+            new WallClimbModifier(
+                new Vector2 { x = 0.379f, y = 2.041f },
+                new Vector2 { x = 0.462f, y = -0.964f },
+                90f)),
         new LevelObject("climbableWall-duskMountains",
             new SceneLoader("D03Z01S02_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}"),
             new WallClimbModifier()),
         new LevelObject("climbableWall-duskMountains-2",
             new SceneLoader("D03Z01S03_DECO", "MIDDLEGROUND/AfterPlayer/Wallclimb/{0}"),
             new WallClimbModifier(
-                new Vector2(0.238f, WallClimbModifier.DefaultHeight),
-                new Vector2(0.064f, 0f))),
+                new Vector2 { x = 0.238f, y = WallClimbModifier.DefaultHeight },
+                new Vector2 { x = 0.064f, y = 0f })),
         new LevelObject("climbableWall-cathedral",
             new SceneLoader("D04Z02S06_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}"),
             new WallClimbModifier()),
         new LevelObject("climbableWall-dawning",
             new SceneLoader("D08Z03S02_DECO", "MIDDLEGROUND/AfterPlayer/Gameplay/WallClimb/tree-metal-tower-spritesheet-remake_30"),
             new WallClimbModifier(
-                new Vector2(0.373f, WallClimbModifier.DefaultHeight),
-                new Vector2(-0.052f, 0f))),
+                new Vector2 { x = 0.373f, y = WallClimbModifier.DefaultHeight },
+                new Vector2 { x = -0.052f, y = 0f })),
         new LevelObject("climbableWall-prison",
             new SceneLoader("D09BZ01S01_DECO", "MIDDLEGROUND/Cell 23/AfterPlayer/SideWalls/prision-spritesheet_56 (1)"),
-            new WallClimbModifier(90f)),
+            new WallClimbModifier(
+                new Vector2 { x = 0.441f, y = 2.318f },
+                new Vector2 { x = 0.369f, y = -0.979f },
+                90f)),
         new LevelObject("climbableWall-arena",
             new SceneLoader("D19Z01S05_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}"),
             new WallClimbModifier()),
@@ -865,4 +876,3 @@ public class LevelFrameworkExtended : BlasMod
         EnemySpawnActivator.Ensure();
     }
 }
-
