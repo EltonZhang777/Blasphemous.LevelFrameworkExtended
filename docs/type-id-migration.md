@@ -707,10 +707,13 @@ placed instance are untouched.
 The registry holds 286 ids after this release, and the family table on the convention page describes
 the result.
 
-The registry holds **313** ids once the registration-repair batch (#163) closes, which ran last: it
-deleted `collectible` and `sprite-albero-stone` and kept every other id, while the lostdreams root added
-nineteen ids before the batch closed. The [registration audit](registration-audit.md) records what the
-batch found, row by row, including the eleven registrations that could not be confirmed.
+The registry holds **312** ids once the registration-repair batch (#163) closes, which ran last: it
+deleted `collectible` and `sprite-albero-stone` and kept every other id, while the switch-flag-binding
+root added ten ids and the lostdreams root added nineteen before the batch closed — one of those
+nineteen, `platform-droppable-wasteland-rock`, the in-game review then dropped because it loads the same
+`churches-field-spritesheet-improved_0` sub-sprite as `platform-solid-wasteland-floor`. The
+[registration audit](registration-audit.md) records what the batch found, row by row, including the five
+registrations the audit could not confirm.
 
 
 ### Renamed after this release
