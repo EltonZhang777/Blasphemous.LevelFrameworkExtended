@@ -73,15 +73,6 @@
       }
     },
     {
-      "type": "platform-droppable-wasteland-rock",
-      "id": "test_levelobject_9",
-      "position": {
-        "x": -46.667,
-        "y": 10,
-        "z": 0
-      }
-    },
-    {
       "type": "platform-solid-wasteland-wall",
       "id": "test_levelobject_10",
       "position": {

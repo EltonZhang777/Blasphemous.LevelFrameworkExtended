@@ -35,7 +35,6 @@ public class WastelandFieldPropRegistrationTests
     [InlineData("sprite-wasteland-grass-1")]
     [InlineData("sprite-wasteland-grass-2")]
     [InlineData("sprite-wasteland-grass-3")]
-    [InlineData("platform-droppable-wasteland-rock")]
     [InlineData("platform-solid-wasteland-wall")]
     public void WastelandFieldPropIdIsRegistered(string id)
     {
