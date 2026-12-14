@@ -5,9 +5,13 @@ unconfirmed. It covers every one of them with a verdict, and the deletions the b
 
 The batch ran last, after the switch-flag-binding root and the lostdreams root were merged, because both
 of them move the registry. The count below is measured at that merged tip — `cdbb2f7`, which includes
-the switch placement-identity fix — and not carried over from an earlier estimate: the registry holds
-**313 registered ids**, the id audit there reports `313 registered ids across 12 families; 0
-violation(s)`, and ticket #169 ran last and owns that number.
+the switch placement-identity fix — and not carried over from an earlier estimate: the registry held
+**313 registered ids** there, the id audit reported `313 registered ids across 12 families; 0
+violation(s)`, and ticket #169 ran last and owned that number. The in-game review of the lostdreams root
+then dropped `platform-droppable-wasteland-rock`, a migrated platform that loads the same
+`churches-field-spritesheet-improved_0` sub-sprite as the pre-existing
+`platform-solid-wasteland-floor`, so the registry this batch leaves behind holds **312** ids and the id
+audit reports `312 registered ids across 12 families; 0 violation(s)`.
 
 Ticket #170 then repaired the five registrations the audit had proved were load defects, and settled the
 sixth as a decoration; the verdicts below are the ones after that repair, so the table is final.
@@ -97,8 +101,9 @@ with them.
 as commented-out lines under those spellings before this batch, so they had never counted in the
 registry; only `collectible` and `sprite-albero-stone` were live creators. That is why the count falls
 by two and not by five: 286 at the previous release, minus these two, plus ten from the switch root and
-nineteen from the lostdreams root, is the **313** this batch ends on. A future audit that subtracts all
-five deletions lands three short.
+eighteen that survive from the lostdreams root, is the **312** this batch ends on. A future audit that
+subtracts all five deletions lands three short, and one that keeps all nineteen migrations lands one
+over.
 
 ## The six rows #170 settled
 

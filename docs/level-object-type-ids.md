@@ -4,9 +4,10 @@ This page states the naming convention for the `type` ids registered by this mod
 registry as it stands at the commit this page was written against. The convention is a community
 guideline, not an enforced grammar: nothing in this repository validates a type id.
 
-The registry holds **313 registered creators**, and all 313 satisfy the pattern below. The number is
+The registry holds **312 registered creators**, and all 312 satisfy the pattern below. The number is
 final for this batch: the registration-repair batch (#163) ran last and deleted the redundant entries,
-and the [registration audit](registration-audit.md) records what it found. The page is a snapshot, not a
+the LostDreams migration review dropped one duplicate afterwards, and the
+[registration audit](registration-audit.md) records what #163 found. The page is a snapshot, not a
 permanent record: it describes the registry it has, and it is regenerated when the registry moves.
 
 The decision record is [ADR 0007](adr/0007-object-creator-id-convention.md), which settles the family
@@ -60,7 +61,7 @@ Two consequences follow, and both are recommendations rather than rules:
   that id does not exist, the addition is skipped without a log line, and the scene loads with the
   object missing.
 
-After the second naming pass, no two of the 313 ids differ only in casing.
+After the second naming pass, no two of the 312 ids differ only in casing.
 
 ### The display name equals the id
 
@@ -81,12 +82,12 @@ change is not something an editor has to act on.
 ## Family vocabulary
 
 The family segment is open. The values below are the ones this mod uses, with the population of each
-measured on the registry at this commit; they sum to 313. A new family is allowed when it is genuinely
+measured on the registry at this commit; they sum to 312. A new family is allowed when it is genuinely
 a new scene role, and it is added to this table when it is introduced.
 
 | Family | Count | Scene role |
 | --- | --- | --- |
-| `platform` | 135 | A standable surface, solid or droppable |
+| `platform` | 133 | A standable surface, solid or droppable |
 | `enemy` | 51 | A spawner: one living enemy instantiated from a cloned vanilla spawn point |
 | `trap` | 35 | A level-logic hazard, trigger or damaging effect |
 | `sprite` | 23 | A decorative object with no collision and no interaction |
@@ -98,7 +99,7 @@ a new scene role, and it is added to this table when it is introduced.
 | `npc` | 3 | A scripted character placed as a scene object |
 | `empty` | 1 | A reserved literal, not a scene-role family (see below) |
 | `boss` | 1 | A boss encounter, spawned with its own fight trigger |
-| **total** | **313** | |
+| **total** | **312** | |
 
 **The family table is the spelling authority.** There is no rule deriving a token from grammar, and no
 rule that a family token is plural or singular as a class. `trap` is singular; `spikes` stays plural
@@ -319,13 +320,13 @@ child index, and both name the object that carries the `Lever` component rather 
 
 ## Conformance
 
-At this commit, **313 of 313 registered ids satisfy the pattern above.** The count is informational: it
+At this commit, **312 of 312 registered ids satisfy the pattern above.** The count is informational: it
 is not a gate, and nothing fails when it changes.
 
 The registry is fed from three places, all through the same `OnRegisterServices` loop, so all three
 are governed by this convention:
 
-- 261 ids from the inline creator list in `LevelFrameworkExtended.cs`
+- 260 ids from the inline creator list in `LevelFrameworkExtended.cs`
 - 51 `enemy-*` spawners from `Components/EnemySpawnObjects.cs`
 - 1 `boss` id from `Components/ElderBrotherObjects.cs`
 
@@ -337,11 +338,14 @@ The trap batch then added ten inline ids and deleted none: `trap-glassSwitchBulb
 new `trap-lever-*` variants and `trap-switch-convent-golden-multiple`. The inline list moved from 234
 to 244 and the registry from 286 to 296, with the two component sources again unchanged.
 
-The registration-repair batch (#163) closed the count. It deleted two inline ids — `collectible` and
-`sprite-albero-stone` — while the lostdreams root had added nineteen more (four `platform`, fourteen
-`sprite` and one `interactable`). The inline list is 261, the `enemy` and `boss` sources are unchanged,
-and the registry holds **313** ids. Ticket #169 ran last and audited them row by row; the
-[registration audit](registration-audit.md) is that record.
+The LostDreams migration (#145) then added nineteen inline ids — one door teleport anchor, two invisible
+colliders, two patio props, ten wasteland field props and four wasteland interior props — while the
+registration-repair batch (#163) deleted two inline ids, `collectible` and `sprite-albero-stone`. The
+review pass after the in-game run dropped one of the migrated ids, `platform-droppable-wasteland-rock`,
+because it loads the same `churches-field-spritesheet-improved_0` sub-sprite as the pre-existing
+`platform-solid-wasteland-floor`. The migration therefore leaves eighteen inline ids, the inline list
+is 260, the `enemy` and `boss` sources are unchanged, and the registry holds **312** ids. Ticket #169
+audited the #163 rows one by one; the [registration audit](registration-audit.md) is that record.
 
 Before the first convention pass (commit `8c26947a7a59147328bd24f6d4c1018abb7aa474`), the inline list
 held 238 ids and 41 of them already satisfied the pattern. The other 197 failed for reasons a reader of
@@ -359,7 +363,7 @@ The first convention pass (commit `8c26947a7a59147328bd24f6d4c1018abb7aa474`) re
 needs.
 
 Level Framework registers a handful of type ids of its own alongside this mod's, so an id that does
-not appear among the 313 can still be valid. Those framework ids are outside what this page counts,
+not appear among the 312 can still be valid. Those framework ids are outside what this page counts,
 and two of them are named below because they are the reason two of this mod's registrations went away.
 
 **Deleted by the first pass.** `Iron-Chest` duplicated the framework's own `chest-iron`, which has the

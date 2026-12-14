@@ -286,9 +286,6 @@ public class LevelFrameworkExtended : BlasMod
         new LevelObject("platform-blood-groupRegister",
             new BloodPlatformGraphTemplate(),
             new BloodPlatformGraphModifier()),
-        new LevelObject("platform-droppable-wasteland-rock",
-            new SceneLoader("D01Z03S06_DECO", "MIDDLEGROUND/AfterPlayer/Floor/churches-field-spritesheet-improved_0"),
-            new ColliderModifer("OneWayDown", UnityStructs.Vector2(4f, 1.4f), UnityStructs.Vector2(0f, -0.3f))),
         #endregion Droppable Platforms
 
         #region Solid Objects
@@ -959,4 +956,3 @@ public class LevelFrameworkExtended : BlasMod
         EnemySpawnActivator.Ensure();
     }
 }
-
