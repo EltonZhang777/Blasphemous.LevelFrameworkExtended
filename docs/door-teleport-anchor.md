@@ -75,3 +75,19 @@ On a failure the modifier logs an error that names the type id and the instance 
 - on the children named `Interactable` and `Interactor`, disables every `Collider2D` and every `Behaviour`.
 
 Every component and child lookup is null-checked, so a template change that removes one of those children does not turn the fallback into an exception. A successful configuration instead sets `identificativeName`, `targetScene`, `targetDoor`, `exitOrientation`, and the local spawn point described above.
+
+## Targets in the active level
+
+A door target may name the level that is already loaded. The base game does not finish that
+arrival on its own: `Door.EnterDoor` fades to black and `Door.OnDoorActivated` calls
+`SpawnManager.SpawnFromDoor`, which moves the penitent in place when the target level equals
+`LevelManager.currentLevel.LevelName`. Only `LevelManager.LoadAndActivateLevel` fades back in,
+clears the `DOOR` input blocker and un-hides the penitent, and a same-level target never loads a
+level. Left alone, the game therefore stays on a black screen without accepting input.
+
+`DoorSameLevelTeleportPatch` runs after `Door.OnDoorActivated` and performs that part of the
+arrival sequence for a same-level target only: it opens the destination door through
+`ExitFromThisDoor`, restores the penitent's sprite, damage area, colliders, physics and shadow,
+clears the `DOOR` input blocker, and fades back in with the same 0.6-second fade a level load
+uses. It logs the arrival, or a warning when the destination door does not resolve and the
+spawn fallback placed the penitent instead. Cross-level targets are untouched.
