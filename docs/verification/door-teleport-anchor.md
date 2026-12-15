@@ -79,8 +79,27 @@ configuration was correct; the base game simply does not finish this arrival.
 only, as described in `docs/door-teleport-anchor.md`. Cross-level behaviour is unchanged. The two
 doors therefore stay where they are and need one more run with the rebuilt mod.
 
-## Status
+## Second retest: the entered door held the penitent
 
+On 2026-12-15 the build containing `51a904a` was retested with both doors at y = 8. The log shows
+the patch running for both directions (`arrived at door ... in the current level.`), but the
+penitent faded in beside the door it had entered and that door no longer accepted interaction.
+
+The log for one entry reads `INPUT ... DOOR enabled`, `FADE enabled`, `INTERACTABLE enabled`,
+the fade completes, `Door has been activated.` and the arrival line follow, and only then
+`INPUT ... INTERACTABLE disabled`. The `INTERACTABLE` blocker is set by the entering animation's
+`INTERACTION_START` event and cleared by its `INTERACTION_END` event, so the source door is still
+`BeingUsed` after the arrival. While it is, `Door.OnUpdate` calls `PlayerReposition`, which writes
+the penitent to the source door's `interactorAnimator` position every frame and undoes the
+placement the patch performed. The same entry leaves `passingThrougDoor` true, so the `autoEnter`
+path of that door no longer fires in the same room.
+
+`c705fca` releases the source door in the postfix: it clears `BeingUsed` and the `INTERACTABLE`
+blocker immediately, and clears `passingThrougDoor` in a coroutine once the penitent has left the
+source door's trigger. The next retest uses the same fixture with the two doors moved to
+x = -70 and x = -50, and must run with a build that contains `c705fca`.
+
+## Status
 - Automated and static acceptance: pass. The door tests, the registry audit (304 ids, 0 violations, re-run at `eb46d9a`), the Release build, the whitespace/style format checks and the CRLF check were run on the integration branch.
-- In-game acceptance: pending, scheduled as a single session on the fixture above. It covers the A/B round trip (landing x, facing and offset), the door art sorting, and the inert fallback with its log line. The same-level arrival now depends on `DoorSameLevelTeleportPatch`, so the retest must run with a build that contains `f8aca94`.
+- In-game acceptance: pending. The first same-level retest at y = 8 (build containing `51a904a`) failed as described in "Second retest" below; it must be repeated on a build that contains `c705fca`. The session covers the A/B round trip (landing x, facing and offset), the door art sorting, and the inert fallback with its log line.
 - Unverified by design: cross-scene arrival. No vanilla door in `D01Z02S01` has a non-empty `identificativeName`, and this fixture cannot create a destination door in another scene within one edit, so the cross-scene part of `target_scene` stays unverified until a real vanilla anchor name is known. The A/B round trip is therefore recorded as evidence for name resolution, teleport, facing and offset, not for cross-scene loading.

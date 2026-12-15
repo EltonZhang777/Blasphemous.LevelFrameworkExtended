@@ -91,3 +91,21 @@ arrival sequence for a same-level target only: it opens the destination door thr
 clears the `DOOR` input blocker, and fades back in with the same 0.6-second fade a level load
 uses. It logs the arrival, or a warning when the destination door does not resolve and the
 spawn fallback placed the penitent instead. Cross-level targets are untouched.
+
+## Releasing the door that was entered
+
+A first in-game retest faded back in but left the penitent beside the door it had entered, and
+that door no longer accepted interaction. The entering animation keeps `Interactable.BeingUsed`
+true until its `INTERACTION_END` animation event fires, and the event arrives after the
+same-level patch has already placed the penitent. While it is true, `Door.OnUpdate` calls
+`PlayerReposition` every frame and writes the penitent back to the source door's
+`interactorAnimator` position. A level load removes that door before this matters; a same-level
+arrival leaves it in the room, so it pulls the penitent away from the destination. The entry also
+leaves `passingThrougDoor` true, which disables `autoEnter` on that door for the rest of the room.
+
+`DoorSameLevelTeleportPatch` now releases the source door when the arrival completes: it clears
+`BeingUsed` and the `INTERACTABLE` input blocker so `PlayerReposition` stops, then waits in a
+coroutine until the penitent has left the source door's trigger and clears `passingThrougDoor`,
+so the same door can be used again. Both members are private (`Interactable.BeingUsed` has a
+private setter, `Door.passingThrougDoor` is a private field) and are written through cached
+reflection handles.
