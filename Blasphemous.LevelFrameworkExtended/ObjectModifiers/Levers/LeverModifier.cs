@@ -63,18 +63,24 @@ internal sealed class LeverModifier : IModifier, IPropertiesContract
     }
 
     /// <summary>
-    /// Renames the lever, forces its mode, gives the clone a placement identity and, when the
-    /// properties declare a usable flag, attaches the component that mirrors its consumed state.
+    /// Renames the lever, forces its mode, detaches it from its source scene's automation, gives the
+    /// clone a placement identity and, when the properties declare a usable flag, attaches the
+    /// component that mirrors its consumed state.
     /// </summary>
     /// <remarks>
     /// The registration path activates the clone before this modifier runs, so <c>Awake</c> has
     /// already executed when the mode is assigned. That is early enough because nothing reads the
     /// field during initialisation: <c>Interactable.Awake</c> wires sensors and animation events,
     /// <c>Lever.Start</c> subscribes to the animator event, and <c>mode</c> is only consulted by
-    /// <c>CanBeConsumed</c> once the player interacts. Force the mode here rather than relying on the
-    /// source scene, whose serialised value cannot be read from the shipped assets. The write goes
-    /// through <see cref="LeverModeField"/> because <c>mode</c> is private in the shipped assembly
-    /// even though the GameLibs reference exposes it as a public field.
+    /// <c>CanBeConsumed</c> once the player interacts. The id decides the mode; the source scene does
+    /// not. The write goes through <see cref="LeverModeField"/> because <c>mode</c> is private in the
+    /// shipped assembly even though the GameLibs reference exposes it as a public field.
+    /// <para>
+    /// A clone can also inherit wiring that belongs to the scene it was loaded from.
+    /// <see cref="LeverAutomation"/> clears that scene's persistence suppression and destroys its
+    /// PlayMaker FSMs, so the placement keeps its own saved state and is not held down by another
+    /// room's elevator automation. The vanilla animation, sound and animators are left in place.
+    /// </para>
     /// </remarks>
     /// <param name="obj">The loaded object to modify.</param>
     /// <param name="data">The LevelEdit data for the object.</param>
@@ -98,6 +104,17 @@ internal sealed class LeverModifier : IModifier, IPropertiesContract
             ModLog.Warn(
                 $"{_name}: could not set {nameof(Lever)} mode; leaving the source value in place");
         }
+
+        // The D01Z05S25 levers serialise IgnorePersistence and own PlayMaker FSMs that hold them
+        // down according to that room's elevator flags. A clone must not keep either: without its
+        // own record it never restores, and with the FSMs it can never be pulled in another room.
+        if (!LeverAutomation.TryAllowPersistence(lever))
+        {
+            ModLog.Warn(
+                $"{_name}: could not clear the inherited persistence suppression; the placement will not keep its state");
+        }
+
+        LeverAutomation.RemoveInheritedAutomation(obj);
 
         SwitchFlagBindResult binding = SwitchFlagBinding.Bind(parsed);
         PropertiesDiagnosticLog.Report(data.id, binding.Diagnostics);

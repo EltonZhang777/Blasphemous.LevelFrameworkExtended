@@ -268,7 +268,7 @@ the lever mode it forces, and the flag family it belongs to.
 | `trap-glassSwitchBulb-actionable` (new) | `D05Z02S11_LOGIC` | `LOGIC/INTERACTABLES/ACT_SHOCK_RECEIVER` | — | one-shot glass |
 | `trap-lever` (preserved) | `D01Z05S02_LOGIC` | `LOGIC/INTERACTABLES/ACT_Lever` | `OneActivation` | one-shot lever |
 | `trap-lever-multiple` (new) | `D01Z05S02_LOGIC` | `LOGIC/INTERACTABLES/ACT_Lever` | `MultipleActivation` | multiple-activation lever |
-| `trap-lever-top` (new) | `D01Z05S25_LOGIC` | `LOGIC/INTERACTABLES/ACT_LeverTop` | `MultipleActivation` | multiple-activation lever |
+| `trap-lever-top` (new) | `D09Z01S02_LOGIC` | `LOGIC/INTERACTABLES/ACT_LeverTop` | `MultipleActivation` | multiple-activation lever |
 | `trap-lever-top-elevator` (new) | `D01Z05S25_LOGIC` | `LOGIC/INTERACTABLES/ACT_LeverTop` | `Elevator` | elevator lever |
 | `trap-lever-top-2` (new) | `D09Z01S10_LOGIC` | `LOGIC/INTERACTABLES/ACT_LeverTop2` | `MultipleActivation` | multiple-activation lever |
 | `trap-lever-bottom` (new) | `D09Z01S02_LOGIC` | `LOGIC/INTERACTABLES/ACT_LeverBottom` | `MultipleActivation` | multiple-activation lever |
@@ -293,10 +293,14 @@ other trap family, and a later glass-cover or lever object that does not extend 
 takes the region segment rule 2 requires. The `trap-switch-convent-golden` stem carries the `convent`
 token, and its `-multiple` variant keeps it.
 
-The **Lever mode** column is what the creator sets, not what the source object serialises. The shipped
-assets do not let a lever's `mode` be read back, so `LeverModifier` assigns `Lever.mode` after the
-clone is loaded: the id decides the behaviour, and a placement never inherits a mode from whichever
-scene its loader points at. Nothing in the game caches the field at initialisation — `Interactable.Awake`
+The **Lever mode** column is what the creator sets, and the id decides the behaviour. `LeverModifier`
+assigns `Lever.mode` after the clone is loaded; a placement never inherits the mode of whichever scene
+its loader points at. The exported source scenes show the serialised value as well, and the table
+follows it where it can: a row whose id promises `MultipleActivation` loads an instance that serialises
+that mode (for example `trap-lever-top` loads `D09Z01S02_LOGIC`'s `ACT_LeverTop`, not the elevator
+instance of the same name in `D01Z05S25_LOGIC`). `trap-lever-multiple`, `trap-lever-bottom-elevator`
+and `trap-switch-convent-golden-multiple` take a mode other than their source's and are forced.
+Nothing in the game caches the field at initialisation — `Interactable.Awake`
 wires sensors and animation events, `Lever.Start` subscribes to the animator event, and `mode` is read
 only by `CanBeConsumed` when the player interacts — so assigning it at placement time is early enough.
 The `AddObjects` ordering — `Instantiate`, then the base modifier that activates the clone, then the
@@ -307,6 +311,18 @@ game assembly. Both sources sit outside the reviewed tree, so this paragraph rep
 there rather than a fact verified inside this repository.
 `LeverVariantTableTests` reads this table and the registry and fails if any of the eleven rows disagrees
 on scene, object, mode or flag family.
+
+**Inherited automation.** `trap-lever-top-elevator` loads `D01Z05S25_LOGIC`'s `ACT_LeverTop`, which
+serialises `IgnorePersistence = true` and carries two PlayMaker FSMs ("Lever availability depending on
+elevator position" and "Lever autocontrol"). The FSMs read that room's elevator flags and call
+`SetLeverDownInstantly` or `SetLeverUpInstantly` on the lever at level load; the same scene's
+`ACT_LeverBottom` does the same. A clone that keeps them is held down by a room that is not loaded: it
+cannot be pulled and writes no flag, and with the persistence suppression in place it has no saved
+record either. After the mode is forced, `LeverModifier` therefore clears the inherited suppression
+(the protected `PersistentObject.IgnorePersistence` field) and destroys the inherited PlayMaker FSMs on
+the clone. The vanilla lever animation, sound and animators stay. The `Elevator` variants keep the mode
+value the table names; their source room's elevator wiring points outside the cloned tree and is not
+reproduced.
 
 The two bridge-elevator rows point at differently shaped paths: `trap-lever-down` loads
 `LOGIC/INTERACTABLES/ACT_BridgeElevator/ACT_LeverDown` from `D06Z01S19_LOGIC`, while `trap-lever-up`

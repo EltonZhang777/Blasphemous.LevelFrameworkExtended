@@ -148,7 +148,7 @@ public class LevelFrameworkExtended : BlasMod
             new SceneLoader("D01Z05S02_LOGIC", "LOGIC/INTERACTABLES/ACT_Lever"),
             new LeverModifier("trap-lever-multiple", LeverMode.MultipleActivation)),
         new LevelObject("trap-lever-top",
-            new SceneLoader("D01Z05S25_LOGIC", "LOGIC/INTERACTABLES/ACT_LeverTop"),
+            new SceneLoader("D09Z01S02_LOGIC", "LOGIC/INTERACTABLES/ACT_LeverTop"),
             new LeverModifier("trap-lever-top", LeverMode.MultipleActivation)),
         new LevelObject("trap-lever-top-elevator",
             new SceneLoader("D01Z05S25_LOGIC", "LOGIC/INTERACTABLES/ACT_LeverTop"),
