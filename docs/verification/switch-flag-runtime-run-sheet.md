@@ -2,7 +2,7 @@
 
 适用范围：#147 为玻璃罩开关与拉杆绑定 `flag_changed_on_trigger` 的运行时手工验证。
 
-**本页最初是空白运行表。** 目前只有阶段 A（玻璃罩开关的第 1–6 项）做过一次实机运行，结果记在文末「实机记录：阶段 A」一节的判定表里；第 7–14 项（拉杆与存档读档）仍未执行。执行者每完成一项，把观察写进该项目的「记录」栏，并在文末判定表登记。
+**本页最初是空白运行表。** 阶段 A（玻璃罩开关第 1–6 项）与阶段 B（拉杆第 7–11、14 项的第一次运行，2026-12-15）各做过一次实机运行，结果见文末对应记录与判定表。阶段 B 的第一次运行暴露了电梯拉杆的问题，修复提交见「实机记录：阶段 B」，修复后尚未重跑。第 12、13 项（存档读档）仍未执行。执行者每完成一项，把观察写进该项目的「记录」栏，并在文末判定表登记。
 
 ## 运行前提
 
@@ -145,16 +145,16 @@
 | 4 | 通过 | 每次载入恰好一条 `EmptyValue` 警告，该 id 无错误行，无旗标写入，开关上方无平台（本项未配置旗标） | `EDDCD158` |
 | 5 | 未执行 | 正常路径已验证（破碎写 true，日志 981–982 行，平台出现）；「已破碎 + 旗标 false」的存档无法构造 | `EDDCD158` |
 | 6 | 部分通过 | 两个开关的旗标分别在各自破碎时写为 true（日志 977–978、1450–1451 行），互不影响；保存/读档未执行 | `EDDCD158` |
-| 7 |  |  |  |
-| 8 |  |  |  |
-| 9 |  |  |  |
-| 10 |  |  |  |
-| 11 |  |  |  |
-| 12 |  |  |  |
-| 13 |  |  |  |
-| 14 |  |  |  |
+| 7 | 通过 | x=-27 `trap-lever` 拉一次后不能再拉；`SW146_LEVER_ONE` 仅写 true 一次（日志 655–656） | `A41AE518` |
+| 8 | 通过 | x=-23 `trap-lever-multiple` 可反复拉；`SW146_LEVER_MANY` 随拉动 TRUE/FALSE 翻转（日志 779、788、797、909、1023） | `A41AE518` |
+| 9 | 失败（修复前） | x=-19 `trap-lever-top-elevator` 每次载入被源自 `D01Z05S25` 的 PlayMaker FSM 置为 DOWN（日志 620、744、887、996、1113、1227、1344、1455、1567、1697），从未出现交互；`SW146_LEVER_ELEV` 从未写入；存档无该 placement 记录。修复 `fcde150`，待重跑 | `A41AE518` |
+| 10 | 通过 | x=-15 `trap-lever`（无属性）可拉一次；日志无该 placement 的诊断行，不写旗标（用户回报其余拉杆符合预期） | `A41AE518` |
+| 11 | 通过 | x=-11 `trap-lever`（空值）每次载入恰好一条 `EmptyValue` 警告，无旗标写入；拉杆按 one-shot 正常可拉（用户回报其余拉杆符合预期） | `A41AE518` |
+| 12 | 未执行 | 存档读档未执行 |  |
+| 13 | 未执行 | 存档读档未执行 |  |
+| 14 | 通过 | x=-6 `trap-lever` 拉一次后不能再次互动（OneActivation 的预期行为），`SW146_LEVER_14A` 仅 true 一次（日志 1371）；x=-3 `trap-lever-multiple` 的 `SW146_LEVER_14B` 随拉动翻转（日志 1255、1481、1599、1608），两者互不影响 | `A41AE518` |
 
-以上已填的六行来自第一次实机运行（阶段 A），构建与证据见下节；其余八行仍未执行。
+以上第 1–6 行来自第一次实机运行（阶段 A）；第 7–11、14 行来自阶段 B 第一次运行。第 9 行为修复前失败，其余未填行仍未执行。
 
 ## 实机记录：阶段 A（玻璃罩开关，2026-12-14）
 
@@ -168,6 +168,19 @@
 - 异常：日志中的 `NullReferenceException` 全部来自原版 `Gameplay.GameControllers.Penitent.Abilities.SoftLanding.AttackDamageableEntities`，没有任何一段堆栈包含 `Level Framework Extended` 的帧。
 - 说明：`[TRACE][EVENTS]` 行由该测试安装内的跟踪组件输出，不是 `Level Framework Extended` 自己的诊断；本 mod 的日志仍然只报告 properties 诊断。旗标为真的最终判据是平台上是否出现。
 - 已知边界：带条件的 addition 只在关卡载入时判断一次，写旗之后不会补建或重新判断，因此平台要离开重进场景或读档才刷新。该结论也作为 `Known limitation` 写进了 #146 的 spec（见下一节的行号与原因）。
+
+## 实机记录：阶段 B（拉杆，2026-12-15 第一次运行）
+
+- 构建：集成分支 `issue-146-switch-flag-binding` @ `6d0b462e9d60fc5504d76c5eb93fe0ddcbd45719`（反射写 `mode` 的修复）；插件 146944 bytes，SHA-256 `A41AE51853C71184672D15C0A067DE46FA327D4DBB156F3BCD3994BAE52A2306`，写入开发副本 `Modding\plugins\LevelFrameworkExtended.dll` 的时间 2026-12-15 19:21:30。
+- 夹具：`Modding\levels\Level Framework Extended\D08Z01S02.json`，2307 bytes，SHA-256 `606E755CFB14BAEB4137A1F41B1B6E8D71E5A3ACCB727B1A3FEE503703DF8D44`。七根拉杆位于 `y = 73`：x=-27 `trap-lever` lever-one `SW146_LEVER_ONE`；x=-23 `trap-lever-multiple` lever-many `SW146_LEVER_MANY`；x=-19 `trap-lever-top-elevator` lever-elev `SW146_LEVER_ELEV`；x=-15 `trap-lever` lever-bare（无属性）；x=-11 `trap-lever` lever-empty（空值）；x=-6 `trap-lever` lever-m1 `SW146_LEVER_14A`；x=-3 `trap-lever-multiple` lever-m2 `SW146_LEVER_14B`。五块观察平台 `platform-solid-brotherhood-1` 位于 `y = 80`，`condition` 分别为 `flag:SW146_LEVER_ONE/_MANY/_ELEV/_14A/_14B`。
+- 日志与观察：开发副本 `BepInEx\LogOutput.log`，2026-12-15 19:22–19:46 的会话，1732 行、155577 bytes（该文件随后被其他会话覆盖，以下行号来自当时读取）。用户回报：x=-6 的拉杆拉动一次后不能再互动，其余拉杆符合预期。
+- 七根拉杆在每次载入都存在：没有 `FieldAccessException`，`lever-empty` 每次载入恰好一条 `EmptyValue` 警告（如第 601 行），其余拉杆没有新的诊断行。
+- 旗标写入：`SW146_LEVER_ONE` 仅 TRUE 一次（655–656）；`SW146_LEVER_MANY` 随拉动 TRUE/FALSE 翻转（779、788、797、909、1023）；`SW146_LEVER_14A` 仅 TRUE 一次（1371）；`SW146_LEVER_14B` 翻转（1255、1481、1599、1608）。`SW146_LEVER_ELEV` 从未出现，空值拉杆没有旗标写入。
+- 电梯拉杆：`trap-lever-top-elevator` 没有一次 `Starting using`；每次载入都在 OnLevelLoaded 末尾出现 `trap-lever-top-elevator: SET LEVER DOWN instant`（620、744、887、996、1113、1227、1344、1455、1567、1697）。第一次载入第 611–616 行只有六条 `NO DATA FOR`，没有它。
+- 存档（`savegame_0.save`，19:46:56，base64 解码为 JSON）：`sceneElements.d08z01s02` 共 11 条 = 6 条 `LFE_SWITCH_...` 记录（六个非电梯拉杆）+ 5 条原版记录；没有 `lever-elev` 或 `trap-lever-top-elevator` 的记录。读档快照里的旧记录 `340cde3b-...`（debugName `trap-lever(Clone)`，AlreadyUsed=true）是 19:03 第一次失败运行留下的：当时 `mode` 赋值直接抛异常，第一根拉杆未改名、未改身份。
+- 诊断（x=-6）：`trap-lever` 是 OneActivation，`Lever.CanBeConsumed()` 在 `Consumed == true` 后返回 false，所以拉一次后不能再拉是预期行为；`SW146_LEVER_14A` 只写 true 一次与 spec 一致（one-shot 不写 false）。
+- 诊断（x=-19）：`trap-lever-top-elevator` 源自 `D01Z05S25_LOGIC` 的 `LOGIC/INTERACTABLES/ACT_LeverTop`。该源对象序列化 `IgnorePersistence: 1`，并挂两个 PlayMaker FSM（`Lever availability depending on elevator position`、`Lever autocontrol`）；前一个 FSM 读原房间的电梯旗标（如 `D03Z05S01_ELEVATOR_ON_BOTTOM`）并调用 `SetLeverDownInstantly` / `SetLeverUpInstantly`，在关卡载入后立刻把克隆的拉杆置为 DOWN。`mode == Elevator` 时 `CanBeConsumed()` 返回 `!Consumed`，因此它永远不可拉、不写旗；`IgnorePersistence` 又使它没有自己的存档记录、也不在 `NO DATA FOR` 里出现。同一场景的 `ACT_LeverBottom` 有同样的两个 FSM。
+- 修复（commit `fcde150345b63c7a020e77faee3aa7a56794f602`）：`LeverModifier` 设置 mode 之后，反射清掉继承的 `IgnorePersistence`，并销毁克隆中继承的 `PlayMakerFSM` 组件；原版动画、声音和 animator 保留。`trap-lever-top` 的 loader 改为 `D09Z01S02_LOGIC` 的 `ACT_LeverTop`（该实例序列化为 MultipleActivation、无 FSM），文档表与 `LeverVariantTableTests` 同步。修复后尚未重跑实机，第 9 项在重跑通过前仍记失败。
 
 ## 条件求值时机（框架既有行为）
 
