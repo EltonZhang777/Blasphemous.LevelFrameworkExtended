@@ -109,3 +109,9 @@ covers the rows listed above. No crash or fall out of the level was reported.
   destination door in another scene, so the run proves name resolution, teleport, facing and
   offset but not loading a different scene. This is the only unverified acceptance item in the
   ticket.
+
+## Remediation #173 / #174 - unresolvable door targets stay inert
+
+- Spec #173, fix ticket #174; deferred P2 tickets #175-#180. Commit `0dcf686aed7a65934e0696f68476dfa2cc790b7f` adds the use-time destination guard (`DoorDestinationGuardPatch`, `DoorDestinationRule`, `DoorAnchorCatalog`, `DoorTeleportAnchorRegistry`) and documentation under "Unresolvable destinations" in `docs/door-teleport-anchor.md`.
+- Automated evidence at that commit: Release build 0 warnings / 0 errors, 247 tests passed, ID audit `304 registered ids across 13 families; 0 violation(s).`, whitespace and style format checks and the CRLF check passed.
+- In-game verdict: pass. The user ran the verification build (merge `a4ea3c6` of `verify/batch-1` `bbca2aa` with `0dcf686`, 150016 bytes, SHA-256 `9600888A20073C0BF2E279FBA7E59F01B95CC412CE4113EC25F16124DFAD5B42`) with a fixture adding `verify-door-bad-scene` (x = -60) and `verify-door-bad-door` (x = -40) to the accepted pair, and reported "全部通过，游戏内无可见异常" at 20:41 on 2026-12-15. The run log records an error naming the type and placement id for each bad door without a fade or a level load, and 21 + 13 arrivals of the valid pair. The full evidence, hashes and log line numbers are in `docs/verification/door-teleport-anchor.md` under "P1 retest: unresolvable destinations stay inert (#174)".
