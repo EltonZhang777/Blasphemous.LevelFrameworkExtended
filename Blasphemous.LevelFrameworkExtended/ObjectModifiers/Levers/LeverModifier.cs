@@ -28,7 +28,7 @@ internal sealed class LeverModifier : IModifier, IPropertiesContract
 
     /// <summary>Creates a lever modifier whose flag family comes from its registered type id.</summary>
     /// <param name="name">The type id to assign to the object.</param>
-    /// <param name="mode">The <see cref="Lever.mode"/> to apply to the loaded lever.</param>
+    /// <param name="mode">The <c>Lever.mode</c> value to apply to the loaded lever.</param>
     internal LeverModifier(string name, LeverMode mode)
         : this(
             name,
@@ -39,7 +39,7 @@ internal sealed class LeverModifier : IModifier, IPropertiesContract
 
     /// <summary>Creates a lever modifier with an explicit flag family.</summary>
     /// <param name="name">The type id to assign to the object.</param>
-    /// <param name="mode">The <see cref="Lever.mode"/> to apply to the loaded lever.</param>
+    /// <param name="mode">The <c>Lever.mode</c> value to apply to the loaded lever.</param>
     /// <param name="flagKind">
     /// Switch family used to judge this lever's flag transitions, or <see langword="null"/> when the
     /// type id has no documented family and must not write a flag.
@@ -72,7 +72,9 @@ internal sealed class LeverModifier : IModifier, IPropertiesContract
     /// field during initialisation: <c>Interactable.Awake</c> wires sensors and animation events,
     /// <c>Lever.Start</c> subscribes to the animator event, and <c>mode</c> is only consulted by
     /// <c>CanBeConsumed</c> once the player interacts. Force the mode here rather than relying on the
-    /// source scene, whose serialised value cannot be read from the shipped assets.
+    /// source scene, whose serialised value cannot be read from the shipped assets. The write goes
+    /// through <see cref="LeverModeField"/> because <c>mode</c> is private in the shipped assembly
+    /// even though the GameLibs reference exposes it as a public field.
     /// </remarks>
     /// <param name="obj">The loaded object to modify.</param>
     /// <param name="data">The LevelEdit data for the object.</param>
@@ -87,7 +89,15 @@ internal sealed class LeverModifier : IModifier, IPropertiesContract
         }
 
         obj.name = _name;
-        lever.mode = _mode;
+
+        // Lever.mode is private in the shipped assembly but public in the GameLibs reference, so the
+        // assignment has to go through reflection. A failure must not abort the framework's add
+        // loop, which would drop every remaining placement in the level.
+        if (!LeverModeField.TryApply(lever, _mode))
+        {
+            ModLog.Warn(
+                $"{_name}: could not set {nameof(Lever)} mode; leaving the source value in place");
+        }
 
         SwitchFlagBindResult binding = SwitchFlagBinding.Bind(parsed);
         PropertiesDiagnosticLog.Report(data.id, binding.Diagnostics);
