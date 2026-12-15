@@ -99,7 +99,39 @@ blocker immediately, and clears `passingThrougDoor` in a coroutine once the peni
 source door's trigger. The next retest uses the same fixture with the two doors moved to
 x = -70 and x = -50, and must run with a build that contains `c705fca`.
 
+## Final retest: accepted in game
+
+The first attempt to test `c705fca` still ran the previous build: the running game held the
+loaded plugin open, so the copy into `Modding\plugins` had failed and the file was still the
+145408-byte `E96100E2695379C9928F07746E4D780D344E91CD5D03CF126ACB38C6B8738A66` build from
+15:59:39. The log of that session ends at line 710 with the `arrived at door` lines for both
+directions but no release of the source door. After the game was closed the plugin was replaced
+and verified on disk: 146432 bytes, SHA-256
+`49AF70000E60031CD46015CFDC1CDC1BAB3014B60273AF98B1A91BC4C6764DFB`, the output of the local
+merge `c0c8b87` of the shared test branch `verify/batch-1` at `bbca2aa` and this branch's
+`c705fca`.
+
+The fixture used for the accepted run is 1391 bytes, SHA-256
+`DDAB7D858A7808C63DE6CD6984DD75A56D00E25B615C5EA95C8A44C18FCDB699`: the three wallclimb walls
+belonging to the other ticket, `verify-door-teleport` at x = -70, y = 8, and
+`verify-door-return` at x = -50, y = 8. In the development copy's `BepInEx\LogOutput.log`
+(58066 bytes, written 2026-12-15 17:30:39, 690 lines) the new build logs the release before the
+arrival from line 601 on:
+
+- `INTERACTABLE enabled` (line 602), `Door has been activated.` (604), `INTERACTABLE disabled`
+  (605) and then `interactable-doorTeleportAnchor 'verify-door-return': arrived at door
+  'verify-door-teleport' in the current level.` (606); the `FADE` blocker is disabled at 608
+  after the fade-in.
+- The same sequence repeats in both directions at lines 613-620, 623-630, 633-638 and 641-650
+  and again from 656 on, so each source door accepted another entry in the same room after it
+  had been used.
+
+The user confirmed the round trip twice on 2026-12-15: "-50 -> -68; -70 -> -52" is correct
+(17:31) and repeated the confirmation at 18:12. The arrivals are therefore the destination
+door's placement (-50 or -70) plus the configured offset (respectively -2 facing left, or +2
+facing right), not the source door's position.
+
 ## Status
 - Automated and static acceptance: pass. The door tests, the registry audit (304 ids, 0 violations, re-run at `eb46d9a`), the Release build, the whitespace/style format checks and the CRLF check were run on the integration branch.
-- In-game acceptance: pending. The first same-level retest at y = 8 (build containing `51a904a`) failed as described in "Second retest" below; it must be repeated on a build that contains `c705fca`. The session covers the A/B round trip (landing x, facing and offset), the door art sorting, and the inert fallback with its log line.
+- In-game acceptance: pass for the same-level A/B round trip. The accepted run used the deployed 146432-byte build containing `c705fca` (SHA-256 `49AF7000…C6764DFB`) and the fixture described under "Final retest": entering -70 lands at about -52 facing left and entering -50 lands at about -68 facing right; the penitent fades back in, can move, and each source door accepts another entry in the same room. The door art sorting was observed in the earlier rounds, and the inert fallback (`verify-door-inert`, missing `exit_orientation`) logged its diagnostic without breaking the level.
 - Unverified by design: cross-scene arrival. No vanilla door in `D01Z02S01` has a non-empty `identificativeName`, and this fixture cannot create a destination door in another scene within one edit, so the cross-scene part of `target_scene` stays unverified until a real vanilla anchor name is known. The A/B round trip is therefore recorded as evidence for name resolution, teleport, facing and offset, not for cross-scene loading.
