@@ -42,6 +42,9 @@ public class WallClimbModifierTests
     private const float SecondOffsetX = 0.25f;
     private const float SecondOffsetY = -2f;
 
+    private const float ArtOffsetX = 1.75f;
+    private const float ArtOffsetY = 0.375f;
+
     [Fact]
     public void ParameterlessConstructorYieldsTheDocumentedDefaults()
     {
@@ -115,6 +118,38 @@ public class WallClimbModifierTests
         Assert.Equal(SecondSizeY, second.Size.y);
         Assert.Equal(SecondOffsetX, second.Offset.x);
         Assert.Equal(SecondOffsetY, second.Offset.y);
+    }
+
+    [Fact]
+    public void ConstructorsWithoutAnArtOffsetCentreTheArtOnTheHitbox()
+    {
+        WallClimbModifier defaults = new();
+        WallClimbModifier rotated = new(
+            StubVector(FirstSizeX, FirstSizeY),
+            StubVector(FirstOffsetX, FirstOffsetY),
+            QuarterTurn);
+
+        Assert.False(defaults.HasArtOffset);
+        Assert.False(rotated.HasArtOffset);
+    }
+
+    [Fact]
+    public void ArtOffsetConstructorKeepsTheArtOffTheHitbox()
+    {
+        WallClimbModifier modifier = new(
+            StubVector(FirstSizeX, FirstSizeY),
+            StubVector(FirstOffsetX, FirstOffsetY),
+            QuarterTurn,
+            StubVector(ArtOffsetX, ArtOffsetY));
+
+        Assert.True(modifier.HasArtOffset);
+        Assert.Equal(ArtOffsetX, modifier.ArtOffset.x);
+        Assert.Equal(ArtOffsetY, modifier.ArtOffset.y);
+        Assert.Equal(FirstSizeX, modifier.Size.x);
+        Assert.Equal(FirstSizeY, modifier.Size.y);
+        Assert.Equal(FirstOffsetX, modifier.Offset.x);
+        Assert.Equal(FirstOffsetY, modifier.Offset.y);
+        Assert.Equal(QuarterTurn, modifier.ArtRotation);
     }
 
     /// <summary>

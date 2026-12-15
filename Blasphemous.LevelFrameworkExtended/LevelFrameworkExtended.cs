@@ -662,8 +662,9 @@ public class LevelFrameworkExtended : BlasMod
             new SceneLoader("D02Z01S01_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}"),
             new WallClimbModifier(
                 new Vector2 { x = 0.309f, y = 2.467f },
-                new Vector2 { x = 0.406f, y = -0.928f },
-                90f)),
+                new Vector2 { x = 0.264f, y = -0.928f },
+                90f,
+                new Vector2 { x = 0.406f, y = -0.928f })),
         new LevelObject("climbableWall-oliveWither-2",
             new SceneLoader("D02Z01S06_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}"),
             new WallClimbModifier(

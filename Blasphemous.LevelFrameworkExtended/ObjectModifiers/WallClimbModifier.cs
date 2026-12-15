@@ -17,9 +17,11 @@ namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers;
 /// apply to every placement of that registration.
 /// A registration whose source tile is authored horizontally passes an <see cref="ArtRotation"/> so
 /// the art is turned upright around its forward axis; the collider is not rotated, and the art is
-/// moved so its centre sits on the hitbox. The rotation is applied to the transform that carries the
-/// sprite, never to the object root that carries the collider, the layer, and the <c>UniqueId</c>; when
-/// the sprite is on the root itself, it is moved to a child that mirrors its renderer first.
+/// moved so its centre sits on the hitbox, or on <see cref="ArtOffset"/> when the registration gives
+/// one because the visible face is not centred in the sprite. The rotation is applied to the transform
+/// that carries the sprite, never to the object root that carries the collider, the layer, and the
+/// <c>UniqueId</c>; when the sprite is on the root itself, it is moved to a child that mirrors its
+/// renderer first.
 /// The defaults are written through an object initializer rather than the
 /// <c>Vector2(float, float)</c> constructor. The reference-assembly stubs the test project compiles
 /// against throw from that constructor, so this keeps the documented defaults assertable in the
@@ -37,6 +39,8 @@ public class WallClimbModifier : IModifier
     private readonly Vector2 _size;
     private readonly Vector2 _offset;
     private readonly float _artRotation;
+    private readonly bool _hasArtOffset;
+    private readonly Vector2 _artOffset;
 
     /// <summary>
     /// Size of the climb hitbox in the placed object's local space
@@ -52,6 +56,17 @@ public class WallClimbModifier : IModifier
     /// Rotation applied to the wall art, in degrees around its forward axis
     /// </summary>
     internal float ArtRotation => _artRotation;
+
+    /// <summary>
+    /// Whether the registration places the wall art itself instead of centring it on the hitbox
+    /// </summary>
+    internal bool HasArtOffset => _hasArtOffset;
+
+    /// <summary>
+    /// Offset of the wall art's centre in the placed object's local space, valid when
+    /// <see cref="HasArtOffset"/> is set
+    /// </summary>
+    internal Vector2 ArtOffset => _artOffset;
 
     /// <summary>
     /// Creates a modifier with the hitbox measured from the game's navigation wall.
@@ -89,10 +104,26 @@ public class WallClimbModifier : IModifier
     /// the wall art by <paramref name="artRotation"/> degrees around its forward axis.
     /// </summary>
     public WallClimbModifier(Vector2 size, Vector2 offset, float artRotation)
+        : this(size, offset, artRotation, default, false)
+    {
+    }
+
+    /// <summary>
+    /// Creates a modifier whose wall art is centred on <paramref name="artOffset"/> instead of on the
+    /// hitbox, for a sprite whose visible face is not centred in its bounds.
+    /// </summary>
+    public WallClimbModifier(Vector2 size, Vector2 offset, float artRotation, Vector2 artOffset)
+        : this(size, offset, artRotation, artOffset, true)
+    {
+    }
+
+    private WallClimbModifier(Vector2 size, Vector2 offset, float artRotation, Vector2 artOffset, bool hasArtOffset)
     {
         _size = size;
         _offset = offset;
         _artRotation = artRotation;
+        _artOffset = artOffset;
+        _hasArtOffset = hasArtOffset;
     }
 
     /// <inheritdoc/>
@@ -129,8 +160,11 @@ public class WallClimbModifier : IModifier
             art.transform.localRotation * Quaternion.AngleAxis(_artRotation, Vector3.forward);
 
         // Turning the art about its own origin keeps the sprite centred on the object. Move it so the
-        // visible bounds are centred on the hitbox the player climbs.
-        Vector3 target = new Vector3(collider.offset.x, collider.offset.y, 0f);
+        // visible bounds are centred on the hitbox the player climbs, or on the art offset the
+        // registration gives when the face the player climbs is not centred in the sprite.
+        Vector3 target = _hasArtOffset
+            ? new Vector3(_artOffset.x, _artOffset.y, 0f)
+            : new Vector3(collider.offset.x, collider.offset.y, 0f);
         Vector3 current = obj.transform.InverseTransformPoint(art.bounds.center);
         art.transform.localPosition += target - current;
     }

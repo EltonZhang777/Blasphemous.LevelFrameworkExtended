@@ -46,8 +46,10 @@ public class TypeIdConventionTests
     private static readonly Regex WallClimbModifierRegex = new(
         @"new\s+WallClimbModifier\s*\(",
         RegexOptions.CultureInvariant);
+    // The rotation is the third argument; a registration may follow it with an art offset that places
+    // the sprite's centre independently of the hitbox.
     private static readonly Regex ArtRotationRegex = new(
-        @"new\s+WallClimbModifier\s*\((?:[^;]*,\s*)?-?[0-9.]+f\s*\)",
+        @"new\s+WallClimbModifier\s*\((?:[^;]*,\s*)?-?[0-9.]+f\s*(?:,\s*new\s+Vector2\s*\{[^{}]*\}\s*)?\)",
         RegexOptions.CultureInvariant);
 
     // The climbable-wall family the wall-climb modifier is delivered for. Each id must keep a
