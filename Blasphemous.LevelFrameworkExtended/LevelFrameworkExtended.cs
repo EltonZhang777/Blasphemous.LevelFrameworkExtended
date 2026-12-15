@@ -680,7 +680,7 @@ public class LevelFrameworkExtended : BlasMod
             new SceneLoader("D03Z01S02_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}"),
             new WallClimbModifier(
                 new Vector2 { x = 0.482f, y = 1.997f },
-                new Vector2 { x = 0.119f, y = -1.981f })),
+                new Vector2 { x = 0.119f, y = 0.012f })),
         new LevelObject("climbableWall-duskMountains-2",
             new SceneLoader("D03Z01S03_DECO", "MIDDLEGROUND/AfterPlayer/Wallclimb/{0}"),
             new WallClimbModifier(
@@ -690,7 +690,7 @@ public class LevelFrameworkExtended : BlasMod
             new SceneLoader("D04Z02S06_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}"),
             new WallClimbModifier(
                 new Vector2 { x = 0.420f, y = 2.073f },
-                new Vector2 { x = -0.131f, y = -1.943f })),
+                new Vector2 { x = -0.131f, y = -0.026f })),
         new LevelObject("climbableWall-dawning",
             new SceneLoader("D08Z03S02_DECO", "MIDDLEGROUND/AfterPlayer/Gameplay/WallClimb/tree-metal-tower-spritesheet-remake_30"),
             new WallClimbModifier(
@@ -706,7 +706,7 @@ public class LevelFrameworkExtended : BlasMod
             new SceneLoader("D19Z01S05_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}"),
             new WallClimbModifier(
                 new Vector2 { x = 0.233f, y = 2.035f },
-                new Vector2 { x = -0.131f, y = -1.962f })),
+                new Vector2 { x = -0.131f, y = -0.006f })),
         #endregion WallClimber
 
         #region Wall
