@@ -2,7 +2,7 @@
 
 适用范围：#147 为玻璃罩开关与拉杆绑定 `flag_changed_on_trigger` 的运行时手工验证。
 
-**本页最初是空白运行表。** 阶段 A（玻璃罩开关第 1–6 项）与阶段 B（拉杆第 7–11、14 项的第一次运行，2026-12-15）各做过一次实机运行，结果见文末对应记录与判定表。阶段 B 的第一次运行暴露了电梯拉杆的问题，修复提交见「实机记录：阶段 B」，修复后尚未重跑。第 12、13 项（存档读档）仍未执行。执行者每完成一项，把观察写进该项目的「记录」栏，并在文末判定表登记。
+**本页最初是空白运行表。** 阶段 A（玻璃罩开关第 1–6 项）与阶段 B（拉杆第 7–11、14 项）已做过实机运行：阶段 B 在 2026-12-15 首次运行，2026-12-16 做了修复后的第一次重跑。两次运行中电梯拉杆（x=-19）均失败；第二次修复见「实机记录：阶段 B 第一次重跑」，其构建尚未部署重跑。第 12、13 项（存档读档）仍未执行。执行者每完成一项，把观察写进该项目的「记录」栏，并在文末判定表登记。
 
 ## 运行前提
 
@@ -147,14 +147,14 @@
 | 6 | 部分通过 | 两个开关的旗标分别在各自破碎时写为 true（日志 977–978、1450–1451 行），互不影响；保存/读档未执行 | `EDDCD158` |
 | 7 | 通过 | x=-27 `trap-lever` 拉一次后不能再拉；`SW146_LEVER_ONE` 仅写 true 一次（日志 655–656） | `A41AE518` |
 | 8 | 通过 | x=-23 `trap-lever-multiple` 可反复拉；`SW146_LEVER_MANY` 随拉动 TRUE/FALSE 翻转（日志 779、788、797、909、1023） | `A41AE518` |
-| 9 | 失败（修复前） | x=-19 `trap-lever-top-elevator` 每次载入被源自 `D01Z05S25` 的 PlayMaker FSM 置为 DOWN（日志 620、744、887、996、1113、1227、1344、1455、1567、1697），从未出现交互；`SW146_LEVER_ELEV` 从未写入；存档无该 placement 记录。修复 `fcde150`，待重跑 | `A41AE518` |
+| 9 | 失败（修复后第一次重跑仍失败） | x=-19 `trap-lever-top-elevator`：第一次载入 `NO DATA`（日志 619）后仍被置为 DOWN（625），整次会话从未出现交互；`SW146_LEVER_ELEV` 的 true 来自控制台（683–685）；存档该 placement 记录 `AlreadyUsed=true`。原因：第一次修复按 `HutongGames.PlayMaker.PlayMakerFSM` 匹配 FSM 而实际类型是 `PlayMakerFSM`，未移除任何组件；第二次修复 `9f57d3e` 待重跑 | `8860FFF9` |
 | 10 | 通过 | x=-15 `trap-lever`（无属性）可拉一次；日志无该 placement 的诊断行，不写旗标（用户回报其余拉杆符合预期） | `A41AE518` |
 | 11 | 通过 | x=-11 `trap-lever`（空值）每次载入恰好一条 `EmptyValue` 警告，无旗标写入；拉杆按 one-shot 正常可拉（用户回报其余拉杆符合预期） | `A41AE518` |
 | 12 | 未执行 | 存档读档未执行 |  |
 | 13 | 未执行 | 存档读档未执行 |  |
 | 14 | 通过 | x=-6 `trap-lever` 拉一次后不能再次互动（OneActivation 的预期行为），`SW146_LEVER_14A` 仅 true 一次（日志 1371）；x=-3 `trap-lever-multiple` 的 `SW146_LEVER_14B` 随拉动翻转（日志 1255、1481、1599、1608），两者互不影响 | `A41AE518` |
 
-以上第 1–6 行来自第一次实机运行（阶段 A）；第 7–11、14 行来自阶段 B 第一次运行。第 9 行为修复前失败，其余未填行仍未执行。
+以上第 1–6 行来自第一次实机运行（阶段 A）；第 7–11、14 行来自阶段 B 第一次运行。第 9 行已更新为阶段 B 第一次重跑（构建 `8860FFF9`）的结果，其余各行沿用表内所记构建。第 12、13 行仍未执行。
 
 ## 实机记录：阶段 A（玻璃罩开关，2026-12-14）
 
@@ -180,7 +180,20 @@
 - 存档（`savegame_0.save`，19:46:56，base64 解码为 JSON）：`sceneElements.d08z01s02` 共 11 条 = 6 条 `LFE_SWITCH_...` 记录（六个非电梯拉杆）+ 5 条原版记录；没有 `lever-elev` 或 `trap-lever-top-elevator` 的记录。读档快照里的旧记录 `340cde3b-...`（debugName `trap-lever(Clone)`，AlreadyUsed=true）是 19:03 第一次失败运行留下的：当时 `mode` 赋值直接抛异常，第一根拉杆未改名、未改身份。
 - 诊断（x=-6）：`trap-lever` 是 OneActivation，`Lever.CanBeConsumed()` 在 `Consumed == true` 后返回 false，所以拉一次后不能再拉是预期行为；`SW146_LEVER_14A` 只写 true 一次与 spec 一致（one-shot 不写 false）。
 - 诊断（x=-19）：`trap-lever-top-elevator` 源自 `D01Z05S25_LOGIC` 的 `LOGIC/INTERACTABLES/ACT_LeverTop`。该源对象序列化 `IgnorePersistence: 1`，并挂两个 PlayMaker FSM（`Lever availability depending on elevator position`、`Lever autocontrol`）；前一个 FSM 读原房间的电梯旗标（如 `D03Z05S01_ELEVATOR_ON_BOTTOM`）并调用 `SetLeverDownInstantly` / `SetLeverUpInstantly`，在关卡载入后立刻把克隆的拉杆置为 DOWN。`mode == Elevator` 时 `CanBeConsumed()` 返回 `!Consumed`，因此它永远不可拉、不写旗；`IgnorePersistence` 又使它没有自己的存档记录、也不在 `NO DATA FOR` 里出现。同一场景的 `ACT_LeverBottom` 有同样的两个 FSM。
-- 修复（commit `fcde150345b63c7a020e77faee3aa7a56794f602`）：`LeverModifier` 设置 mode 之后，反射清掉继承的 `IgnorePersistence`，并销毁克隆中继承的 `PlayMakerFSM` 组件；原版动画、声音和 animator 保留。`trap-lever-top` 的 loader 改为 `D09Z01S02_LOGIC` 的 `ACT_LeverTop`（该实例序列化为 MultipleActivation、无 FSM），文档表与 `LeverVariantTableTests` 同步。修复后尚未重跑实机，第 9 项在重跑通过前仍记失败。
+- 修复（commit `fcde150345b63c7a020e77faee3aa7a56794f602`）：`LeverModifier` 设置 mode 之后，反射清掉继承的 `IgnorePersistence`，并销毁克隆中继承的 `PlayMakerFSM` 组件；原版动画、声音和 animator 保留。`trap-lever-top` 的 loader 改为 `D09Z01S02_LOGIC` 的 `ACT_LeverTop`（该实例序列化为 MultipleActivation、无 FSM），文档表与 `LeverVariantTableTests` 同步。该修复在 2026-12-16 的重跑中证明未生效，见下一节。
+
+## 实机记录：阶段 B 第一次重跑（修复后，2026-12-16）
+
+- 构建：合并树 = `tmp-verify-p1-fix` @ `a4ea3c6` + `bbc6253` 的拉杆修复（`6d0b462` + `fcde150`）；插件 151040 bytes，SHA-256 `8860FFF96FB2411EC143C30A7D1C6FB1B0D98E69FA2C4D20A71C204FDCBD8FE7`（写入 2026-12-15 20:59:49）。合并树 Release 构建 0 warnings / 0 errors，375 tests passed，id-audit 312 ids / 0 violations；反编译确认含 `LeverAutomation` 与 `trap-lever-top` 的 `D09Z01S02_LOGIC` 注册。
+- 夹具：`D08Z01S02.json`，3115 bytes，SHA-256 `135777A2A56092890C374EEF1F9C23586A45F47343D656095B4B0DA5F8D55FED`：2026-12-15 夹具 + 在 x=0 新增 `trap-lever-top`（id `lever-top`，旗标 `SW146_LEVER_TOP`）及其 y=80 观察平台。
+- 备份：`C:\Users\28090\AppData\Local\Temp\lfe-phaseb-rerun-backup-20261215-2102\`（旧 dll 150016 B `9600888A…`、旧夹具 2307 B `606E755C…`）。
+- 日志：开发副本 `BepInEx\LogOutput.log`，2026-12-15 21:02 至 2026-12-16 14:52 的会话，1047 行、90498 bytes。用户回报：x=-19 的拉杆看上去已被拉下、无法再拉；用控制台把 `SW146_LEVER_ELEV` 设为 true 后 x=-19 上方的平台出现；其他均无误。
+- 八根拉杆全部生成（490/492 行 `Successfully loaded object of type trap-lever-top-elevator` / `trap-lever-top`）；存档 `d08z01s02` 有 8 条 placement 自己的 `LFE_SWITCH_*` 记录（即有 8 个 placement），说明 `IgnorePersistence` 的清理生效。`lever-empty` 每次载入仍恰好一条 `EmptyValue` 警告（604、757、886、1000），整次会话没有 `Level Framework Extended` 的异常行。
+- x=0 `trap-lever-top`（新源，MultipleActivation）：**通过**。第一次拉（810 行）→ `SW146_LEVER_TOP` TRUE（816）；离开重进（885 行载入）恢复为已拉（895 行 `SET LEVER DOWN instant`）；第二次拉（927）→ FALSE（932）；再重进（999）恢复为朝上（1009 行 `SET LEVER UP instant`）。存档里该 placement 的 `AlreadyUsed: false` 与旗标一致。
+- x=-19 `trap-lever-top-elevator`：**仍失败**。第一次载入（603–613 行）时 619 行 `NO DATA FOR trap-lever-top-elevator`，随后 625 行仍有 `trap-lever-top-elevator: SET LEVER DOWN instant`；整次会话没有一次 `Starting using: trap-lever-top-elevator`。`SW146_LEVER_ELEV` 的 TRUE 来自控制台（683–685 行 `flag set SW146_LEVER_ELEV`），不是拉杆写入；用户用控制台把该旗标设为 true 后 x=-19 上方的平台出现（平台条件本身正常）。
+- 第一次修复未生效的根因：`LeverAutomation` 按 `"HutongGames.PlayMaker.PlayMakerFSM"` 匹配组件，但发行版 `PlayMaker.dll` 的组件类型是**全局命名空间**的 `PlayMakerFSM`（`ilspycmd -t HutongGames.PlayMaker.PlayMakerFSM` 报找不到类型，`-t PlayMakerFSM` 可反编译；类声明 `public class PlayMakerFSM : MonoBehaviour`）。所以 `RemoveInheritedAutomation` 移除 0 个组件，两个 FSM 仍在克隆上：收到 `ON LEVEL READY`（`EventManager.cs:190` 的 `PlayMakerFSM.BroadcastEvent`）后读原房间电梯旗标并调用 `SetLeverDownInstantly`。`IgnorePersistence` 的清理是生效的，所以克隆现在带着自己的记录 `LFE_SWITCH_trap-lever-top-elevator_lever-elev_-19.000_73.000_0.000`，本次存档里该记录 `AlreadyUsed: true`（14:52:19 自动保存）。
+- 第二次修复（commit `9f57d3eecb9a53cb29a60829c9d8e579e14d6ad8`）：`PlayMakerFsmTypeName = "PlayMakerFSM"`，测试与文档同步。修复后重新 Release 构建（0/0，375 tests passed，id-audit 312/0），dll 151040 bytes，SHA-256 `E4A11034D82D374D5AFBBAE2CF33EA873B99A039C1B33442582EB8781695B704`，**尚未部署**。
+- 为避开第一次重跑留下的 `AlreadyUsed=true` 记录和控制台置为 true 的 `SW146_LEVER_ELEV`，下一次重跑夹具使用新的 placement 身份与旗标：x=-19 `trap-lever-top-elevator`，id `lever-elev2`，旗标 `SW146_LEVER_ELEV2`，观察平台条件 `flag:SW146_LEVER_ELEV2`（夹具 `phase-b-levers-rerun2.json`，在 `%TEMP%\fr-146\deploy\`，尚未部署）。
 
 ## 条件求值时机（框架既有行为）
 
