@@ -81,10 +81,24 @@ and writes the FSM variable before `ON LEVEL READY` asks the FSM which altar thi
 | `location=3` and the flag is set | The placement is discarded with one error naming location 3. |
 | `location` outside 0-5 | Discarded with one error naming the 0-5 range. |
 | `location` absent, encounters 0 and 1 spent | Encounter 2 is granted (first unused). |
-| `location` absent, all six spent | Discarded with one error saying all six are spent. |
+| `location` absent, all six spent | Runs the first branch under the placement's own `lfx-health-<edit id>` flag; grants one extra life upgrade without touching vanilla flags. |
 
 The check reads `Core.Events.GetFlag("DAGGER_ENCOUNTER_n_DONE")`, the same flag the donor's
-`FlagModification` state writes. Do not add a second mod-side flag for this upgrade.
+`FlagModification` state writes. The first-unused and explicit paths use those flags directly; do
+not replace them with a second mod-side flag. The placement-owned flag below is used only for the
+completed-save fallback.
+
+The last row is the completed-save fallback. The donor FSM discards itself when its selected
+`DAGGER_ENCOUNTER_n_DONE` flag is already set. Once all six vanilla flags are set, the modifier
+instead rewrites every `FlagExists` and `FlagModification` action on `Interaction with NPC` that
+names one of the six vanilla encounter flags to `lfx-health-<edit id>` (derived from the edit id,
+like the fervour flag), writes `Location = 0`, and lets the donor FSM run its first-visit branch.
+The placement therefore grants one extra `LifeUpgrade` and marks only its own flag; on a later visit
+that flag is set and the donor FSM destroys the clone as it does for a spent vanilla encounter. A
+second placement with a different edit id has a different flag and grants its own upgrade. This
+fallback applies only when `location` is absent; an explicit spent or out-of-range location is still
+refused. If the donor FSM has no encounter flag actions to rebind, the placement is discarded with
+one diagnostic rather than falling back to a vanilla flag.
 
 ## Fervour upgrade: one flag per placement
 
@@ -122,13 +136,20 @@ Verified statically from the exported Unity project and the decompiled source:
   subscribes `LevelManager.OnLevelLoaded` in `PostInitialize` (from the `Core.Initialize` postfix),
   while `EventManager` subscribes in its `Start` (from `Core.Start`).
 
-Still to confirm in game (this change was made without launching the game):
+The original static verification left these confirmations open:
 
 1. A placed prie-dieu lights and behaves as a checkpoint, and two placed shrines keep separate
    lighted states.
-2. A Dagger Lady clone grants exactly one of the six life upgrades, raises the matching
-   `DAGGER_ENCOUNTER_n_DONE`, and is gone on a later visit; the absent-`location` case picks the
-   first unused encounter.
+2. On a save with an unused vanilla encounter, a Dagger Lady clone grants that life upgrade,
+   raises the matching `DAGGER_ENCOUNTER_n_DONE`, and is gone on a later visit. On a save with all
+   six spent, the completed-save fallback grants one placement-owned upgrade and persists under
+   `lfx-health-<edit id>`.
 3. Two font placements grant two separate fervour upgrades, and a spent font refuses a second use.
 4. A missing donor segment logs the message above during a real level load and the remaining
    placements still appear.
+
+Live review before the fallback was added confirmed the prie-dieu and both fervour placements in
+game; the health placement remained absent because the test save already had all six
+`DAGGER_ENCOUNTER_n_DONE` flags set and the log recorded the exhausted pool diagnostic. The
+completed-save fallback above is the response to that finding and still needs its own in-game
+confirmation.

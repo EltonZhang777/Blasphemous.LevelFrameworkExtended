@@ -64,15 +64,15 @@ and none of them is a change of standard:
 | id | registration the audit examined | what changed |
 | --- | --- | --- |
 | `interactable-fervourUpgrade` | `D02Z02S10_LOGIC` / `LOGIC/INTERACTABLES/{0}` | Name-based donor (`ACT_BAPTISMAL_FONT`) replaces the index; `FervourUpgradeModifier` derives its own save flag from the edit id. Delivered by #164. |
-| `interactable-healthUpgrade` | `D01Z05S21_LOGIC` / `CHARACTERS/NPCs/{0}` — an empty container | Name-based donor (`D01Z05S22_LOGIC` / `CHARACTERS/NPCs/DaggerLady`) replaces it; `HealthUpgradeModifier` drives the pickup. Delivered by #164. |
+| `interactable-healthUpgrade` | `D01Z05S21_LOGIC` / `CHARACTERS/NPCs/{0}` — an empty container | Name-based donor (`D01Z05S22_LOGIC` / `CHARACTERS/NPCs/DaggerLady`) replaces it; `HealthUpgradeModifier` drives the pickup. On a save with all six vanilla encounters spent, an absent `location` rebinds the FSM's encounter flags to `lfx-health-<edit id>` so the clone still grants one independent upgrade. Delivered by #164, extended after live review. |
 | `interactable-meaCulpaAltar` | `D01Z02S06_DECO` / `MIDDLEGROUND/AfterPlayer/Gameplay/altar` — the altar sprite only | The same scene's `LOGIC/INTERACTABLES/ACT_MeaCulpaAltar` carries the `CustomInteraction`; a `DonorLoader` base now holds it and the DECO sprite is attached with `CompositeLoader(preserveOffset: true)`, keeping the vanilla sprite-to-hitbox offset. Fixed by #170 and corrected after live review. |
 | `interactable-prieDieu` | `D01Z04S03_LOGIC` / `LOGIC/INTERACTABLES/{0}/{0}` | Name-based donor (`ACT_PrieDieu`) replaces the indexed path that reached `Interactable Animation_level1`. Delivered by #164. |
 | `interactable-teleporter` | `D01Z02S07_DECO` / `MIDDLEGROUND/AfterPlayer/Gameplay/teleport-spritesheet_5` — the sprite only | `LOGIC/INTERACTABLES/ACT_Teleport` in the same scene carries the `CustomInteraction` and the teleport state machine; the sprite is attached with `CompositeLoader(preserveOffset: true)`, keeping the vanilla sprite-to-hitbox offset. Fixed by #170 and corrected after live review. |
 | `trap-censer-cathedral-huge` | `D04Z02S16_LOGIC` / `TRAPS/{0}/{0}` — the `Head` child | `TRAPS/TRAP_GiantCenserPendulum`, which carries `GuillotineTrap`; the `Head` and `ShakeEffect` children are cloned with it. Fixed by #170. |
 | `trap-foldedLadder` | `D20Z02S04_LOGIC` / `LOGIC/INTERACTABLES/{0}` | The Sea Cave `ACT_Ladder` root plus `FoldedLadderModifier`, which unfolds the ladder from a named flag and derives its persistent id from the edit id. Delivered by #167. |
 | `trap-guillotine` | `D05Z02S11_LOGIC` / `TRAPS/{0}/{0}` — the `Head` child | `TRAPS/TRAP_Guillotine`, which carries `GuillotineTrap`; the `Head` is cloned with it. Fixed by #170. |
-| `trap-poisonMist` | `D01Z05S08_LOGIC` / `TRAPS/PoisonAreaEffect/{0}` | Same scene and path, now paired with `PoisonAreaEffectModifier`, which adds the trigger collider and the `PoisonAreaEffect` script at the vanilla 28-damage values. Delivered by #166. |
-| `trap-ship` | `D20Z02S09_LOGIC` / `LOGIC/INTERACTABLES/{3}/{1}` — the boat `Body` | `LOGIC/INTERACTABLES/GEO_BlockOWD_Moving (128x32)`, which carries `StraightMovingPlatform` and owns the destination as its own child, plus the sibling `LOGIC/INTERACTABLES/ACT_BoatInteraction` that starts it; the `Body` child still supplies the boat art. `ShipPlatformModifier` wires the interaction clone to the platform and its trail. Fixed by #170 and completed after live review. |
+| `trap-poisonMist` | `D01Z05S08_LOGIC` / `TRAPS/PoisonAreaEffect/{0}` | Same scene and path, now paired with `PoisonAreaEffectModifier`, which adds the trigger collider sized to the assigned sprite's trimmed geometry and the `PoisonAreaEffect` script at the vanilla 28-damage values. Delivered by #166, collider corrected after live review. |
+| `trap-ship` | `D20Z02S09_LOGIC` / `LOGIC/INTERACTABLES/{3}/{1}` — the boat `Body` | `LOGIC/INTERACTABLES/GEO_BlockOWD_Moving (128x32)`, which carries `StraightMovingPlatform` and owns the destination as its own child, plus the sibling `LOGIC/INTERACTABLES/ACT_BoatInteraction` that starts it; the `Body` child still supplies the boat art. `ShipPlatformModifier` wires the interaction clone to the platform and its trail, makes the platform one-way, and limits the FSM listener to this boat; `ShipPlatformBehaviour` releases `BoatBlock` and restores the layer at the destination. Fixed by #170 and completed after live review. |
 | `trap-switch-convent-golden` | `D02Z03S02_LOGIC` / `LOGIC/INTERACTABLES/{1}/{2}` — the `Interactor Animation` child | `LOGIC/INTERACTABLES/ACT_Lever_Golden` itself, with `LeverModifier(…, OneActivation)`. Delivered by the switch-flag-binding root (#149), and present at this HEAD. |
 | `trap-glassSwitchBulb` | `D01Z04S01_LOGIC` / `LOGIC/{0}/{2}/{0}` — the `Graphic` sprite | `LOGIC/INTERACTABLES/ACT_SHOCK_RECEIVER`, which carries `TriggerReceiver`, the collider and the `UniqueId` that `GlassSwitchModifier` needs. Delivered by the switch-flag-binding root (#150/#152), and present at this HEAD. |
 | `trap-lever` | `D20Z01S04_LOGIC` / `LOGIC/INTERACTABLES/{2}` — the lamp `jibrael-single-lamp2` | `D01Z05S02_LOGIC` / `LOGIC/INTERACTABLES/ACT_Lever`, which carries `Lever`, with `LeverModifier(…, OneActivation)`. Delivered by the switch-flag-binding root (#151), and present at this HEAD. |
@@ -147,19 +147,28 @@ is what justifies each choice.
   `preserveOffset: true`. The interaction object sits five units to the right of the platform root and
   carries the `CustomInteraction`, its sensor and animator children, and the `PlayMakerFSM`
   `BoatInteraction`.
-- **What the modifier does:** `ShipPlatformModifier` re-enables the destination's GameObject (its
-  `MovingPlatformDestination` component disables itself on its first Update, so the donor clone already
-  had it inactive and `StraightMovingPlatform.Start` could not find it). It also rewires the interaction
-  FSM's scene references to the clones: `ActionableActivation.target` and `SetLayer.gameObject` now
-  point at the cloned platform root, and both `ActivateGameObject` actions point at the cloned
-  `Body/Trails` child. Finally it rewrites every `UniqueId` on the composite from the edit id.
+- **What the modifier does:** `ShipPlatformModifier` re-enables the destination's GameObject and disables
+  its `MovingPlatformDestination` component (that component turns its own GameObject off on every
+  Update, so the donor clone already had it inactive and `StraightMovingPlatform.Start` could not find
+  it; the disabled component is still discoverable by `GetComponentInChildren`). It rewires the interaction FSM's
+  scene references to the clones: `ActionableActivation.target` and `SetLayer.gameObject` now point at
+  the cloned platform root, both `ActivateGameObject` actions point at the cloned `Body/Trails` child,
+  and `InteractableInteractionStarted.listenOnlySelf` is set so another interactable's event cannot start
+  this boat. It also sets the platform's serialized `OneWay` option through reflection, so
+  `StraightMovingPlatform.Update` stops at its destination after the first journey instead of
+  ping-ponging, and attaches `ShipPlatformBehaviour`. That component captures the platform's original
+  layer, waits for `IsRunning` to finish, then restores the layer and clears the FSM's `BoatBlock`
+  input blocker; it also releases the blocker if the boat is destroyed mid-trip. Finally the modifier
+  rewrites every `UniqueId` on the composite from the edit id.
 - **Boat art is not lost:** the platform root's own `SpriteRenderer` has no sprite and
   `m_SortingOrder: -100`, so it draws nothing; the `Body` child and its boat graphics are cloned with it.
 - **Residual risk:** the clone moves to its own cloned destination at the vanilla offset, so a
-  placement that needs a different route has to move that child; only an in-game ride shows whether the
-  ferry docks at a reachable height. The rewiring is tied to the donor's `BoatInteraction` FSM action
-  types and its `Body/Trails` child, so a donor scene update that renames them would need this
-  modifier revised.
+  placement that needs a different route has to move that child. The one-way setting, layer restore
+  and `BoatBlock` name are tied to `StraightMovingPlatform`/`BoatInteraction`; a donor update that
+  renames those fields or actions, or a future placement that deliberately expects a looping ferry,
+  would need this modifier revised. The first live ride showed the looping and input-blocker softlock,
+  and re-entry showed another interactable restarting the boat; the changes above address those three
+  symptoms.
 
 ### `interactable-meaCulpaAltar`
 

@@ -26,6 +26,39 @@ internal static class HealthUpgradeEncounters
         return "DAGGER_ENCOUNTER_" + (location + 1) + "_DONE";
     }
 
+    /// <summary>
+    /// Returns the mod-owned flag for a placement that has to fall back to its own encounter.
+    /// </summary>
+    /// <remarks>
+    /// The donor FSM only knows the six vanilla encounters. Once all six are spent, an absent
+    /// <c>location</c> still has to be placeable, so its encounter flags are rewritten to this
+    /// per-placement flag. Two placements with different edit ids therefore grant two independent
+    /// life upgrades without clearing or sharing any vanilla flag.
+    /// </remarks>
+    /// <param name="editId">The edit's <c>id</c>.</param>
+    /// <param name="typeId">The registered type, used only when the edit id is absent.</param>
+    /// <returns>A non-empty flag name unique to the placement.</returns>
+    internal static string PlacementFlag(string? editId, string? typeId)
+    {
+        return "lfx-health-" + DonorIdentity.BaseId(editId, typeId);
+    }
+
+    /// <summary>Returns whether a donor flag name is one of the six encounter flags.</summary>
+    /// <param name="flagName">The literal flag stored in a donor FSM action.</param>
+    /// <returns><see langword="true"/> for the six <c>DAGGER_ENCOUNTER_n_DONE</c> names.</returns>
+    internal static bool IsEncounterFlag(string? flagName)
+    {
+        for (int location = 0; location < Count; location++)
+        {
+            if (string.Equals(flagName, FlagFor(location), StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Chooses the encounter a placement will grant.</summary>
     /// <param name="requested">The edit's <c>location</c>, or <see langword="null"/> when absent.</param>
     /// <param name="isSpent">Returns whether an encounter flag is already set.</param>

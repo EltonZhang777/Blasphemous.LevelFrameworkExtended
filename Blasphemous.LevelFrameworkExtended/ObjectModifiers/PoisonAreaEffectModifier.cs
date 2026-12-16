@@ -81,8 +81,10 @@ public class PoisonAreaEffectModifier : IModifier
     }
 
     /// <summary>
-    /// Sizes the trigger to the sprite renderer's bounds, converted from world space into the
-    /// object's local space so the placement scale is applied exactly once.
+    /// Sizes the trigger to the bounds of the assigned sprite, converted from sprite space into
+    /// the object's local space. The sprite's own geometry is used instead of
+    /// <see cref="Renderer.bounds"/> because the renderer's cached bounds can still describe the
+    /// whole animation frame while the frame's assigned sprite is the trimmed fog rectangle.
     /// </summary>
     /// <param name="obj">The loaded object.</param>
     /// <param name="id">Identifier of the placed object, used for diagnostics.</param>
@@ -90,19 +92,33 @@ public class PoisonAreaEffectModifier : IModifier
     private static void SizeColliderToSprite(GameObject obj, string id, BoxCollider2D collider)
     {
         SpriteRenderer sprite = obj.GetComponent<SpriteRenderer>();
-        if (sprite == null)
+        if (sprite == null || sprite.sprite == null)
         {
-            ModLog.Warn(id + ": the poison mist clone has no SpriteRenderer; the trigger keeps its default size.");
+            ModLog.Warn(id + ": the poison mist clone has no SpriteRenderer with a sprite; the trigger keeps its default size.");
             return;
         }
 
-        Vector3 scale = obj.transform.lossyScale;
-        collider.size = new Vector2(
-            sprite.bounds.size.x / Mathf.Abs(scale.x),
-            sprite.bounds.size.y / Mathf.Abs(scale.y));
+        Transform root = obj.transform;
+        Transform renderer = sprite.transform;
+        Bounds spriteBounds = sprite.sprite.bounds;
+        Vector3 localMin = new Vector3(float.PositiveInfinity, float.PositiveInfinity, float.PositiveInfinity);
+        Vector3 localMax = new Vector3(float.NegativeInfinity, float.NegativeInfinity, float.NegativeInfinity);
+        for (int x = -1; x <= 1; x += 2)
+        {
+            for (int y = -1; y <= 1; y += 2)
+            {
+                Vector3 corner = spriteBounds.center
+                    + Vector3.Scale(spriteBounds.extents, new Vector3(x, y, 0f));
+                Vector3 local = root.InverseTransformPoint(renderer.TransformPoint(corner));
+                localMin = Vector3.Min(localMin, local);
+                localMax = Vector3.Max(localMax, local);
+            }
+        }
 
-        Vector3 center = obj.transform.InverseTransformPoint(sprite.bounds.center);
-        collider.offset = new Vector2(center.x, center.y);
+        Vector3 localSize = localMax - localMin;
+        collider.size = new Vector2(localSize.x, localSize.y);
+        Vector3 localCenter = (localMin + localMax) * 0.5f;
+        collider.offset = new Vector2(localCenter.x, localCenter.y);
     }
 
     /// <summary>Finds the vanilla acid blink material among the materials the game has loaded.</summary>

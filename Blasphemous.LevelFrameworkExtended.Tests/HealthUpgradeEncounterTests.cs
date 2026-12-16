@@ -77,4 +77,46 @@ public class HealthUpgradeEncounterTests
         Assert.Equal(HealthUpgradeLocationStatus.Exhausted, choice.Status);
         Assert.Contains("six", choice.Message);
     }
+
+    [Fact]
+    public void AFallbackEncounterUsesAPlacementOwnedFlag()
+    {
+        string flag = HealthUpgradeEncounters.PlacementFlag(
+            "health-a",
+            "interactable-healthUpgrade");
+
+        Assert.Equal("lfx-health-health-a", flag);
+        for (int location = 0; location < HealthUpgradeEncounters.Count; location++)
+        {
+            Assert.NotEqual(HealthUpgradeEncounters.FlagFor(location), flag);
+        }
+    }
+
+    [Fact]
+    public void TwoEditIdsDeriveTwoFallbackFlagsSoExtraUpgradesStaySeparate()
+    {
+        string first = HealthUpgradeEncounters.PlacementFlag(
+            "health-a",
+            "interactable-healthUpgrade");
+        string second = HealthUpgradeEncounters.PlacementFlag(
+            "health-b",
+            "interactable-healthUpgrade");
+
+        Assert.NotEqual(first, second);
+    }
+
+    [Fact]
+    public void OnlyTheSixVanillaEncounterFlagsAreRebound()
+    {
+        for (int location = 0; location < HealthUpgradeEncounters.Count; location++)
+        {
+            Assert.True(HealthUpgradeEncounters.IsEncounterFlag(
+                HealthUpgradeEncounters.FlagFor(location)));
+        }
+
+        Assert.False(HealthUpgradeEncounters.IsEncounterFlag("DAGGER_ENCOUNTER_7_DONE"));
+        Assert.False(HealthUpgradeEncounters.IsEncounterFlag("ST05_DAGGER_TALK"));
+        Assert.False(HealthUpgradeEncounters.IsEncounterFlag("lfx-health-health-a"));
+        Assert.False(HealthUpgradeEncounters.IsEncounterFlag(null));
+    }
 }
