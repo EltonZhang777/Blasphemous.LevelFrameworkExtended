@@ -81,11 +81,19 @@ public class PoisonAreaEffectModifier : IModifier
     }
 
     /// <summary>
-    /// Sizes the trigger to the bounds of the assigned sprite, converted from sprite space into
-    /// the object's local space. The sprite's own geometry is used instead of
-    /// <see cref="Renderer.bounds"/> because the renderer's cached bounds can still describe the
-    /// whole animation frame while the frame's assigned sprite is the trimmed fog rectangle.
+    /// Sizes the trigger to the mesh of the assigned sprite, converted from sprite space into the
+    /// object's local space.
     /// </summary>
+    /// <remarks>
+    /// Neither <see cref="Renderer.bounds"/> nor <see cref="Sprite.bounds"/> describes the visible
+    /// fog: both cover the untrimmed frame, which for the imported <c>PoisonFog</c> sprites is the
+    /// 150 x 150 px sheet cell (4.6875 x 4.6875 units) rather than the 145.92 x 65.86 px trimmed
+    /// rectangle. A live hitbox view of the first build confirmed that untrimmed box drawn around
+    /// the fog. <see cref="Sprite.vertices"/> returns the actual tight-mesh vertices in sprite-local
+    /// units relative to the pivot, so their minimum and maximum are the visible fog strip. For
+    /// <c>PoisonFog_0.asset</c> they span (-2.25, -0.90625) to (2.3125, 1.15625): 4.5625 x 2.0625
+    /// units, centre (0.03125, 0.125).
+    /// </remarks>
     /// <param name="obj">The loaded object.</param>
     /// <param name="id">Identifier of the placed object, used for diagnostics.</param>
     /// <param name="collider">The trigger collider to size.</param>
@@ -100,15 +108,49 @@ public class PoisonAreaEffectModifier : IModifier
 
         Transform root = obj.transform;
         Transform renderer = sprite.transform;
-        Bounds spriteBounds = sprite.sprite.bounds;
+        Sprite assigned = sprite.sprite;
+        Bounds untrimmed = assigned.bounds;
+        float minX = untrimmed.min.x;
+        float minY = untrimmed.min.y;
+        float maxX = untrimmed.max.x;
+        float maxY = untrimmed.max.y;
+        Vector2[] vertices = assigned.vertices;
+        if (vertices != null && vertices.Length > 0)
+        {
+            float[] coordinates = new float[vertices.Length * 2];
+            for (int index = 0; index < vertices.Length; index++)
+            {
+                coordinates[index * 2] = vertices[index].x;
+                coordinates[index * 2 + 1] = vertices[index].y;
+            }
+
+            if (TryGetMeshBounds(coordinates, out float meshMinX, out float meshMinY,
+                    out float meshMaxX, out float meshMaxY))
+            {
+                minX = meshMinX;
+                minY = meshMinY;
+                maxX = meshMaxX;
+                maxY = meshMaxY;
+            }
+            else
+            {
+                ModLog.Warn(id + ": the poison mist sprite '" + assigned.name
+                    + "' has no usable mesh vertices; the trigger keeps the untrimmed sprite bounds.");
+            }
+        }
+        else
+        {
+            ModLog.Warn(id + ": the poison mist sprite '" + assigned.name
+                + "' has no readable mesh vertices; the trigger keeps the untrimmed sprite bounds.");
+        }
+
         Vector3 localMin = new Vector3(float.PositiveInfinity, float.PositiveInfinity, float.PositiveInfinity);
         Vector3 localMax = new Vector3(float.NegativeInfinity, float.NegativeInfinity, float.NegativeInfinity);
         for (int x = -1; x <= 1; x += 2)
         {
             for (int y = -1; y <= 1; y += 2)
             {
-                Vector3 corner = spriteBounds.center
-                    + Vector3.Scale(spriteBounds.extents, new Vector3(x, y, 0f));
+                Vector3 corner = new Vector3(x < 0 ? minX : maxX, y < 0 ? minY : maxY, 0f);
                 Vector3 local = root.InverseTransformPoint(renderer.TransformPoint(corner));
                 localMin = Vector3.Min(localMin, local);
                 localMax = Vector3.Max(localMax, local);
@@ -119,6 +161,48 @@ public class PoisonAreaEffectModifier : IModifier
         collider.size = new Vector2(localSize.x, localSize.y);
         Vector3 localCenter = (localMin + localMax) * 0.5f;
         collider.offset = new Vector2(localCenter.x, localCenter.y);
+    }
+
+    /// <summary>
+    /// Computes the axis-aligned rectangle of a sprite mesh from its vertex coordinates. Kept free
+    /// of Unity types so it can be tested.
+    /// </summary>
+    /// <param name="coordinates">Interleaved x and y vertex coordinates in sprite-local units.</param>
+    /// <param name="minX">Left edge of the mesh, in sprite units.</param>
+    /// <param name="minY">Bottom edge of the mesh, in sprite units.</param>
+    /// <param name="maxX">Right edge of the mesh, in sprite units.</param>
+    /// <param name="maxY">Top edge of the mesh, in sprite units.</param>
+    /// <returns><see langword="true"/> when the mesh yielded a usable rectangle.</returns>
+    internal static bool TryGetMeshBounds(
+        float[] coordinates,
+        out float minX, out float minY, out float maxX, out float maxY)
+    {
+        minX = float.PositiveInfinity;
+        minY = float.PositiveInfinity;
+        maxX = float.NegativeInfinity;
+        maxY = float.NegativeInfinity;
+        if (coordinates == null || coordinates.Length < 2 || coordinates.Length % 2 != 0)
+        {
+            return false;
+        }
+
+        for (int index = 0; index < coordinates.Length; index += 2)
+        {
+            float x = coordinates[index];
+            float y = coordinates[index + 1];
+            if (float.IsNaN(x) || float.IsNaN(y))
+            {
+                continue;
+            }
+
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+        }
+
+        return !float.IsInfinity(minX) && !float.IsInfinity(minY)
+            && maxX > minX && maxY > minY;
     }
 
     /// <summary>Finds the vanilla acid blink material among the materials the game has loaded.</summary>

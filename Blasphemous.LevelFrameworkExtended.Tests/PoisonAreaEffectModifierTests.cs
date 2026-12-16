@@ -57,4 +57,61 @@ public class PoisonAreaEffectModifierTests
     {
         Assert.True(PoisonAreaEffectModifier.ColliderIsTrigger);
     }
+
+    /// <summary>
+    /// The first fog frame <c>PoisonFog_0</c> is a tight mesh in the 600 x 450 sheet's 150 px cells.
+    /// Its 30 serialized vertex positions (field <c>m_VertexData._typelessdata</c> of
+    /// <c>Assets/Sprite/PoisonFog_0.asset</c>) span (-2.25, -0.90625) to (2.3125, 1.15625) units:
+    /// 4.5625 x 2.0625, while the untrimmed cell that the old sizing used is 4.6875 x 4.6875.
+    /// </summary>
+    [Fact]
+    public void TheFogContactRectangleUsesTheSpriteMeshInsteadOfTheUntrimmedCell()
+    {
+        float[] vertices =
+        {
+            -2.25f, -0.03125f, -2.25f, 0.40625f, -2.1875f, -0.0625f,
+            -2.1875f, 0.8125f, -2.09375f, -0.6875f, -2.0625f, -0.1875f,
+            -1.96875f, -0.5f, -1.84375f, -0.3125f, -1.8125f, -0.3125f,
+            -1.78125f, -0.90625f, -1.75f, -0.3125f, -1.75f, 1.15625f,
+            -1.59375f, -0.3125f, -1.34375f, -0.25f, -0.96875f, -0.625f,
+            -0.9375f, -0.46875f, 1.0f, -0.65625f, 1.03125f, -0.6875f,
+            1.125f, -0.625f, 1.15625f, -0.59375f, 1.40625f, 1.15625f,
+            1.5625f, -0.34375f, 1.8125f, -0.3125f, 1.90625f, -0.90625f,
+            1.96875f, -0.71875f, 1.96875f, -0.25f, 2.0f, -0.09375f,
+            2.03125f, -0.1875f, 2.3125f, 0.21875f, 2.3125f, 0.40625f,
+        };
+
+        bool computed = PoisonAreaEffectModifier.TryGetMeshBounds(
+            vertices, out float minX, out float minY, out float maxX, out float maxY);
+
+        Assert.True(computed);
+        Assert.Equal(-2.25f, minX);
+        Assert.Equal(-0.90625f, minY);
+        Assert.Equal(2.3125f, maxX);
+        Assert.Equal(1.15625f, maxY);
+        Assert.Equal(4.5625f, maxX - minX);
+        Assert.Equal(2.0625f, maxY - minY);
+        Assert.Equal(0.03125f, (maxX + minX) * 0.5f);
+        Assert.Equal(0.125f, (maxY + minY) * 0.5f);
+        Assert.True(maxX - minX < 4.6875f);
+        Assert.True(maxY - minY < 2.5f);
+    }
+
+    [Fact]
+    public void TheMeshBoundsIgnoreDecorativeInteriorPointsAndRejectEmptyInput()
+    {
+        float[] interior = { 0f, 0f, -2.25f, -0.90625f, 2.3125f, 1.15625f, 1f, 0.5f };
+
+        Assert.True(PoisonAreaEffectModifier.TryGetMeshBounds(
+            interior, out float minX, out float minY, out float maxX, out float maxY));
+        Assert.Equal(-2.25f, minX);
+        Assert.Equal(-0.90625f, minY);
+        Assert.Equal(2.3125f, maxX);
+        Assert.Equal(1.15625f, maxY);
+
+        Assert.False(PoisonAreaEffectModifier.TryGetMeshBounds(null!, out _, out _, out _, out _));
+        Assert.False(PoisonAreaEffectModifier.TryGetMeshBounds(new float[0], out _, out _, out _, out _));
+        Assert.False(PoisonAreaEffectModifier.TryGetMeshBounds(new[] { 1f }, out _, out _, out _, out _));
+        Assert.False(PoisonAreaEffectModifier.TryGetMeshBounds(new[] { 1f, 1f, float.NaN, float.NaN }, out _, out _, out _, out _));
+    }
 }

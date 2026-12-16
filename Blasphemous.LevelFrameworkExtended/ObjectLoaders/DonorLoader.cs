@@ -85,6 +85,12 @@ internal sealed class DonorLoader : ILoader, ISceneLoadingLoader
             {
                 donor.SetActive(false);
                 Result = Object.Instantiate(donor);
+                // Instantiate without a parent copies the donor's local transform into the new root,
+                // so a donor found below a moved root would otherwise land at its original local
+                // coordinates instead of where that object really sits. Give the clone the donor's
+                // world position so a composite's world-position-preserving attach computes the
+                // same relative offset as the framework SceneLoader additions it is mixed with.
+                Result.transform.position = donor.transform.position;
             }
 
             yield return null;

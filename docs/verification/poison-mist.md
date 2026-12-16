@@ -67,3 +67,26 @@ Passed! - Failed: 0, Passed: 178, Skipped: 0, Total: 178
 ```
 
 The test run uses the `--output` workaround recorded in the ticket because the checkout's default VSTest run hits a pre-existing `FileLoadException` unrelated to this change. The baseline was 172 passing; this change adds six configuration assertions.
+
+## Live-review follow-up: the trimmed fog rectangle
+
+The original sizing above is superseded. Live hitbox views showed a square outline around the fog,
+and measuring that view against the `GEO_Block (128x64)` colliders of `D08Z01S01_LAYOUT` (4 x 2
+units at 96 px per unit) gave a trigger of exactly `4.6875 x 4.6875` units centred on the placed
+object. That is the `150 x 150 px` sheet cell of `PoisonFog.png` at 32 PPU, which is what both
+`Renderer.bounds` and `Sprite.bounds` describe for these trimmed sprites: the untrimmed frame.
+
+The exported sprites say what the visible part is. `Assets/Sprite/PoisonFog_0.asset` has `m_Rect`
+width `145.92194`, height `65.86415`, `m_PixelsToUnits: 32`, and its 30 serialized mesh vertex
+positions (`m_VertexData._typelessdata`) span `-2.25 .. 2.3125` by `-0.90625 .. 1.15625` units,
+`4.5625 x 2.0625` with centre `(0.03125, 0.125)`. The other eleven frames referenced by
+`pontiffOldman_fogToIdle.anim` are trimmed in the same way (widths 144.92-147.99 px, heights
+63.87-65.90 px). A second static attempt that read `Sprite.bounds` produced the same untrimmed
+square: that property also reports the original frame of a trimmed sprite, not its mesh.
+
+The modifier therefore takes the assigned sprite's `Sprite.vertices` (the tight mesh in
+sprite-local units relative to the pivot) and uses their minimum and maximum as the rectangle;
+the four corners are still converted from the renderer's space into the placement root's local
+space, and the dimensions remain the vanilla damage values. `PoisonAreaEffectModifierTests` now
+pins the first frame's mesh rectangle from its 30 exported vertices. The in-game result of this
+third correction is still to confirm.

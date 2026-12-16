@@ -26,6 +26,12 @@ Rules the loader enforces:
   `ISceneLoadingLoader`, so `SceneLoaderScope` raises `LevelObject.IsLoadingSceneObject` for the
   whole window, and `DonorLevelInitPatch` skips `LevelInitializer.Awake` while
   `DonorLoader.IsLoadingDonorScene` is set.
+- The clone is given the donor's world position in that additive scene. An unparented
+  `Object.Instantiate` copies the donor's local transform, which would put a donor that sits
+  under a moved root at its local coordinates. `CompositeLoader(preserveOffset: true)` mixes
+  `DonorLoader` bases with framework `SceneLoader` additions, and those additions keep world
+  positions; both halves must therefore agree on world space for the stored offset to be the
+  donor offset. The game's own components still read relative transforms inside the clone.
 
 ## What a missing segment reports
 
@@ -143,7 +149,8 @@ The original static verification left these confirmations open:
 2. On a save with an unused vanilla encounter, a Dagger Lady clone grants that life upgrade,
    raises the matching `DAGGER_ENCOUNTER_n_DONE`, and is gone on a later visit. On a save with all
    six spent, the completed-save fallback grants one placement-owned upgrade and persists under
-   `lfx-health-<edit id>`.
+   `lfx-health-<edit id>` (confirmed in live review: the clone appeared and worked on the
+   completed save).
 3. Two font placements grant two separate fervour upgrades, and a spent font refuses a second use.
 4. A missing donor segment logs the message above during a real level load and the remaining
    placements still appear.
@@ -151,5 +158,5 @@ The original static verification left these confirmations open:
 Live review before the fallback was added confirmed the prie-dieu and both fervour placements in
 game; the health placement remained absent because the test save already had all six
 `DAGGER_ENCOUNTER_n_DONE` flags set and the log recorded the exhausted pool diagnostic. The
-completed-save fallback above is the response to that finding and still needs its own in-game
-confirmation.
+completed-save fallback above is the response to that finding; the next live review reported it
+among the items that behaved correctly.

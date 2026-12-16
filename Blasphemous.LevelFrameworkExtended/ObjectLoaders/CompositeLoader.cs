@@ -22,8 +22,10 @@ internal sealed class CompositeLoader : ILoader
     /// <param name="baseLoader">The loader whose result becomes the placement root.</param>
     /// <param name="additionLoader">The loader whose result is attached below the base.</param>
     /// <param name="preserveOffset">
-    /// When <see langword="true"/>, the addition keeps the offset it has relative to the base in
-    /// the loader's own coordinate space instead of being moved to the base origin.
+    /// When <see langword="true"/>, the addition keeps the world-space offset it had relative to
+    /// the base in the donor scene (for example the altar art about five units above its
+    /// interaction root) instead of being moved to the base origin. Both loaders must return
+    /// clones at their original world positions for that difference to be the donor offset.
     /// </param>
     public CompositeLoader(ILoader baseLoader, ILoader additionLoader, bool preserveOffset = false)
     {
@@ -46,6 +48,9 @@ internal sealed class CompositeLoader : ILoader
         if (_addition.Result == null)
             yield break;
 
+        // worldPositionStays: true turns the difference between the two donor world positions
+        // into the addition's local position. The framework later moves the finished template to
+        // the origin; children keep this local offset and every placement carries it along.
         _addition.Result.transform.SetParent(Result.transform, true);
         if (!_preserveOffset)
             _addition.Result.transform.localPosition = Vector3.zero;
