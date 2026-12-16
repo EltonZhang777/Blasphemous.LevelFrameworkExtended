@@ -22,7 +22,13 @@ dotnet test Blasphemous.LevelFrameworkExtended.Tests --nologo -v q
 Remove-Item Env:BFLE_ID_AUDIT
 ```
 
-With the variable unset the test returns without asserting and passes. With `BFLE_ID_AUDIT=1` it collects every violation and fails once, with one `id: rule: detail` line per violation, so a single run shows all of them. On the tree this page was written against the audit reports 286 registered ids across 13 families and 0 violations; those numbers are a snapshot, not an assertion.
+With the variable unset the test returns without asserting and passes. With `BFLE_ID_AUDIT=1` it collects every violation and fails once, with one `id: rule: detail` line per violation, so a single run shows all of them. On the tree this page was written against the audit reports:
+
+```text
+id-audit: 296 registered ids across 13 families; 0 violation(s).
+```
+
+Those numbers are a snapshot, not an assertion.
 
 > The files under `docs/verification/` predate the migration. Their paths and commands are historical records; use the paths on this page for current runs.
 
@@ -45,7 +51,7 @@ All three lists reach the registry through the same `OnRegisterServices` loop, s
 3. **Casing.** No two registered ids are equal when compared case-insensitively. Level Framework resolves types with an ordinal dictionary, so `Foo` and `foo` are two ids and a case mismatch resolves nothing, silently.
 4. **Framework collision.** No id equals one of the ids Level Framework registers itself: `item-ground`, `item-shrine`, `chest-iron`, `chest-gold`, `chest-relic`, `platform-wood`, `platform-blood`, `spikes-wasteland`, `lantern`, `bell-iron`. The list is copied from the framework's `RegisterObjectCreator` calls (around lines 279-314 of the vendored `LevelFramework.cs`) and can drift: a stale copy can miss a newly added framework id or flag an id the framework has since removed, and it cannot distinguish the two.
 5. **Fixtures resolve.** Every `"type"` value in every `*.json` file under `test/` names a registered id or one of the ten framework ids, and every registered id is named by at least one fixture. The fixtures are read from the checkout, not from `bin/`: only one fixture is copied to the output directory.
-6. **Display name equals id.** For each `new NoModifier("…")`, `new CenteredColliderModifier("…")` and `new StaticMovingPlatformModifier("…")` whose name is a literal, the name equals the id of the nearest preceding non-comment `new LevelObject("<id>"` line. This is the check that would have caught the 70 registrations the naming spec corrects.
+6. **Display name equals id.** For each `new NoModifier("…")`, `new CenteredColliderModifier("…")`, `new StaticMovingPlatformModifier("…")`, `new LeverModifier("…", …)` and `new GlassSwitchModifier("…")` whose name is a literal, the name equals the id of the nearest preceding non-comment `new LevelObject("<id>"` line. This is the check that would have caught the 70 registrations the naming spec corrects.
 
 The region vocabulary is deliberately **not** a hard check. A region token is only knowable from the scene a creator loads, which is a judgement about where a family lives, so the audit does not infer one.
 

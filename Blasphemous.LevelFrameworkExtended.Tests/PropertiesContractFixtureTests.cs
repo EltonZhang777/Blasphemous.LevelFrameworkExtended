@@ -165,15 +165,14 @@ public class PropertiesContractFixtureTests
     {
         // The unmarked creator never enters the contract, so the in-game run must log nothing for
         // this id. This test only proves the input is genuinely broken: if the marker plumbing
-        // leaked, the same text would produce exactly these two errors.
+        // leaked, the same text would produce one error and one warning.
         PropertiesParseResult parsed = PropertiesParser.Parse(PropertiesOf("contract-unmarked-spike"));
 
         Assert.Equal(2, parsed.Diagnostics.Count);
         Assert.Equal(PropertiesDiagnosticKind.MissingSeparator, parsed.Diagnostics[0].Kind);
+        Assert.Equal(PropertiesDiagnosticSeverity.Error, parsed.Diagnostics[0].Severity);
         Assert.Equal(PropertiesDiagnosticKind.EmptyValue, parsed.Diagnostics[1].Kind);
-        Assert.All(
-            parsed.Diagnostics,
-            diagnostic => Assert.Equal(PropertiesDiagnosticSeverity.Error, diagnostic.Severity));
+        Assert.Equal(PropertiesDiagnosticSeverity.Warning, parsed.Diagnostics[1].Severity);
         Assert.Empty(parsed.Entries);
     }
 

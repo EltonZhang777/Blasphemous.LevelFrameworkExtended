@@ -153,7 +153,8 @@ creator，用它会让「未标记不受影响」这项验收自相矛盾。
 | `contract-unmarked-spike` | **无** | — |
 | `contract-unmarked-platform` | **无** | — |
 
-`contract-unmarked-spike` 的输入确实包含两条会被判为错误的文本（无 `=` 与空值）。它没有产生
+`contract-unmarked-spike` 的输入确实包含两条本会产生诊断的文本（无 `=` 与空值；空值现为
+Warning）。它没有产生
 任何日志，证明标记未被采纳的 creator 完全不进入解析路径。
 
 多节生成在 Editor Mode 的原始对象拾取诊断中得到独立佐证：
@@ -180,6 +181,8 @@ creator，用它会让「未标记不受影响」这项验收自相矛盾。
   的既有行为，只在本轮被当作对象计数佐证使用。
 
 未出现 `NullReferenceException`、`JsonSerializationException`、`TypeInitializationException`。
+
+本节的诊断表是启动 HEAD `f4e5c0d` 那次运行的历史记录：当时空值（`EmptyValue`）记为 Error，表和引文都按那个状态照录。按 [ADR 0004](../adr/0004-properties-parsing-contract.md) 的修订（2026-12-12），当前严重级是 Warning；这次放宽落在共享的 `PropertiesParser` 上，影响 properties 契约的所有消费者，不只旗标属性。因此本节是历史记录，不是当前契约的快照，页内日志行号、字节数与 SHA-256 也不随本次修订改写。
 
 ## 实现说明与偏差
 
@@ -246,6 +249,11 @@ dotnet vstest <复制后的>\BloodPlatformGraph.Tests.dll
 
 据此，本记录对当前 HEAD 的运行时行为成立；但**这不是一次对 `0ecf571` 的重新实机验证**，本记录不
 宣称做过。
+
+这个结论有一个例外，读本节时不能忽略：后来 ADR 0004 的 2026-12-12 修订把空值的 `EmptyValue`
+从 Error 改成 Warning，落点正是共享的 `PropertiesParser`。因此本记录中的解析结果、绑定结果和
+「关卡仍加载」的观察依然成立，但**任何涉及空值日志级别的行已不再代表当前行为**——当前是
+Warning，本记录里记的是 Error（见上一节末尾的说明）。
 
 ## 证据限制
 
