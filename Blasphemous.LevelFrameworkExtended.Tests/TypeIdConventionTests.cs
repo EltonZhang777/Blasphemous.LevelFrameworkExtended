@@ -26,9 +26,7 @@ public class TypeIdConventionTests
     private const string MainSourceFile = "LevelFrameworkExtended.cs";
     private const string EnemySourceFile = "Components/EnemySpawnObjects.cs";
     private const string ElderBrotherSourceFile = "Components/ElderBrotherObjects.cs";
-    private const string IdPattern = "^[a-z][a-zA-Z]*(-([a-z][a-zA-Z]*|[0-9]+))*$";
 
-    private static readonly Regex IdRegex = new(IdPattern, RegexOptions.CultureInvariant);
     private static readonly Regex LevelObjectRegex = new(
         @"new\s+LevelObject\s*\(\s*""([^""]+)""",
         RegexOptions.CultureInvariant);
@@ -38,41 +36,6 @@ public class TypeIdConventionTests
     private static readonly Regex DisplayNameRegex = new(
         @"new\s+(?:NoModifier|CenteredColliderModifier|StaticMovingPlatformModifier)\s*\(\s*""([^""]*)""",
         RegexOptions.CultureInvariant);
-
-    private static readonly HashSet<string> KnownFamilies = new(StringComparer.Ordinal)
-    {
-        "platform",
-        "enemy",
-        "trap",
-        "ladder",
-        "spikes",
-        "interactable",
-        "sprite",
-        "climbableWall",
-        "door",
-        "npc",
-        "empty",
-        "collectible",
-        "boss"
-    };
-
-    // Copied from `.references/Blasphemous.Framework.Levels/LevelFramework.cs`, the
-    // RegisterObjectCreator calls around lines 279-314. This list is a copy: it must be kept in
-    // step with the framework. A stale copy can miss a newly added framework id or flag an id the
-    // framework has since removed; it cannot distinguish the two.
-    private static readonly HashSet<string> FrameworkTypeIds = new(StringComparer.Ordinal)
-    {
-        "item-ground",
-        "item-shrine",
-        "chest-iron",
-        "chest-gold",
-        "chest-relic",
-        "platform-wood",
-        "platform-blood",
-        "spikes-wasteland",
-        "lantern",
-        "bell-iron"
-    };
 
     private readonly ITestOutputHelper _output;
 
@@ -194,17 +157,17 @@ public class TypeIdConventionTests
     {
         foreach (RegisteredId entry in registered)
         {
-            if (!IdRegex.IsMatch(entry.Id))
+            if (!KnownTypeIds.IdRegex.IsMatch(entry.Id))
             {
                 violations.Add(
-                    $"{entry.Id}: pattern: does not match {IdPattern} " +
+                    $"{entry.Id}: pattern: does not match {KnownTypeIds.Pattern} " +
                     $"({entry.Source}:{entry.Line})");
             }
 
             // The family vocabulary is open. An unknown leading segment means a family was added
             // and this table has not caught up, not that the tree is broken.
             string family = FamilyOf(entry.Id);
-            if (!KnownFamilies.Contains(family))
+            if (!KnownTypeIds.KnownFamilies.Contains(family))
             {
                 information.Add(
                     $"{entry.Id}: family: '{family}' is not one of the 13 known families " +
@@ -244,7 +207,7 @@ public class TypeIdConventionTests
     {
         foreach (RegisteredId entry in registered)
         {
-            if (FrameworkTypeIds.Contains(entry.Id))
+            if (KnownTypeIds.FrameworkTypeIds.Contains(entry.Id))
             {
                 violations.Add(
                     $"{entry.Id}: framework collision: Level Framework also registers this id " +
@@ -287,7 +250,7 @@ public class TypeIdConventionTests
         foreach (FixtureType fixtureType in fixtureTypes)
         {
             namedIds.Add(fixtureType.Type);
-            if (!registeredIds.Contains(fixtureType.Type) && !FrameworkTypeIds.Contains(fixtureType.Type))
+            if (!registeredIds.Contains(fixtureType.Type) && !KnownTypeIds.FrameworkTypeIds.Contains(fixtureType.Type))
             {
                 violations.Add(
                     $"{fixtureType.Type}: fixture: {fixtureType.Source} names a type that is neither " +
