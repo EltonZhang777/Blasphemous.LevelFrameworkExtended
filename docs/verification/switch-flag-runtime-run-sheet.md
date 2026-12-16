@@ -2,7 +2,7 @@
 
 适用范围：#147 为玻璃罩开关与拉杆绑定 `flag_changed_on_trigger` 的运行时手工验证。
 
-**本页最初是空白运行表。** 阶段 A（玻璃罩开关第 1–6 项）与阶段 B（拉杆第 7–11、14 项）已做过实机运行：阶段 B 在 2026-12-15 首次运行，2026-12-16 做了两次重跑；第一次的修复没有生效，第二次修复后重跑通过。第 12、13 项（存档读档）仍未执行。执行者每完成一项，把观察写进该项目的「记录」栏，并在文末判定表登记。
+**本页最初是空白运行表。** 阶段 A（玻璃罩开关第 1–6 项）与阶段 B（拉杆第 7–11、14 项）已做过实机运行：阶段 B 在 2026-12-15 首次运行，2026-12-16 做了两次重跑；第一次的修复没有生效，第二次修复后重跑通过。阶段 C（第 12、13 项，拉杆存档读档）于 2026-12-16 执行并通过。第 3、6 项仍为部分通过（玻璃罩的保存→退出→读档未执行），第 5 项仍未执行。执行者每完成一项，把观察写进该项目的「记录」栏，并在文末判定表登记。
 
 ## 运行前提
 
@@ -150,11 +150,11 @@
 | 9 | 通过 | x=-19 `trap-lever-top-elevator`（id `lever-elev2`、旗标 `SW146_LEVER_ELEV2`）：首次载入 `NO DATA`（日志 3392）且不再被置为 DOWN；拉一次 `Starting using`（3421）后写 `SW146_LEVER_ELEV2 = true`（3426–3427，仅此一次）；离开重进后保持已拉（3533、3655 的 `SET LEVER DOWN instant` 来自其自身存档 `AlreadyUsed=true`）、不能再拉，上方平台出现；存档记录 `LFE_SWITCH_trap-lever-top-elevator_lever-elev2_-19.000_73.000_0.000` | `E4A11034` |
 | 10 | 通过 | x=-15 `trap-lever`（无属性）可拉一次；日志无该 placement 的诊断行，不写旗标（用户回报其余拉杆符合预期） | `A41AE518` |
 | 11 | 通过 | x=-11 `trap-lever`（空值）每次载入恰好一条 `EmptyValue` 警告，无旗标写入；拉杆按 one-shot 正常可拉（用户回报其余拉杆符合预期） | `A41AE518` |
-| 12 | 未执行 | 存档读档未执行 |  |
-| 13 | 未执行 | 存档读档未执行 |  |
+| 12 | 通过 | x=-27 `trap-lever-multiple`（id `lever-save`，旗标 `SW146_LEVER_SAVE`）：存档 A（已拉，`AlreadyUsed: true`、旗标 true、平台出现）与存档 B（复位，`false`、旗标 false、杆朝上、无平台）；放回 A 读档恢复 DOWN 且 `flag test` 为 true、无新写旗；放回 B 读档恢复 UP、无平台、`flag test` 为 false | `E4A11034` |
+| 13 | 通过 | x=-23 `lever-a`（`SW146_LEVER_13A`）与 x=-19 `lever-b`（`SW146_LEVER_13B`），均 `trap-lever-multiple`：存档 C（只拉 a：`lever-a AlreadyUsed: true`、13A true；`lever-b false`、13B 未写）读档后只 `lever-a` 朝下且其平台出现、`lever-b` 朝上无平台；再拉 `lever-b` 得存档 D（两杆 `true`、13A/13B 均 true），放回 D 读档后两杆朝下、两平台出现 | `E4A11034` |
 | 14 | 通过 | x=-6 `trap-lever` 拉一次后不能再次互动（OneActivation 的预期行为），`SW146_LEVER_14A` 仅 true 一次（日志 1371）；x=-3 `trap-lever-multiple` 的 `SW146_LEVER_14B` 随拉动翻转（日志 1255、1481、1599、1608），两者互不影响 | `A41AE518` |
 
-以上第 1–6 行来自第一次实机运行（阶段 A）；第 7–11、14 行来自阶段 B 第一次运行。第 9 行已更新为阶段 B 第二次重跑（构建 `E4A11034`）的结果：通过。其余各行沿用表内所记构建。第 12、13 行仍未执行。
+以上第 1–6 行来自第一次实机运行（阶段 A）；第 7–11、14 行来自阶段 B，第 9 行已更新为阶段 B 第二次重跑（构建 `E4A11034`）的结果；第 12、13 行来自阶段 C 的存档读档验证（构建 `E4A11034`）。第 3、6 行仍为部分通过，第 5 行仍未执行；其余沿用表内所记构建。
 
 ## 实机记录：阶段 A（玻璃罩开关，2026-12-14）
 
@@ -204,6 +204,20 @@
 - x=-19 电梯拉杆（**通过**）：首次载入（3376–3400）时 3392 行 `NO DATA FOR trap-lever-top-elevator`，此后没有该拉杆的 `SET LEVER DOWN instant`；3421 行 `Starting using: trap-lever-top-elevator` → 3424 行 `Finished using` → 3426 行 `Create flag SW146_LEVER_ELEV2`、3427 行 `Flag SW146_LEVER_ELEV2 has been set to TRUE`。离开重进（3518 载入、3541 完成）时 3533 行 `SET LEVER DOWN instant`，来自它自己的存档记录 `AlreadyUsed=true`（正常恢复）；再重进（3639–3663）3655 行同样恢复为已拉。整个会话 `SW146_LEVER_ELEV2` 只出现 3426–3427 两行，即只写 TRUE 一次（Elevator one-shot 不写 false）。存档 `savegame_0.save`（475684 B，16:51:14 自动保存）：`sceneElements.d08z01s02` 13 条 = 8 条 `LFE_SWITCH_*` + 5 条原版，其中 `LFE_SWITCH_trap-lever-top-elevator_lever-elev2_-19.000_73.000_0.000` 的 `AlreadyUsed: true`，`flags` 的 `SW146_LEVER_ELEV2: true`；用户确认 x=-19 上方平台出现。
 - 回归：x=0 `trap-lever-top` 本轮又拉两次：3443 行 `Starting using: trap-lever-top` → 3449 行 `SW146_LEVER_TOP` TRUE；重进（3518）3528 行 `SET LEVER DOWN instant` 恢复已拉；3558 行再拉 → 3563 行 FALSE；再重进（3639）3650 行 `SET LEVER UP instant` 恢复朝上；存档该记录 `AlreadyUsed: false` 与旗标一致。其余七根拉杆本轮没有新交互（沿用上一轮存档状态），用户回报无误。`lever-empty` 每次载入一条 `EmptyValue` 警告（3377、3519、3640）；没有 `Level Framework Extended` 的异常行（日志中其它夹具的 D03Z 文件读取失败与 `verify-*` 警告/错误不涉及本表 placement）。
 - 判定：第 9 项**通过**。第 12、13 项（存档读档）仍未执行。
+
+
+## 实机记录：阶段 C（拉杆存档读档，2026-12-16）
+
+- Build/fixture: same plugin as the phase-B rerun that passed (merged tree `tmp-verify-p1-fix` @ `a4ea3c6` + lever fixes `9f57d3e`); 151040 bytes, SHA-256 `E4A11034D82D374D5AFBBAE2CF33EA873B99A039C1B33442582EB8781695B704`. Re-deployed after user approval; backup `C:\Users\28090\AppData\Local\Temp\lfe-phasec-backup-20261216-1734\` (old dll 144384 B `401B266D…`, old fixture 3118 B `663285B5…`). Fixture `D08Z01S02.json` 1215 bytes, SHA-256 `8920786D13421CECA1F55B21C21B30EEE6FDFD3A88AE75E5E6C0008D7E3C5C95`. Levers `trap-lever-multiple` y=73: x=-27 `lever-save` -> `SW146_LEVER_SAVE`; x=-23 `lever-a` -> `SW146_LEVER_13A`; x=-19 `lever-b` -> `SW146_LEVER_13B`. Platforms `platform-solid-brotherhood-1` y=80: `obs-lever-save`, `obs-lever-13a`, `obs-lever-13b` with `condition` `flag:<matching flag>`.
+- Snapshots in `%TEMP%\fr-146\phase-c\`: `original\` (before test), `A\`, `B\`, `C\`, `D\` (each with `savegame_0.save`, `savegame_0_modded.save`, `savegame_0.save_backup`); log copies `log-at-A.txt`..`log-at-D.txt`, `log-A-load.txt`, `log-C-load.txt`, `log-D-load.txt`. `savegame_0.save` SHA-256: original `47865C3201C72CE40FBF70D791FE8D0691852921BE4A465F79E52A03309FD823` (475440 B); A `A97C2D95E12BDA441E85E5C9D1FEA24B6146E7C6859C60B7C3F0BDD900E2D356` (474200 B); B `A6548306A8DB7B49CA831CF14D28F9874ED68731BAC5A11BF32580A35BFC7B6A` (474228 B); C `FA8E069B9BC4AB52E0AD3404371162CF64830406BC43A3EFD27FD7B29664E6CD` (473296 B); D `8E3C17A458EF5DD9BC38BAB1E48B2EE92880A68F105C4C746729E5C612D14E25` (474352 B).
+- Item 12, first pull (log-at-A): 10658 `Starting using: trap-lever-multiple` -> 10664 `Flag SW146_LEVER_SAVE has been set to TRUE` -> 10677-10682 `OnBeforeLevelLoad D08Z01S02` / `Persistence SAVE: D08Z01S02`. Snapshot A: `lever-save` `AlreadyUsed: true`, flag `SW146_LEVER_SAVE: true`, `lever-a`/`lever-b` false. User saw the platform appear and the lever down after leaving and re-entering.
+- Item 12, read-back A (log-A-load): 650-652 `SET LEVER ... instant` = UP / UP / DOWN (only `lever-save` restored down); 679-682 console `flag test sw146_lever_save` printed true. No `Starting using` line and no flag write line in that session; user confirmed the platform appeared and the lever was down. Leaving to the menu saved at 701-706 (save 473260 B, `lever-save AlreadyUsed: true`, flag true).
+- Item 12, second pull (log-at-B): 12333 `Starting using: trap-lever-multiple` -> 12344 `Flag SW146_LEVER_SAVE has been set to FALSE` -> 12356-12361 SAVE S02; after re-entering at 12427 lines 12419-12421 are all UP. Snapshot B: `lever-save` `false`, flag false.
+- Item 12, read-back B (later session): 858-860 all three UP; 884-887 console `flag test sw146_lever_save` printed false; user confirmed no platform. No new flag write line.
+- Item 13: from the B-read state (all three up, flags false) only `lever-a` was pulled. Log-at-C 891 `Starting using` -> 896-897 `Create flag SW146_LEVER_13A` / `Flag SW146_LEVER_13A has been set to TRUE` (no 13B write) -> 906-911 SAVE S02 -> 969-971 re-entering S02 restores UP / DOWN / UP (only `lever-a` down). Snapshot C: `lever-a` true, `lever-b` false, `lever-save` false; `13A` true, `13B` absent.
+- Item 13, read-back C (log-C-load): 3574-3576 UP / DOWN / UP (only `lever-a` down); user saw `lever-a` down with its platform and `lever-b` up without one. Then `lever-b` was pulled: 3600 `Starting using` -> 3605-3606 `Create flag SW146_LEVER_13B` / `Flag SW146_LEVER_13B has been set to TRUE` (no new 13A write) -> 3616-3621 SAVE S02 -> 3680-3682 re-entering S02 DOWN / DOWN / UP; both platforms present. Snapshot D: `lever-a` true, `lever-b` true, `lever-save` false; `13A` true, `13B` true.
+- Item 13, read-back D (log-D-load, new session 722 lines, 60764 B): 648-650 DOWN / DOWN / UP (`lever-a` and `lever-b` down, `lever-save` up) -> 671-679 console `flag test SW146_LEVER_13A` and `13B` both true -> 693-698 SAVE S02 -> 700 main menu. No `Starting using` line, no flag write line; user confirmed both levers down, both platforms present, `lever-save` up with no platform.
+- Cleanup: original save restored to the save directory (three hashes match the pre-test snapshot), dev-copy plugin and fixture restored to the pre-deploy backup (dll 144384 B `401B266D…`, fixture 3118 B `663285B5…`). `[TRACE]` lines come from the test installation's tracking component, not from this mod. Verdict: items 12 and 13 **pass**.
 
 ## 条件求值时机（框架既有行为）
 
