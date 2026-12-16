@@ -1,7 +1,7 @@
+using Blasphemous.LevelFrameworkExtended.Patches;
 using System;
 using System.Reflection;
 using System.Runtime.Serialization;
-using Blasphemous.LevelFrameworkExtended.Patches;
 using Tools.Level.Actionables;
 using Xunit;
 

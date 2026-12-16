@@ -1,10 +1,10 @@
 #nullable enable
 using Blasphemous.Framework.Levels;
 using Blasphemous.Framework.Levels.Modifiers;
-using Blasphemous.ModdingAPI;
 using Blasphemous.LevelFrameworkExtended.Components;
 using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Flags;
 using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Properties;
+using Blasphemous.ModdingAPI;
 using Framework.Util;
 using Tools.Level.Interactables;
 using UnityEngine;

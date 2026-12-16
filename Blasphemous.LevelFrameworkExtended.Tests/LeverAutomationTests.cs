@@ -1,7 +1,7 @@
+using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Levers;
 using System;
 using System.Reflection;
 using System.Runtime.Serialization;
-using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Levers;
 using Tools.Level.Interactables;
 using Xunit;
 
