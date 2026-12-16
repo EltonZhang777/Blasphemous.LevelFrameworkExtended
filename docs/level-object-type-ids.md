@@ -320,9 +320,10 @@ elevator position" and "Lever autocontrol"). The FSMs read that room's elevator 
 cannot be pulled and writes no flag, and with the persistence suppression in place it has no saved
 record either. After the mode is forced, `LeverModifier` therefore clears the inherited suppression
 (the protected `PersistentObject.IgnorePersistence` field) and destroys the inherited PlayMaker FSMs on
-the clone. The vanilla lever animation, sound and animators stay. The `Elevator` variants keep the mode
-value the table names; their source room's elevator wiring points outside the cloned tree and is not
-reproduced.
+the clone (the shipped `PlayMaker.dll` declares `PlayMakerFSM` in the global namespace, with no
+`HutongGames.PlayMaker` prefix). The vanilla lever animation, sound and animators stay. The `Elevator`
+variants keep the mode value the table names; their source room's elevator wiring points outside the
+cloned tree and is not reproduced.
 
 The two bridge-elevator rows point at differently shaped paths: `trap-lever-down` loads
 `LOGIC/INTERACTABLES/ACT_BridgeElevator/ACT_LeverDown` from `D06Z01S19_LOGIC`, while `trap-lever-up`

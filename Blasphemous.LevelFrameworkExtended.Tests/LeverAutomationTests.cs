@@ -29,9 +29,9 @@ public class LeverAutomationTests
     }
 
     [Theory]
-    [InlineData("HutongGames.PlayMaker.PlayMakerFSM", true)]
-    [InlineData("HutongGames.PlayMaker.PlayMakerFSM2", false)]
-    [InlineData("PlayMakerFSM", false)]
+    [InlineData("PlayMakerFSM", true)]
+    [InlineData("HutongGames.PlayMaker.PlayMakerFSM", false)]
+    [InlineData("PlayMakerFSM2", false)]
     [InlineData("", false)]
     [InlineData(null, false)]
     public void OnlyThePlayMakerFsmTypeCountsAsInheritedAutomation(string? typeFullName, bool expected)

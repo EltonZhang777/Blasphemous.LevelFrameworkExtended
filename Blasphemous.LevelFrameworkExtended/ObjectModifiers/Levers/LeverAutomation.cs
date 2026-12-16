@@ -24,13 +24,14 @@ namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers.Levers;
 /// Both pieces are reached without a compile-time reference: the suppression field is protected
 /// on the real <c>PersistentObject</c>, and PlayMaker is not referenced by this project. A missing
 /// member or component is not an error; the methods report what they could do so the caller can
-/// warn once.
+/// warn once. The shipped <c>PlayMaker.dll</c> declares <c>PlayMakerFSM</c> in the global namespace,
+/// so the full-name comparison uses <c>PlayMakerFSM</c> without a namespace prefix.
 /// </para>
 /// </remarks>
 internal static class LeverAutomation
 {
     /// <summary>Full name of the PlayMaker component a cloned lever must not keep.</summary>
-    internal const string PlayMakerFsmTypeName = "HutongGames.PlayMaker.PlayMakerFSM";
+    internal const string PlayMakerFsmTypeName = "PlayMakerFSM";
 
     /// <summary>Name of the <c>PersistentObject</c> field that suppresses persistence.</summary>
     internal const string PersistenceSuppressionField = "IgnorePersistence";
