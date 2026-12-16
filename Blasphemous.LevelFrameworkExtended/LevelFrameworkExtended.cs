@@ -184,10 +184,14 @@ public class LevelFrameworkExtended : BlasMod
         new LevelObject("trap-foldedLadder",
             new SceneLoader("D20Z02S04_LOGIC", "LOGIC/INTERACTABLES/ACT_Ladder"),
             new FoldedLadderModifier()),
-        // The boat's StraightMovingPlatform sits on the platform root; its Body child holds the boat art.
+        // The boat is two donor objects: the moving platform root and the sibling interaction that
+        // starts it. The modifier rewires the interaction FSM to the cloned platform and trail.
         new LevelObject("trap-ship",
-            new DonorLoader("D20Z02S09_LOGIC", "LOGIC/INTERACTABLES/GEO_BlockOWD_Moving (128x32)"),
-            new NoModifier("trap-ship")),
+            new CompositeLoader(
+                new DonorLoader("D20Z02S09_LOGIC", "LOGIC/INTERACTABLES/GEO_BlockOWD_Moving (128x32)"),
+                new DonorLoader("D20Z02S09_LOGIC", "LOGIC/INTERACTABLES/ACT_BoatInteraction"),
+                preserveOffset: true),
+            new ShipPlatformModifier()),
         new LevelObject("interactable-turnedThrone",
             new SceneLoader("D24Z01S01_LOGIC", "LOGIC/SCRIPTS/StartingConditionsTrigger/ACT_Platform/Body"),
             new NoModifier("interactable-turnedThrone")),
@@ -900,13 +904,15 @@ public class LevelFrameworkExtended : BlasMod
         new LevelObject("interactable-meaCulpaAltar",
             new CompositeLoader(
                 new DonorLoader("D01Z02S06_LOGIC", "LOGIC/INTERACTABLES/ACT_MeaCulpaAltar"),
-                new SceneLoader("D01Z02S06_DECO", "MIDDLEGROUND/AfterPlayer/Gameplay/altar")),
+                new SceneLoader("D01Z02S06_DECO", "MIDDLEGROUND/AfterPlayer/Gameplay/altar"),
+                preserveOffset: true),
             new NoModifier("interactable-meaCulpaAltar")),
         // Same shape: ACT_Teleport holds the CustomInteraction and the teleport UI state machine.
         new LevelObject("interactable-teleporter",
             new CompositeLoader(
                 new DonorLoader("D01Z02S07_LOGIC", "LOGIC/INTERACTABLES/ACT_Teleport"),
-                new SceneLoader("D01Z02S07_DECO", "MIDDLEGROUND/AfterPlayer/Gameplay/teleport-spritesheet_5")),
+                new SceneLoader("D01Z02S07_DECO", "MIDDLEGROUND/AfterPlayer/Gameplay/teleport-spritesheet_5"),
+                preserveOffset: true),
             new NoModifier("interactable-teleporter")),
         // The scene has no interaction component: the statue is a decorative prop and the id names it.
         new LevelObject("interactable-swordHeartAltar",

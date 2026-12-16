@@ -65,14 +65,14 @@ and none of them is a change of standard:
 | --- | --- | --- |
 | `interactable-fervourUpgrade` | `D02Z02S10_LOGIC` / `LOGIC/INTERACTABLES/{0}` | Name-based donor (`ACT_BAPTISMAL_FONT`) replaces the index; `FervourUpgradeModifier` derives its own save flag from the edit id. Delivered by #164. |
 | `interactable-healthUpgrade` | `D01Z05S21_LOGIC` / `CHARACTERS/NPCs/{0}` — an empty container | Name-based donor (`D01Z05S22_LOGIC` / `CHARACTERS/NPCs/DaggerLady`) replaces it; `HealthUpgradeModifier` drives the pickup. Delivered by #164. |
-| `interactable-meaCulpaAltar` | `D01Z02S06_DECO` / `MIDDLEGROUND/AfterPlayer/Gameplay/altar` — the altar sprite only | The same scene's `LOGIC/INTERACTABLES/ACT_MeaCulpaAltar` carries the `CustomInteraction`; a `DonorLoader` base now holds it and the DECO sprite is attached with `CompositeLoader`. Fixed by #170. |
+| `interactable-meaCulpaAltar` | `D01Z02S06_DECO` / `MIDDLEGROUND/AfterPlayer/Gameplay/altar` — the altar sprite only | The same scene's `LOGIC/INTERACTABLES/ACT_MeaCulpaAltar` carries the `CustomInteraction`; a `DonorLoader` base now holds it and the DECO sprite is attached with `CompositeLoader(preserveOffset: true)`, keeping the vanilla sprite-to-hitbox offset. Fixed by #170 and corrected after live review. |
 | `interactable-prieDieu` | `D01Z04S03_LOGIC` / `LOGIC/INTERACTABLES/{0}/{0}` | Name-based donor (`ACT_PrieDieu`) replaces the indexed path that reached `Interactable Animation_level1`. Delivered by #164. |
-| `interactable-teleporter` | `D01Z02S07_DECO` / `MIDDLEGROUND/AfterPlayer/Gameplay/teleport-spritesheet_5` — the sprite only | `LOGIC/INTERACTABLES/ACT_Teleport` in the same scene carries the `CustomInteraction` and the teleport state machine; the sprite is attached with `CompositeLoader`. Fixed by #170. |
+| `interactable-teleporter` | `D01Z02S07_DECO` / `MIDDLEGROUND/AfterPlayer/Gameplay/teleport-spritesheet_5` — the sprite only | `LOGIC/INTERACTABLES/ACT_Teleport` in the same scene carries the `CustomInteraction` and the teleport state machine; the sprite is attached with `CompositeLoader(preserveOffset: true)`, keeping the vanilla sprite-to-hitbox offset. Fixed by #170 and corrected after live review. |
 | `trap-censer-cathedral-huge` | `D04Z02S16_LOGIC` / `TRAPS/{0}/{0}` — the `Head` child | `TRAPS/TRAP_GiantCenserPendulum`, which carries `GuillotineTrap`; the `Head` and `ShakeEffect` children are cloned with it. Fixed by #170. |
 | `trap-foldedLadder` | `D20Z02S04_LOGIC` / `LOGIC/INTERACTABLES/{0}` | The Sea Cave `ACT_Ladder` root plus `FoldedLadderModifier`, which unfolds the ladder from a named flag and derives its persistent id from the edit id. Delivered by #167. |
 | `trap-guillotine` | `D05Z02S11_LOGIC` / `TRAPS/{0}/{0}` — the `Head` child | `TRAPS/TRAP_Guillotine`, which carries `GuillotineTrap`; the `Head` is cloned with it. Fixed by #170. |
 | `trap-poisonMist` | `D01Z05S08_LOGIC` / `TRAPS/PoisonAreaEffect/{0}` | Same scene and path, now paired with `PoisonAreaEffectModifier`, which adds the trigger collider and the `PoisonAreaEffect` script at the vanilla 28-damage values. Delivered by #166. |
-| `trap-ship` | `D20Z02S09_LOGIC` / `LOGIC/INTERACTABLES/{3}/{1}` — the boat `Body` | `LOGIC/INTERACTABLES/GEO_BlockOWD_Moving (128x32)`, which carries `StraightMovingPlatform` and owns the destination as its own child; the `Body` child still supplies the boat art. Fixed by #170. |
+| `trap-ship` | `D20Z02S09_LOGIC` / `LOGIC/INTERACTABLES/{3}/{1}` — the boat `Body` | `LOGIC/INTERACTABLES/GEO_BlockOWD_Moving (128x32)`, which carries `StraightMovingPlatform` and owns the destination as its own child, plus the sibling `LOGIC/INTERACTABLES/ACT_BoatInteraction` that starts it; the `Body` child still supplies the boat art. `ShipPlatformModifier` wires the interaction clone to the platform and its trail. Fixed by #170 and completed after live review. |
 | `trap-switch-convent-golden` | `D02Z03S02_LOGIC` / `LOGIC/INTERACTABLES/{1}/{2}` — the `Interactor Animation` child | `LOGIC/INTERACTABLES/ACT_Lever_Golden` itself, with `LeverModifier(…, OneActivation)`. Delivered by the switch-flag-binding root (#149), and present at this HEAD. |
 | `trap-glassSwitchBulb` | `D01Z04S01_LOGIC` / `LOGIC/{0}/{2}/{0}` — the `Graphic` sprite | `LOGIC/INTERACTABLES/ACT_SHOCK_RECEIVER`, which carries `TriggerReceiver`, the collider and the `UniqueId` that `GlassSwitchModifier` needs. Delivered by the switch-flag-binding root (#150/#152), and present at this HEAD. |
 | `trap-lever` | `D20Z01S04_LOGIC` / `LOGIC/INTERACTABLES/{2}` — the lamp `jibrael-single-lamp2` | `D01Z05S02_LOGIC` / `LOGIC/INTERACTABLES/ACT_Lever`, which carries `Lever`, with `LeverModifier(…, OneActivation)`. Delivered by the switch-flag-binding root (#151), and present at this HEAD. |
@@ -140,14 +140,26 @@ is what justifies each choice.
   `LOGIC/INTERACTABLES/GEO_BlockOWD_Moving (128x32)/Body` — a transform with no components, grouping
   `naval-cave-boat`, `naval-cave-boat-afterplayer`, `naval-cave-boat (1)` and a `Trails` object of
   animated sprites.
-- **Now loads:** `LOGIC/INTERACTABLES/GEO_BlockOWD_Moving (128x32)` through `DonorLoader`, the object
-  carrying `StraightMovingPlatform` (`Speed: 2`), `BoxCollider2D` (8 × 1, trigger off), `UniqueId` and
-  `NoSafePosition`. Its destination is its own child `BOAT_Destination`, inside the cloned subtree.
+- **Now loads:** a `CompositeLoader` whose base is `LOGIC/INTERACTABLES/GEO_BlockOWD_Moving (128x32)`
+  through `DonorLoader` — the object carrying `StraightMovingPlatform` (`Speed: 2`), `BoxCollider2D`
+  (8 × 1, trigger off), `UniqueId` and `NoSafePosition`, with `BOAT_Destination` as its own child — and
+  whose addition is the sibling `LOGIC/INTERACTABLES/ACT_BoatInteraction` through `DonorLoader`, with
+  `preserveOffset: true`. The interaction object sits five units to the right of the platform root and
+  carries the `CustomInteraction`, its sensor and animator children, and the `PlayMakerFSM`
+  `BoatInteraction`.
+- **What the modifier does:** `ShipPlatformModifier` re-enables the destination's GameObject (its
+  `MovingPlatformDestination` component disables itself on its first Update, so the donor clone already
+  had it inactive and `StraightMovingPlatform.Start` could not find it). It also rewires the interaction
+  FSM's scene references to the clones: `ActionableActivation.target` and `SetLayer.gameObject` now
+  point at the cloned platform root, and both `ActivateGameObject` actions point at the cloned
+  `Body/Trails` child. Finally it rewrites every `UniqueId` on the composite from the edit id.
 - **Boat art is not lost:** the platform root's own `SpriteRenderer` has no sprite and
   `m_SortingOrder: -100`, so it draws nothing; the `Body` child and its boat graphics are cloned with it.
 - **Residual risk:** the clone moves to its own cloned destination at the vanilla offset, so a
   placement that needs a different route has to move that child; only an in-game ride shows whether the
-  ferry docks at a reachable height.
+  ferry docks at a reachable height. The rewiring is tied to the donor's `BoatInteraction` FSM action
+  types and its `Body/Trails` child, so a donor scene update that renames them would need this
+  modifier revised.
 
 ### `interactable-meaCulpaAltar`
 
@@ -157,9 +169,11 @@ is what justifies each choice.
   through `DonorLoader` — the object carrying `CustomInteraction`, `UniqueId` and `PlayMakerFSM`, with
   its sensor, animator and cutscene children — and whose addition is the same DECO sprite. The LOGIC
   object's own sprite is empty (`m_Sprite: {fileID: 0}`), so the addition supplies the visible altar.
-- **Residual risk:** `CompositeLoader` forces the addition's local position to zero, and the vanilla
-  pair is about five units apart vertically, so the sprite sits at the interaction root until a placement
-  is checked in game.
+- **Placement offset:** `CompositeLoader(preserveOffset: true)` keeps the donor world offset between
+  the addition and the base. In `D01Z02S06` the LOGIC root stands at `(-500, -4)` and the DECO altar at
+  `(-500.031, 0.969)`, so the sprite sits about five units above the interaction root, as in vanilla.
+  Live review first showed the hitbox around the statue's middle because the sprite had been moved down
+  to the root; preserving the offset puts the trigger back on the altar base.
 
 ### `interactable-teleporter`
 
@@ -170,8 +184,11 @@ is what justifies each choice.
   and whose addition is the DECO sprite. The teleport FSM's actions reference objects inside its own
   subtree (`Waypoint`, the two animators, the sensor) and drive the game-wide teleport UI, so the clone
   does not depend on another scene root.
-- **Residual risk:** the addition's local position is zeroed as above, and the teleport UI needs a
-  destination the host level provides; only an in-game interaction shows whether the menu opens.
+- **Placement offset:** `CompositeLoader(preserveOffset: true)` keeps the addition at its donor offset.
+  In `D01Z02S07` the LOGIC root stands at `(-520, -3)` and the DECO sprite at `(-520.062, 1.875)`, so the
+  sprite sits about five units above the interaction root and the hitbox lands at the portal opening.
+- **Residual risk:** the teleport UI needs a destination the host level provides; the scene root
+  `LOGIC/TELEPORT_Mountain` is not cloned, so the menu can open without a destination marker.
 
 ### `interactable-swordHeartAltar`
 
