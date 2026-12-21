@@ -44,4 +44,3 @@ The flag-binding work (#147) has to report a blank `flag_changed_on_trigger` exa
 This is a deliberate widening of a shared component, not a local fix: severity lives in `PropertiesParser`, so every consumer of the contract - the collider, the ladder and the blood-platform properties - now logs an empty value as a warning where it used to log an error. Parsing results, accepted keys and bound values are unchanged; only the reported severity moved, and a blank value still yields no bound member. Readers of an older run sheet in `verification/properties-contract.md` that shows an empty value as an error should treat that line as describing the pre-amendment contract.
 
 The change is also expected to meet the registration-repair branch, which edits the same file for an unrelated reason; it is kept as its own small hunk and is not to be reverted to avoid that conflict.
-
