@@ -92,24 +92,29 @@ and writes the FSM variable before `ON LEVEL READY` asks the FSM which altar thi
 | `location=3` and the flag is set | The placement is discarded with one error naming location 3. |
 | `location` outside 0-5 | Discarded with one error naming the 0-5 range. |
 | `location` absent, encounters 0 and 1 spent | Encounter 2 is granted (first unused). |
-| `location` absent, all six spent | Runs the first branch under the placement's own `lfx-health-<edit id>` flag; grants one extra life upgrade without touching vanilla flags. |
+| `location` absent, all six spent | Runs the first branch under the placement's own encoded `lfx-health-<hex>` flag; grants one extra life upgrade without touching vanilla flags. |
 
 The check reads `Core.Events.GetFlag("DAGGER_ENCOUNTER_n_DONE")`, the same flag the donor's
 `FlagModification` state writes. The first-unused and explicit paths use those flags directly; do
 not replace them with a second mod-side flag. The placement-owned flag below is used only for the
 completed-save fallback.
 
-The last row is the completed-save fallback. The donor FSM discards itself when its selected
+The last row is the completed-save fallback, and it is the intended completed-save rule. Live
+review found that a save with all six vanilla encounters spent made the health placement
+unavailable. The maintainer chose to keep the fallback and recorded it as an amendment to the
+original discard-on-exhaustion wording in #198. The donor FSM discards itself when its selected
 `DAGGER_ENCOUNTER_n_DONE` flag is already set. Once all six vanilla flags are set, the modifier
 instead rewrites every `FlagExists` and `FlagModification` action on `Interaction with NPC` that
-names one of the six vanilla encounter flags to `lfx-health-<edit id>` (derived from the edit id,
-like the fervour flag), writes `Location = 0`, and lets the donor FSM run its first-visit branch.
-The placement therefore grants one extra `LifeUpgrade` and marks only its own flag; on a later visit
-that flag is set and the donor FSM destroys the clone as it does for a spent vanilla encounter. A
-second placement with a different edit id has a different flag and grants its own upgrade. This
-fallback applies only when `location` is absent; an explicit spent or out-of-range location is still
-refused. If the donor FSM has no encounter flag actions to rebind, the placement is discarded with
-one diagnostic rather than falling back to a vanilla flag.
+names one of the six vanilla encounter flags to `lfx-health-` followed by the uppercase UTF-8
+hexadecimal encoding of the placement identity (the edit id, or the registered type id when the
+edit id is absent), writes `Location = 0`, and lets the donor FSM run its first-visit branch. For
+example, edit id `health-a` gives `lfx-health-6865616C74682D61`. The placement therefore grants one
+extra `LifeUpgrade` and marks only its own flag; on a later visit that flag is set and the donor FSM
+destroys the clone as it does for a spent vanilla encounter. A second placement with a different
+edit id has a different encoded flag and grants its own upgrade. This fallback applies only when
+`location` is absent; an explicit spent or out-of-range location is still refused. If the donor FSM
+has no encounter flag actions to rebind, the placement is discarded with one diagnostic rather than
+falling back to a vanilla flag.
 
 ## Fervour upgrade: one flag per placement
 
@@ -121,12 +126,18 @@ variable, so two placements read and write different flags and grant separate up
 `flag` is optional:
 
 - `flag=MY_FONT_FLAG` writes exactly that name into `Flag Name`;
-- absent, the default is `lfx-fervour-<edit id>`.
+- absent, the default is `lfx-fervour-` followed by the uppercase UTF-8 hexadecimal encoding of the
+  placement identity (the edit id, or the registered type id when the edit id is absent). Edit id
+  `shrine-a` gives `lfx-fervour-736872696E652D61`.
 
-Because the game normalises ids with `id.Replace(' ', '_').ToUpper()`, two flags that differ only
-in case or spaces are the same flag. Two placements that deliberately set the same `flag` share one
-upgrade by design. The clone's own `UniqueId` is rewritten as well, so the object record is also
-per placement.
+The game normalises ids with `id.Replace(' ', '_').ToUpper()`. The generated suffix is already
+uppercase and contains no spaces, so normalisation only uppercases the fixed lowercase prefix; it
+cannot merge two encoded suffixes. Because UTF-8 hexadecimal is injective, distinct automatic flags
+stay distinct even when edit ids differ only in case, spaces, underscores, punctuation or non-ASCII
+characters. The health fallback above uses the same encoding. An explicit `flag` is written verbatim
+and the game normalises it; two placements that deliberately set the same explicit `flag` share one
+upgrade by design. The clone's own `UniqueId` is rewritten as well, so the object record is also per
+placement.
 
 ## Fail-closed behaviour
 
@@ -155,8 +166,8 @@ after the list:
 2. On a save with an unused vanilla encounter, a Dagger Lady clone grants that life upgrade,
    raises the matching `DAGGER_ENCOUNTER_n_DONE`, and is gone on a later visit. On a save with all
    six spent, the completed-save fallback grants one placement-owned upgrade and persists under
-   `lfx-health-<edit id>` (confirmed in live review: the clone appeared and worked on the
-   completed save).
+   its encoded `lfx-health-<hex>` flag (confirmed in live review: the clone appeared and worked on
+   the completed save).
 3. Two font placements grant two separate fervour upgrades, and a spent font refuses a second use.
 4. A missing donor segment logs the message above during a real level load and the remaining
    placements still appear.
@@ -165,7 +176,9 @@ Live review before the fallback was added confirmed the prie-dieu and both fervo
 game; the health placement remained absent because the test save already had all six
 `DAGGER_ENCOUNTER_n_DONE` flags set and the log recorded the exhausted pool diagnostic. The
 completed-save fallback above is the response to that finding; the next live review reported it
-among the items that behaved correctly. A later live round also covered the composite donors: with
+among the items that behaved correctly. That live run predates #198's encoding of automatic flags,
+so it confirms the fallback's gameplay and persistence, not the encoded spelling; the tests pin the
+latter. A later live round also covered the composite donors: with
 the altar and teleporter DECO additions loaded as `DonorLoader`s as well as their LOGIC bases, the
 altar art appeared at `D01Z02S05` `(-426, 9)` and at the `D01Z02S03` control `(-463, 10)`, and the
 reviewer reported the round as passed. Each half of those composite donors was cloned at its own

@@ -24,7 +24,7 @@ namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers;
 /// restore cannot bring back a closed state;</item>
 /// <item>the persistent id is derived from the edit id, so two placements - and the vanilla ladder -
 /// never read each other's saved state;</item>
-/// <item>a <see cref="FoldedLadderBehaviour"/> watches the flag and unfolds the ladder once.</item>
+/// <item>a <see cref="FoldedLadderBehaviour"/> watches the flag while active and unfolds the ladder once.</item>
 /// </list>
 /// </remarks>
 internal sealed class FoldedLadderModifier : IModifier, IPropertiesContract

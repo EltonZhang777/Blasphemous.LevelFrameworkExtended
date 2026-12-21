@@ -9,8 +9,9 @@ namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers.Properties;
 public class HealthUpgradeProperties
 {
     /// <summary>
-    /// Zero-based vanilla life-upgrade encounter, 0 to 5. When absent the first unused encounter
-    /// is taken instead.
+    /// Zero-based vanilla life-upgrade encounter, 0 to 5. When absent the first unused encounter is
+    /// taken, or a placement-owned extra upgrade is granted after all six vanilla encounters are
+    /// spent.
     /// </summary>
     [JsonProperty("location")]
     public int? Location { get; set; }

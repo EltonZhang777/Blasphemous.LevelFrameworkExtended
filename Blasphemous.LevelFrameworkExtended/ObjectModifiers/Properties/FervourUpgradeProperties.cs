@@ -9,8 +9,9 @@ namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers.Properties;
 public class FervourUpgradeProperties
 {
     /// <summary>
-    /// Save flag the font reads and writes. When absent it is derived from the edit id, so two
-    /// placements never share one upgrade.
+    /// Save flag the font reads and writes. When absent it is derived from the placement identity
+    /// with a normalization-safe encoding, so distinct automatic placements do not collide. An
+    /// explicit value is used verbatim.
     /// </summary>
     [JsonProperty("flag")]
     public string? Flag { get; set; }

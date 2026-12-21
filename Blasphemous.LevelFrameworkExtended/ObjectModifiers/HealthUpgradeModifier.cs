@@ -32,9 +32,6 @@ namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers;
 /// </remarks>
 internal sealed class HealthUpgradeModifier : IModifier, IPropertiesContract
 {
-    private const string FsmName = "Interaction with NPC";
-    private const string LocationVariable = "Location";
-
     /// <summary>
     /// Parses this object's properties, reports their diagnostics and delegates.
     /// This overload exists for callers that do not go through the registration path.
@@ -46,7 +43,7 @@ internal sealed class HealthUpgradeModifier : IModifier, IPropertiesContract
         Apply(obj, data, parsed);
     }
 
-    /// <summary>Chooses an unused encounter and writes it onto the donor's FSM.</summary>
+    /// <summary>Plans an encounter and applies the plan to the donor's FSM.</summary>
     /// <param name="obj">The loaded donor clone.</param>
     /// <param name="data">The level data of the object.</param>
     /// <param name="parsed">Pairs produced by <see cref="PropertiesParser"/> before this call.</param>
@@ -57,37 +54,38 @@ internal sealed class HealthUpgradeModifier : IModifier, IPropertiesContract
         PropertiesDiagnosticLog.Report(data.id, bound.Diagnostics);
         HealthUpgradeProperties properties = bound.Value ?? new HealthUpgradeProperties();
 
-        HealthUpgradeLocation choice = HealthUpgradeEncounters.Resolve(
+        HealthUpgradePlan plan = HealthUpgradeEncounters.Plan(
             properties.Location,
-            location => Core.Events.GetFlag(HealthUpgradeEncounters.FlagFor(location)));
+            location => Core.Events.GetFlag(HealthUpgradeEncounters.FlagFor(location)),
+            data.id,
+            data.type);
 
-        string? fallbackFlag = null;
-        if (choice.Status == HealthUpgradeLocationStatus.Exhausted)
+        if (plan.IsRefused)
         {
-            // The vanilla Dagger Lady discards herself after the sixth encounter. A placed clone is
-            // a new encounter point, so an automatic placement gets its own flag instead of being
-            // silently dropped on a completed save. Any valid Location reaches the rebound actions.
-            fallbackFlag = HealthUpgradeEncounters.PlacementFlag(data.id, data.type);
-            choice = new HealthUpgradeLocation(HealthUpgradeLocationStatus.Resolved, 0, string.Empty);
-        }
-
-        if (choice.Status != HealthUpgradeLocationStatus.Resolved)
-        {
-            Discard(obj, data, choice.Message);
+            Discard(obj, data, plan.Message);
             return;
         }
 
-        if (!DonorPlayMaker.TrySetInt(obj, FsmName, LocationVariable, choice.Location))
-        {
-            Discard(obj, data, "the donor FSM '" + FsmName + "' has no '" + LocationVariable
-                + "' integer variable, so the life-upgrade encounter cannot be chosen.");
-            return;
-        }
+        bool locationWritten = DonorPlayMaker.TrySetInt(
+            obj,
+            HealthUpgradeEncounters.FsmName,
+            HealthUpgradeEncounters.LocationVariable,
+            plan.Location);
 
-        if (fallbackFlag != null && !RebindEncounterFlags(obj, FsmName, fallbackFlag))
+        // The vanilla Dagger Lady discards herself after the sixth encounter. A placed clone on a
+        // completed save gets one placement-owned encounter instead of being silently dropped. All
+        // encounter checks and writes must move together; a partial rebind would still read or
+        // clear a vanilla progress flag.
+        bool encounterFlagsRebound = !plan.RequiresPlacementFlag
+            || (locationWritten && RebindEncounterFlags(obj, HealthUpgradeEncounters.FsmName, plan.Flag));
+
+        HealthUpgradeOutcome outcome = HealthUpgradeEncounters.Complete(
+            plan,
+            locationWritten,
+            encounterFlagsRebound);
+        if (!outcome.Granted)
         {
-            Discard(obj, data, "the donor FSM '" + FsmName
-                + "' no longer checks or writes the vanilla encounter flags, so the granted life upgrade could not be kept separate from vanilla progress.");
+            Discard(obj, data, outcome.Message);
             return;
         }
 

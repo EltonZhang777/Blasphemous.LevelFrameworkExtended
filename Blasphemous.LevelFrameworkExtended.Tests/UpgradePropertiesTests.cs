@@ -63,7 +63,7 @@ public class UpgradePropertiesTests
             editId: "shrine-a",
             typeId: "interactable-fervourUpgrade");
 
-        Assert.Equal("lfx-fervour-shrine-a", flag);
+        Assert.Equal("lfx-fervour-736872696E652D61", flag);
     }
 
     [Fact]
