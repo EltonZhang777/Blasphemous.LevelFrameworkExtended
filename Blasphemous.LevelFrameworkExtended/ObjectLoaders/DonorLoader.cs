@@ -60,6 +60,7 @@ internal sealed class DonorLoader : ILoader, ISceneLoadingLoader
         IsLoadingDonorScene = true;
         try
         {
+            int[] loadedBefore = GetLoadedSceneHandles();
             AsyncOperation load = SceneManager.LoadSceneAsync(_scene, LoadSceneMode.Additive);
             if (load == null)
             {
@@ -72,14 +73,27 @@ internal sealed class DonorLoader : ILoader, ISceneLoadingLoader
                 yield return null;
             }
 
-            Scene donorScene = SceneManager.GetSceneByName(_scene);
-            if (!donorScene.IsValid())
+            DonorSceneSelection selection = DonorSceneSelectionPolicy.Select(
+                loadedBefore,
+                GetLoadedSceneHandles());
+            if (!selection.IsSelected)
             {
-                ModLog.Error("Donor scene '" + _scene + "' is not valid after loading path '" + _path + "'.");
+                ModLog.Error(
+                    "Donor scene '" + _scene + "' for path '" + _path + "': " + selection.Diagnostic);
                 yield break;
             }
 
-            // The donor scene is not the level being played: stop its roots before reading.
+            Scene donorScene;
+            if (!TryFindLoadedScene(selection.Handle, out donorScene))
+            {
+                ModLog.Error(
+                    "Donor scene '" + _scene + "' for path '" + _path
+                    + "': the newly loaded handle " + selection.Handle + " is no longer a valid scene.");
+                yield break;
+            }
+
+            // Only the scene added by this load is used. Its roots are stopped before reading;
+            // an older same-name scene, including the level being played, is never touched.
             foreach (GameObject root in donorScene.GetRootGameObjects())
             {
                 if (root.name.Length > 0 && root.name[0] != '=')
@@ -116,6 +130,37 @@ internal sealed class DonorLoader : ILoader, ISceneLoadingLoader
         {
             IsLoadingDonorScene = false;
         }
+    }
+
+    /// <summary>Snapshots the handles of all scenes currently loaded.</summary>
+    private static int[] GetLoadedSceneHandles()
+    {
+        int count = SceneManager.sceneCount;
+        int[] handles = new int[count];
+        for (int index = 0; index < count; index++)
+        {
+            handles[index] = SceneManager.GetSceneAt(index).handle;
+        }
+
+        return handles;
+    }
+
+    /// <summary>Resolves a selected handle to its loaded scene without consulting any name.</summary>
+    private static bool TryFindLoadedScene(int handle, out Scene scene)
+    {
+        int count = SceneManager.sceneCount;
+        for (int index = 0; index < count; index++)
+        {
+            Scene candidate = SceneManager.GetSceneAt(index);
+            if (candidate.handle == handle)
+            {
+                scene = candidate;
+                return candidate.IsValid();
+            }
+        }
+
+        scene = default(Scene);
+        return false;
     }
 
     /// <summary>Walks the parsed path and reports the first segment that does not exist.</summary>

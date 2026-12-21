@@ -54,43 +54,12 @@ internal sealed class HealthUpgradeModifier : IModifier, IPropertiesContract
         PropertiesDiagnosticLog.Report(data.id, bound.Diagnostics);
         HealthUpgradeProperties properties = bound.Value ?? new HealthUpgradeProperties();
 
-        HealthUpgradePlan plan = HealthUpgradeEncounters.Plan(
-            properties.Location,
+        HealthUpgradeModifierCore.Apply(
+            properties,
             location => Core.Events.GetFlag(HealthUpgradeEncounters.FlagFor(location)),
             data.id,
-            data.type);
-
-        if (plan.IsRefused)
-        {
-            Discard(obj, data, plan.Message);
-            return;
-        }
-
-        bool locationWritten = DonorPlayMaker.TrySetInt(
-            obj,
-            HealthUpgradeEncounters.FsmName,
-            HealthUpgradeEncounters.LocationVariable,
-            plan.Location);
-
-        // The vanilla Dagger Lady discards herself after the sixth encounter. A placed clone on a
-        // completed save gets one placement-owned encounter instead of being silently dropped. All
-        // encounter checks and writes must move together; a partial rebind would still read or
-        // clear a vanilla progress flag.
-        bool encounterFlagsRebound = !plan.RequiresPlacementFlag
-            || (locationWritten && RebindEncounterFlags(obj, HealthUpgradeEncounters.FsmName, plan.Flag));
-
-        HealthUpgradeOutcome outcome = HealthUpgradeEncounters.Complete(
-            plan,
-            locationWritten,
-            encounterFlagsRebound);
-        if (!outcome.Granted)
-        {
-            Discard(obj, data, outcome.Message);
-            return;
-        }
-
-        obj.name = data.type;
-        DonorIdentity.Assign(obj, data.id, data.type);
+            data.type,
+            new UnityHealthUpgradePlacement(obj));
     }
 
     /// <summary>
@@ -144,10 +113,60 @@ internal sealed class HealthUpgradeModifier : IModifier, IPropertiesContract
         return rewiredCheck && rewiredWrite;
     }
 
-    private static void Discard(GameObject obj, ObjectData data, string message)
+    /// <summary>Adapts the donor clone to the modifier core's Unity-free placement port.</summary>
+    private sealed class UnityHealthUpgradePlacement : IHealthUpgradePlacement
     {
-        obj.SetActive(false);
-        Object.Destroy(obj);
-        ModLog.Error(data.id + ": " + message);
+        private readonly GameObject _obj;
+
+        internal UnityHealthUpgradePlacement(GameObject obj)
+        {
+            _obj = obj;
+        }
+
+        /// <inheritdoc/>
+        public bool TrySetLocation(int location)
+        {
+            return DonorPlayMaker.TrySetInt(
+                _obj,
+                HealthUpgradeEncounters.FsmName,
+                HealthUpgradeEncounters.LocationVariable,
+                location);
+        }
+
+        /// <inheritdoc/>
+        public bool TryRebindEncounterFlags(string flag)
+        {
+            return RebindEncounterFlags(_obj, HealthUpgradeEncounters.FsmName, flag);
+        }
+
+        /// <inheritdoc/>
+        public void Deactivate()
+        {
+            _obj.SetActive(false);
+        }
+
+        /// <inheritdoc/>
+        public void Destroy()
+        {
+            Object.Destroy(_obj);
+        }
+
+        /// <inheritdoc/>
+        public void SetName(string typeId)
+        {
+            _obj.name = typeId;
+        }
+
+        /// <inheritdoc/>
+        public void AssignIdentity(string? editId, string typeId)
+        {
+            DonorIdentity.Assign(_obj, editId, typeId);
+        }
+
+        /// <inheritdoc/>
+        public void LogError(string message)
+        {
+            ModLog.Error(message);
+        }
     }
 }

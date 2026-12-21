@@ -23,8 +23,14 @@ Rules the loader enforces:
   chosen for what it is, not for where it currently sits among its siblings.
 - Names are matched exactly, against direct children of the previous segment; only the first
   segment is matched against the scene's root objects. Duplicate names resolve to the first match.
-- The scene is loaded additively, its roots are disabled while it is read, the donor is
-  instantiated while inactive, and the scene is unloaded. `DonorLoader` implements
+- The scene is loaded additively. `DonorLoader` snapshots every loaded scene handle before the
+  load and, when it completes, accepts exactly one valid handle that was not present before.
+  It resolves and uses only that newly loaded scene; it never looks a donor up by name. An older
+  same-name scene, including the level being played, is therefore excluded even though Unity can
+  hold several additive instances of one scene. No new handle, an invalid handle, or more than one
+  new handle logs one diagnostic and leaves every already loaded scene untouched. The selected
+  scene's roots are disabled while it is read, the donor is instantiated while inactive, and that
+  scene is unloaded. `DonorLoader` implements
   `ISceneLoadingLoader`, so `SceneLoaderScope` raises `LevelObject.IsLoadingSceneObject` for the
   whole window, and `DonorLevelInitPatch` skips `LevelInitializer.Awake` while
   `DonorLoader.IsLoadingDonorScene` is set.
@@ -37,6 +43,13 @@ Rules the loader enforces:
   two put the altar art at `(-6.25, -6.47)` for a placement at `(-426, 9)`. The altar and the
   teleporter therefore load their DECO art with `DonorLoader` too. The game's own components still
   read relative transforms inside the clone.
+- A `CompositeLoader` does not leave a half-built placement published when it fails. If its base
+  is missing, `Result` is null and the addition loader is not applied. If the base succeeds but
+  the addition is missing, the composite first clears `Result`, then deactivates and destroys the
+  base clone exactly once and does not attach anything. A repeated rejection cannot clean it up
+  again. When both halves succeed, the addition is parented under the base, keeps its offset
+  only when `preserveOffset` is true, and is activated as before. `CompositeLifecycle<T>` owns
+  these rules without Unity references so the failure cases are covered by the offline tests.
 
 ## What a missing segment reports
 
@@ -146,6 +159,15 @@ deactivated and destroyed with one `ModLog.Error` naming the FSM and variable. A
 fall back to the donor's own `Location` or `BAPTISMAL_01_USED` flag is worse than no clone: it could
 consume a vanilla encounter or share a save record.
 
+`HealthUpgradeModifierCore` owns the modifier-facing sequence of planning, writing `Location`,
+rebinding the encounter actions when the completed-save fallback requires it, and deciding whether
+the placement was granted. Only a granted outcome names the clone and assigns its placement
+identity. A refused plan or a failed write/rebind is deactivated, destroyed, and reported once,
+and is never named or assigned an identity. The production modifier supplies the Unity/PlayMaker
+adapter; the regression tests drive the same core with a recording placement and valid parsed
+properties, including a completed-save placement whose location write succeeds but whose
+encounter-flag rebind fails.
+
 ## How this was verified
 
 Verified statically from the exported Unity project and the decompiled source:
@@ -185,4 +207,6 @@ reviewer reported the round as passed. Each half of those composite donors was c
 donor's world position, so the preserved offset remains the donor's real relative offset. No live
 run is recorded here for a save with an unused
 vanilla encounter, for two placed shrines with independent lighting, or for a missing donor segment
-logging during a real level load.
+logging during a real level load. The handle-based donor selection, composite rollback, and
+modifier-facing failed-rebind discard were added after those live runs and are covered by the
+offline tests only.
