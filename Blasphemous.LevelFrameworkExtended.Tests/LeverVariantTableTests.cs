@@ -1,10 +1,10 @@
+using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Flags;
+using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Levers;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Flags;
-using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Levers;
 using Xunit;
 
 namespace Blasphemous.LevelFrameworkExtended.Tests;
