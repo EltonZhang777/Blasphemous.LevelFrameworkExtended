@@ -25,7 +25,9 @@ internal sealed class CompositeLoader : ILoader
     /// When <see langword="true"/>, the addition keeps the world-space offset it had relative to
     /// the base in the donor scene (for example the altar art about five units above its
     /// interaction root) instead of being moved to the base origin. Both loaders must return
-    /// clones at their original world positions for that difference to be the donor offset.
+    /// clones at their original world positions for that difference to be the donor offset;
+    /// <see cref="DonorLoader"/> does, the framework's <c>SceneLoader</c> does not (its clone
+    /// keeps the donor's local coordinates under <c>Main.Instance.transform</c>).
     /// </param>
     public CompositeLoader(ILoader baseLoader, ILoader additionLoader, bool preserveOffset = false)
     {

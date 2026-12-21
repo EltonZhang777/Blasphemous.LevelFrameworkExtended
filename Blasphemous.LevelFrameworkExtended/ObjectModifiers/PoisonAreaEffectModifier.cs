@@ -9,7 +9,8 @@ namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers;
 
 /// <summary>
 /// Gives the cloned poison-mist fog sprite the vanilla poison area effect: a trigger collider
-/// sized to the sprite and a <see cref="PoisonAreaEffect"/> configured with the vanilla values.
+/// sized to the reviewed fog contact area and a <see cref="PoisonAreaEffect"/> configured with the
+/// vanilla values.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -32,6 +33,12 @@ namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers;
 /// The blink material is a project asset that the mod does not ship, so it is located among the
 /// materials already loaded by the running game. When no <c>AcidDamage</c> material is loaded the
 /// blink is skipped with a warning; the damage tick does not depend on it.
+/// </para>
+/// <para>
+/// A second live review drew the wanted judgement area inside the trimmed fog rectangle: the
+/// fog's faint outer alpha is visibly larger than the area the reviewer wants the hazard to
+/// cover. The mesh bounds are therefore shrunk by the measured <c>ContactInset*</c> margins
+/// before they are written to the collider.
 /// </para>
 /// </remarks>
 public class PoisonAreaEffectModifier : IModifier
@@ -57,6 +64,18 @@ public class PoisonAreaEffectModifier : IModifier
     /// <summary>Whether the poison contact collider is a trigger.</summary>
     internal const bool ColliderIsTrigger = true;
 
+    /// <summary>Inset from the tight mesh's left edge to the reviewed contact area, in sprite units.</summary>
+    internal const float ContactInsetLeft = 0.422f;
+
+    /// <summary>Inset from the tight mesh's right edge to the reviewed contact area, in sprite units.</summary>
+    internal const float ContactInsetRight = 0.771f;
+
+    /// <summary>Inset from the tight mesh's bottom edge to the reviewed contact area, in sprite units.</summary>
+    internal const float ContactInsetBottom = 0.219f;
+
+    /// <summary>Inset from the tight mesh's top edge to the reviewed contact area, in sprite units.</summary>
+    internal const float ContactInsetTop = 0.208f;
+
     /// <summary>Material cached after the first successful lookup, if any.</summary>
     private static Material _acidDamageMaterial;
 
@@ -81,10 +100,11 @@ public class PoisonAreaEffectModifier : IModifier
     }
 
     /// <summary>
-    /// Sizes the trigger to the mesh of the assigned sprite, converted from sprite space into the
-    /// object's local space.
+    /// Sizes the trigger to the reviewed contact area inside the mesh of the assigned sprite,
+    /// converted from sprite space into the object's local space.
     /// </summary>
     /// <remarks>
+    /// <para>
     /// Neither <see cref="Renderer.bounds"/> nor <see cref="Sprite.bounds"/> describes the visible
     /// fog: both cover the untrimmed frame, which for the imported <c>PoisonFog</c> sprites is the
     /// 150 x 150 px sheet cell (4.6875 x 4.6875 units) rather than the 145.92 x 65.86 px trimmed
@@ -93,6 +113,15 @@ public class PoisonAreaEffectModifier : IModifier
     /// units relative to the pivot, so their minimum and maximum are the visible fog strip. For
     /// <c>PoisonFog_0.asset</c> they span (-2.25, -0.90625) to (2.3125, 1.15625): 4.5625 x 2.0625
     /// units, centre (0.03125, 0.125).
+    /// </para>
+    /// <para>
+    /// That tight mesh still outlines the complete faded fog. A second live hitbox view measured
+    /// 96 px per world unit with the sprite pivot at pixel (333.5, 196.5) of a 572 x 347 screenshot
+    /// and drew the wanted area in red: the stroke centre lines map to sprite-local x -1.828..1.542
+    /// and y -0.688..0.948 (3.37 x 1.64 units). Relative to the <c>PoisonFog_0</c> mesh bounds above
+    /// that is the inset pair used by <see cref="TryGetContactRect"/>: 0.422 from the left edge,
+    /// 0.771 from the right edge, 0.219 from the bottom edge and 0.208 from the top edge.
+    /// </para>
     /// </remarks>
     /// <param name="obj">The loaded object.</param>
     /// <param name="id">Identifier of the placed object, used for diagnostics.</param>
@@ -142,6 +171,20 @@ public class PoisonAreaEffectModifier : IModifier
         {
             ModLog.Warn(id + ": the poison mist sprite '" + assigned.name
                 + "' has no readable mesh vertices; the trigger keeps the untrimmed sprite bounds.");
+        }
+
+        if (TryGetContactRect(minX, minY, maxX, maxY, out float contactMinX, out float contactMinY,
+                out float contactMaxX, out float contactMaxY))
+        {
+            minX = contactMinX;
+            minY = contactMinY;
+            maxX = contactMaxX;
+            maxY = contactMaxY;
+        }
+        else
+        {
+            ModLog.Warn(id + ": the poison mist sprite '" + assigned.name
+                + "' is smaller than the reviewed contact insets; the trigger keeps the mesh bounds.");
         }
 
         Vector3 localMin = new Vector3(float.PositiveInfinity, float.PositiveInfinity, float.PositiveInfinity);
@@ -203,6 +246,30 @@ public class PoisonAreaEffectModifier : IModifier
 
         return !float.IsInfinity(minX) && !float.IsInfinity(minY)
             && maxX > minX && maxY > minY;
+    }
+
+    /// <summary>
+    /// Shrinks a sprite mesh's bounds by the reviewed contact insets, keeping the asymmetry the
+    /// screenshot shows. Kept free of Unity types so it can be tested.
+    /// </summary>
+    /// <param name="meshMinX">Left edge of the tight sprite mesh, in sprite units.</param>
+    /// <param name="meshMinY">Bottom edge of the tight sprite mesh, in sprite units.</param>
+    /// <param name="meshMaxX">Right edge of the tight sprite mesh, in sprite units.</param>
+    /// <param name="meshMaxY">Top edge of the tight sprite mesh, in sprite units.</param>
+    /// <param name="minX">Left edge of the contact area, in sprite units.</param>
+    /// <param name="minY">Bottom edge of the contact area, in sprite units.</param>
+    /// <param name="maxX">Right edge of the contact area, in sprite units.</param>
+    /// <param name="maxY">Top edge of the contact area, in sprite units.</param>
+    /// <returns><see langword="true"/> when the remaining rectangle has a positive area.</returns>
+    internal static bool TryGetContactRect(
+        float meshMinX, float meshMinY, float meshMaxX, float meshMaxY,
+        out float minX, out float minY, out float maxX, out float maxY)
+    {
+        minX = meshMinX + ContactInsetLeft;
+        minY = meshMinY + ContactInsetBottom;
+        maxX = meshMaxX - ContactInsetRight;
+        maxY = meshMaxY - ContactInsetTop;
+        return maxX > minX && maxY > minY;
     }
 
     /// <summary>Finds the vanilla acid blink material among the materials the game has loaded.</summary>

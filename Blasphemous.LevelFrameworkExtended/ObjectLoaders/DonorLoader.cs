@@ -24,6 +24,14 @@ namespace Blasphemous.LevelFrameworkExtended.ObjectLoaders;
 /// stays set for that whole window so the level initializer and camera patches skip work that
 /// belongs to the real level, not to a donor scene.
 /// </para>
+/// <para>
+/// The clone is moved to the donor's world position. <c>Object.Instantiate</c> without a parent
+/// copies the donor's local position into the new root, which is wrong for a donor below a moved
+/// scene root; two <see cref="DonorLoader"/> results then still share one coordinate system, so a
+/// <see cref="CompositeLoader"/> can subtract them to recover the true donor offset. The
+/// framework's <c>SceneLoader</c> clones under <c>Main.Instance.transform</c> and keeps local
+/// coordinates, so it must not be mixed into such an offset.
+/// </para>
 /// </remarks>
 internal sealed class DonorLoader : ILoader, ISceneLoadingLoader
 {
@@ -88,8 +96,9 @@ internal sealed class DonorLoader : ILoader, ISceneLoadingLoader
                 // Instantiate without a parent copies the donor's local transform into the new root,
                 // so a donor found below a moved root would otherwise land at its original local
                 // coordinates instead of where that object really sits. Give the clone the donor's
-                // world position so a composite's world-position-preserving attach computes the
-                // same relative offset as the framework SceneLoader additions it is mixed with.
+                // world position: CompositeLoader with preserveOffset compares the two halves'
+                // world positions, and both halves must be DonorLoaders for that difference to be
+                // the real donor offset.
                 Result.transform.position = donor.transform.position;
             }
 

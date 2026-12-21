@@ -901,17 +901,20 @@ public class LevelFrameworkExtended : BlasMod
             new SceneLoader("D01BZ02S01_LOGIC", "LOGIC/INTERACTABLES/{0}"),//这里的元素过于复杂，不能有效的注册，请你来注册
             new NoModifier("interactable-donationBox")),
         // The working CustomInteraction is ACT_MeaCulpaAltar in the LOGIC scene; the DECO altar is only its art.
+        // Both halves are DonorLoaders: only they return clones at the donors' world positions, which
+        // is what preserveOffset compares. The framework SceneLoader would return the DECO art at
+        // its local coordinates under a differently placed root and throw the offset off.
         new LevelObject("interactable-meaCulpaAltar",
             new CompositeLoader(
                 new DonorLoader("D01Z02S06_LOGIC", "LOGIC/INTERACTABLES/ACT_MeaCulpaAltar"),
-                new SceneLoader("D01Z02S06_DECO", "MIDDLEGROUND/AfterPlayer/Gameplay/altar"),
+                new DonorLoader("D01Z02S06_DECO", "MIDDLEGROUND/AfterPlayer/Gameplay/altar"),
                 preserveOffset: true),
             new NoModifier("interactable-meaCulpaAltar")),
         // Same shape: ACT_Teleport holds the CustomInteraction and the teleport UI state machine.
         new LevelObject("interactable-teleporter",
             new CompositeLoader(
                 new DonorLoader("D01Z02S07_LOGIC", "LOGIC/INTERACTABLES/ACT_Teleport"),
-                new SceneLoader("D01Z02S07_DECO", "MIDDLEGROUND/AfterPlayer/Gameplay/teleport-spritesheet_5"),
+                new DonorLoader("D01Z02S07_DECO", "MIDDLEGROUND/AfterPlayer/Gameplay/teleport-spritesheet_5"),
                 preserveOffset: true),
             new NoModifier("interactable-teleporter")),
         // The scene has no interaction component: the statue is a decorative prop and the id names it.

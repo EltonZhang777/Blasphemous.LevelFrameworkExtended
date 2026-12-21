@@ -65,13 +65,13 @@ and none of them is a change of standard:
 | --- | --- | --- |
 | `interactable-fervourUpgrade` | `D02Z02S10_LOGIC` / `LOGIC/INTERACTABLES/{0}` | Name-based donor (`ACT_BAPTISMAL_FONT`) replaces the index; `FervourUpgradeModifier` derives its own save flag from the edit id. Delivered by #164. |
 | `interactable-healthUpgrade` | `D01Z05S21_LOGIC` / `CHARACTERS/NPCs/{0}` — an empty container | Name-based donor (`D01Z05S22_LOGIC` / `CHARACTERS/NPCs/DaggerLady`) replaces it; `HealthUpgradeModifier` drives the pickup. On a save with all six vanilla encounters spent, an absent `location` rebinds the FSM's encounter flags to `lfx-health-<edit id>` so the clone still grants one independent upgrade. Delivered by #164, extended after live review. |
-| `interactable-meaCulpaAltar` | `D01Z02S06_DECO` / `MIDDLEGROUND/AfterPlayer/Gameplay/altar` — the altar sprite only | The same scene's `LOGIC/INTERACTABLES/ACT_MeaCulpaAltar` carries the `CustomInteraction`; a `DonorLoader` base now holds it and the DECO sprite is attached with `CompositeLoader(preserveOffset: true)`. `DonorLoader` now places its clone at the donor's world position, so the preserved offset is the real relative offset (about 5 units up) instead of collapsing or escaping the placement. Fixed by #170 and corrected after live review. |
+| `interactable-meaCulpaAltar` | `D01Z02S06_DECO` / `MIDDLEGROUND/AfterPlayer/Gameplay/altar` — the altar sprite only | The same scene's `LOGIC/INTERACTABLES/ACT_MeaCulpaAltar` carries the `CustomInteraction`; a `CompositeLoader(preserveOffset: true)` holds it as a `DonorLoader` base and the DECO altar as a second `DonorLoader`. Both halves now return clones at the donors' world positions, so the stored offset is the real relative offset (about 5 units up). A framework `SceneLoader` addition kept its local coordinates under a differently placed root, which is why the art disappeared. Fixed by #170 and corrected after two live reviews. |
 | `interactable-prieDieu` | `D01Z04S03_LOGIC` / `LOGIC/INTERACTABLES/{0}/{0}` | Name-based donor (`ACT_PrieDieu`) replaces the indexed path that reached `Interactable Animation_level1`. Delivered by #164. |
-| `interactable-teleporter` | `D01Z02S07_DECO` / `MIDDLEGROUND/AfterPlayer/Gameplay/teleport-spritesheet_5` — the sprite only | `LOGIC/INTERACTABLES/ACT_Teleport` in the same scene carries the `CustomInteraction` and the teleport state machine; the sprite is attached with `CompositeLoader(preserveOffset: true)`, keeping the vanilla sprite-to-hitbox offset. Fixed by #170 and corrected after live review. |
+| `interactable-teleporter` | `D01Z02S07_DECO` / `MIDDLEGROUND/AfterPlayer/Gameplay/teleport-spritesheet_5` — the sprite only | `LOGIC/INTERACTABLES/ACT_Teleport` in the same scene carries the `CustomInteraction` and the teleport state machine; both the base and the DECO sprite are loaded by `DonorLoader` and combined with `CompositeLoader(preserveOffset: true)`, keeping the vanilla sprite-to-hitbox offset. Fixed by #170 and corrected after live review. |
 | `trap-censer-cathedral-huge` | `D04Z02S16_LOGIC` / `TRAPS/{0}/{0}` — the `Head` child | `TRAPS/TRAP_GiantCenserPendulum`, which carries `GuillotineTrap`; the `Head` and `ShakeEffect` children are cloned with it. Fixed by #170. |
 | `trap-foldedLadder` | `D20Z02S04_LOGIC` / `LOGIC/INTERACTABLES/{0}` | The Sea Cave `ACT_Ladder` root plus `FoldedLadderModifier`, which unfolds the ladder from a named flag and derives its persistent id from the edit id. Delivered by #167. |
 | `trap-guillotine` | `D05Z02S11_LOGIC` / `TRAPS/{0}/{0}` — the `Head` child | `TRAPS/TRAP_Guillotine`, which carries `GuillotineTrap`; the `Head` is cloned with it. Fixed by #170. |
-| `trap-poisonMist` | `D01Z05S08_LOGIC` / `TRAPS/PoisonAreaEffect/{0}` | Same scene and path, now paired with `PoisonAreaEffectModifier`, which adds a trigger collider for the assigned sprite's tight mesh (`Sprite.vertices`, 4.5625 x 2.0625 units for `PoisonFog_0`) and the `PoisonAreaEffect` script at the vanilla 28-damage values. The untrimmed frame that both `Renderer.bounds` and `Sprite.bounds` report (150 x 150 px cell, 4.6875 units square) is deliberately not used. Delivered by #166, collider corrected after live review. |
+| `trap-poisonMist` | `D01Z05S08_LOGIC` / `TRAPS/PoisonAreaEffect/{0}` | Same scene and path, now paired with `PoisonAreaEffectModifier`, which adds a trigger collider for the reviewed contact area inside the assigned sprite's tight mesh and the `PoisonAreaEffect` script at the vanilla 28-damage values. The tight mesh (`Sprite.vertices`, 4.5625 x 2.0625 units for `PoisonFog_0`) is inset by the margins measured from the live hitbox screenshot to 3.37 x 1.64 units at local centre (-0.143, 0.130). The untrimmed frame that both `Renderer.bounds` and `Sprite.bounds` report (150 x 150 px cell, 4.6875 units square) is deliberately not used. Delivered by #166, collider corrected after live review. |
 | `trap-ship` | `D20Z02S09_LOGIC` / `LOGIC/INTERACTABLES/{3}/{1}` — the boat `Body` | `LOGIC/INTERACTABLES/GEO_BlockOWD_Moving (128x32)`, which carries `StraightMovingPlatform` and owns the destination as its own child, plus the sibling `LOGIC/INTERACTABLES/ACT_BoatInteraction` that starts it; the `Body` child still supplies the boat art. `ShipPlatformModifier` wires the interaction clone to the platform and its trail, makes the platform one-way, and limits the FSM listener to this boat; `ShipPlatformBehaviour` releases `BoatBlock` and restores the layer at the destination. Fixed by #170 and completed after live review. |
 | `trap-switch-convent-golden` | `D02Z03S02_LOGIC` / `LOGIC/INTERACTABLES/{1}/{2}` — the `Interactor Animation` child | `LOGIC/INTERACTABLES/ACT_Lever_Golden` itself, with `LeverModifier(…, OneActivation)`. Delivered by the switch-flag-binding root (#149), and present at this HEAD. |
 | `trap-glassSwitchBulb` | `D01Z04S01_LOGIC` / `LOGIC/{0}/{2}/{0}` — the `Graphic` sprite | `LOGIC/INTERACTABLES/ACT_SHOCK_RECEIVER`, which carries `TriggerReceiver`, the collider and the `UniqueId` that `GlassSwitchModifier` needs. Delivered by the switch-flag-binding root (#150/#152), and present at this HEAD. |
@@ -187,13 +187,21 @@ is what justifies each choice.
   `DonorLoader` base stood at its local coordinate `(-181.969, 95.969)` while the framework
   `SceneLoader` addition stood at its world position `(-500.031, 0.969)`. Attaching with
   `SetParent(..., true)` then stored a local offset of `(-318.0625, -95)`; once the template was
-  zeroed and placed at `(-426, 9)`, the art landed at `(-744, -86)`. `DonorLoader` now gives its
-  clone the donor's world position (measured in the loaded additive scene), so both halves share
-  one frame of reference and the stored offset is the donor's real `(-0.031, 4.969)`. The ship keeps
-  the same offset because both of its donors come from one scene, and the teleporter is unchanged
-  because both of its donors already sat under roots at the world origin.
-  The isolated placement at `D01Z02S05` `(-426, 9)` still showed no art before this correction; it
-  is the confirmation case for the next live test.
+  zeroed and placed at `(-426, 9)`, the art landed at `(-744, -86)`. Giving the `DonorLoader` clone
+  the donor's world position fixed the base but not the addition: the framework `SceneLoader`
+  instantiates under `Main.Instance.transform` with `instantiateInWorldSpace: false`, so its clone
+  keeps the donor's **local** coordinates (altar local `(-80.25, -19.469)` under `MIDDLEGROUND`),
+  not its world position. With the base now at `(-500, -4)`, `SetParent(..., true)` stored
+  `(419.75, -15.469)` and the art landed at `(-6.25, -6.469)` once placed at `(-426, 9)`; that is
+  why the second live review still reported no altar art on `D01Z02S05`.
+- **Fix:** the DECO addition is now also a `DonorLoader`, so both halves come back in donor world
+  space. `SetParent(..., true)` stores the real offset `(-0.03125, 4.96875)` and the art sits at
+  `(-426.031, 13.969)` for the isolated placement at `(-426, 9)` (statue foot at about `y = 9.06`).
+  The teleporter's DECO addition was moved to `DonorLoader` for the same reason; its donors share
+  one root position, so its offset `(-0.0625, 4.875)` is unchanged. The ship keeps its offset because
+  both of its donors are `DonorLoader`s from one scene. The control requested after the failed
+  second review is a copy of `verify-meaculpa-altar-solo` at `D01Z02S03` `(-463, 10)` (fixture
+  `D01Z02S03.json`), to be deployed with the next live test.
 
 ### `interactable-teleporter`
 
@@ -207,6 +215,11 @@ is what justifies each choice.
 - **Placement offset:** `CompositeLoader(preserveOffset: true)` keeps the addition at its donor offset.
   In `D01Z02S07` the LOGIC root stands at `(-520, -3)` and the DECO sprite at `(-520.062, 1.875)`, so the
   sprite sits about five units above the interaction root and the hitbox lands at the portal opening.
+  Both halves are `DonorLoader`s: after the base moved to donor world space, the framework
+  `SceneLoader` addition would have kept local coordinates and broken this offset (as it did for the
+  altar), so the DECO sprite is loaded by name too. The path's `AfterPlayer` segment resolves to the
+  first child of that name, the same choice the framework `SceneLoader` made when this sprite rendered
+  in the first three reviews.
 - **Residual risk:** the teleport UI needs a destination the host level provides; the scene root
   `LOGIC/TELEPORT_Mountain` is not cloned, so the menu can open without a destination marker.
 

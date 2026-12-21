@@ -14,6 +14,8 @@ A donor is a scene plus a `/`-separated path of exact object names, outermost fi
 | `interactable-prieDieu` | `D01Z04S03_LOGIC` | `LOGIC/INTERACTABLES/ACT_PrieDieu` | The shrine with its `PrieDieu` component and animations. |
 | `interactable-healthUpgrade` | `D01Z05S22_LOGIC` | `CHARACTERS/NPCs/DaggerLady` | The Dagger Lady NPC and her `Interaction with NPC` FSM. |
 | `interactable-fervourUpgrade` | `D02Z02S10_LOGIC` | `LOGIC/INTERACTABLES/ACT_BAPTISMAL_FONT` | The baptismal font and its `FSM`. |
+| `interactable-meaCulpaAltar` | `D01Z02S06_LOGIC` + `D01Z02S06_DECO` | `LOGIC/INTERACTABLES/ACT_MeaCulpaAltar`; art `MIDDLEGROUND/AfterPlayer/Gameplay/altar` | The interaction root plus its DECO art as a `CompositeLoader(preserveOffset: true)` pair. |
+| `interactable-teleporter` | `D01Z02S07_LOGIC` + `D01Z02S07_DECO` | `LOGIC/INTERACTABLES/ACT_Teleport`; art `MIDDLEGROUND/AfterPlayer/Gameplay/teleport-spritesheet_5` | The same composite shape as the altar. |
 
 Rules the loader enforces:
 
@@ -28,10 +30,13 @@ Rules the loader enforces:
   `DonorLoader.IsLoadingDonorScene` is set.
 - The clone is given the donor's world position in that additive scene. An unparented
   `Object.Instantiate` copies the donor's local transform, which would put a donor that sits
-  under a moved root at its local coordinates. `CompositeLoader(preserveOffset: true)` mixes
-  `DonorLoader` bases with framework `SceneLoader` additions, and those additions keep world
-  positions; both halves must therefore agree on world space for the stored offset to be the
-  donor offset. The game's own components still read relative transforms inside the clone.
+  under a moved root at its local coordinates. `CompositeLoader(preserveOffset: true)` subtracts
+  the two halves' positions to store the donor offset, so **both halves must be `DonorLoader`s**:
+  the framework `SceneLoader` clones under `Main.Instance.transform` with
+  `instantiateInWorldSpace: false` and keeps the donor's local coordinates instead. Mixing the
+  two put the altar art at `(-6.25, -6.47)` for a placement at `(-426, 9)`. The altar and the
+  teleporter therefore load their DECO art with `DonorLoader` too. The game's own components still
+  read relative transforms inside the clone.
 
 ## What a missing segment reports
 

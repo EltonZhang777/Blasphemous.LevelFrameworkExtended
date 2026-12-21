@@ -114,4 +114,38 @@ public class PoisonAreaEffectModifierTests
         Assert.False(PoisonAreaEffectModifier.TryGetMeshBounds(new[] { 1f }, out _, out _, out _, out _));
         Assert.False(PoisonAreaEffectModifier.TryGetMeshBounds(new[] { 1f, 1f, float.NaN, float.NaN }, out _, out _, out _, out _));
     }
+
+    /// <summary>
+    /// The 12/21 live hitbox screenshot is 572 x 347 px at 96 px per world unit with the sprite
+    /// pivot at pixel (333.5, 196.5). The wanted red rectangle's stroke centre lines at x 158 and
+    /// 481.5 and y 105.5 and 262.5 map to sprite-local x -1.828..1.542 and y -0.688..0.948
+    /// (3.37 x 1.64 units). The contact rectangle derived from the PoisonFog_0 mesh bounds above
+    /// must reproduce that box instead of the larger 4.5625 x 2.0625 mesh.
+    /// </summary>
+    [Fact]
+    public void TheContactRectangleMatchesTheReviewedRedBox()
+    {
+        bool computed = PoisonAreaEffectModifier.TryGetContactRect(
+            -2.25f, -0.90625f, 2.3125f, 1.15625f,
+            out float minX, out float minY, out float maxX, out float maxY);
+
+        Assert.True(computed);
+        Assert.InRange(minX, -1.829f, -1.827f);
+        Assert.InRange(minY, -0.689f, -0.686f);
+        Assert.InRange(maxX, 1.540f, 1.543f);
+        Assert.InRange(maxY, 0.947f, 0.949f);
+        Assert.InRange(maxX - minX, 3.36f, 3.38f);
+        Assert.InRange(maxY - minY, 1.63f, 1.64f);
+        Assert.InRange((maxX + minX) * 0.5f, -0.145f, -0.142f);
+        Assert.InRange((maxY + minY) * 0.5f, 0.129f, 0.132f);
+        Assert.True(maxX - minX < 4.5625f);
+        Assert.True(maxY - minY < 2.0625f);
+    }
+
+    [Fact]
+    public void TheContactRectangleRejectsAMeshSmallerThanItsInsets()
+    {
+        Assert.False(PoisonAreaEffectModifier.TryGetContactRect(
+            0f, 0f, 0.5f, 0.5f, out _, out _, out _, out _));
+    }
 }

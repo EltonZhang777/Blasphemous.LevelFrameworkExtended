@@ -90,3 +90,21 @@ the four corners are still converted from the renderer's space into the placemen
 space, and the dimensions remain the vanilla damage values. `PoisonAreaEffectModifierTests` now
 pins the first frame's mesh rectangle from its 30 exported vertices. The in-game result of this
 third correction is still to confirm.
+
+## Live-review follow-up: the reviewed contact rectangle
+
+The mesh-bounds trigger above is superseded in turn. The 12/21 hitbox screenshot (572 x 347 px)
+shows the blue trigger exactly on the trimmed `4.5625 x 2.0625` mesh (438 x 198 px at 96 px per
+unit, sprite pivot at pixel (333.5, 196.5)), and the reviewer drew the wanted area in red inside
+it. The red stroke centre lines at x 158 and 481.5 and y 105.5 and 262.5 map to sprite-local
+x `-1.828 .. 1.542` and y `-0.688 .. 0.948`: `3.37 x 1.64` units at centre `(-0.143, 0.130)`.
+The fog's faint outer alpha reaches the mesh bounds; the reviewer wants the hazard to cover only
+the dense core.
+
+`PoisonAreaEffectModifier` keeps reading `Sprite.vertices`, then calls `TryGetContactRect`, which
+insets the mesh bounds by `ContactInsetLeft = 0.422`, `ContactInsetRight = 0.771`,
+`ContactInsetBottom = 0.219` and `ContactInsetTop = 0.208` sprite units. For `PoisonFog_0` that
+gives x `-1.828 .. 1.5415` and y `-0.68725 .. 0.94825`; at placement scale 1 the trigger is
+`3.37 x 1.64` units centred at placement + `(-0.143, 0.130)`. A mesh too small for the insets logs
+a warning and keeps its mesh bounds. `PoisonAreaEffectModifierTests` pins the resulting box against
+the pixel measurement. The in-game result of this fourth correction is still to confirm.
