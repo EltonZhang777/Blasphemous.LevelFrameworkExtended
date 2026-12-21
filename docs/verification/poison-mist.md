@@ -2,7 +2,7 @@
 
 Scope: #166, giving `trap-poisonMist` the vanilla poison area effect after #163 established that the creator only cloned a decorative fog sprite with no collider and no damage script.
 
-This is a non-normative verification record. It states what was read from the game data, how the modifier wires those values, and what remains unverified because no game run was performed.
+This is a non-normative verification record. It states what was read from the game data, how the modifier wires those values, and which corrections were confirmed by live review. The static reading came before any game run; the live-review sections below record what was later seen in game.
 
 ## Vanilla evidence
 
@@ -89,7 +89,9 @@ sprite-local units relative to the pivot) and uses their minimum and maximum as 
 the four corners are still converted from the renderer's space into the placement root's local
 space, and the dimensions remain the vanilla damage values. `PoisonAreaEffectModifierTests` now
 pins the first frame's mesh rectangle from its 30 exported vertices. The in-game result of this
-third correction is still to confirm.
+third correction was the blue rectangle shown in the next live-review screenshot: it matched the
+trimmed mesh, but the reviewer wanted a smaller area. That finding led to the contact rectangle
+below.
 
 ## Live-review follow-up: the reviewed contact rectangle
 
@@ -107,4 +109,10 @@ insets the mesh bounds by `ContactInsetLeft = 0.422`, `ContactInsetRight = 0.771
 gives x `-1.828 .. 1.5415` and y `-0.68725 .. 0.94825`; at placement scale 1 the trigger is
 `3.37 x 1.64` units centred at placement + `(-0.143, 0.130)`. A mesh too small for the insets logs
 a warning and keeps its mesh bounds. `PoisonAreaEffectModifierTests` pins the resulting box against
-the pixel measurement. The in-game result of this fourth correction is still to confirm.
+the pixel measurement.
+
+## Live confirmation
+
+The fifth-round build was deployed to the test profile and reviewed in game. The F2 trigger box
+matched the red rectangle drawn in the 12/21 screenshot, and standing outside that rectangle no
+longer took poison damage. The reviewer reported the round as passed.

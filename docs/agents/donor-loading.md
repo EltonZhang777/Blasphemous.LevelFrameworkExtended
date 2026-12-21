@@ -135,7 +135,7 @@ deactivated and destroyed with one `ModLog.Error` naming the FSM and variable. A
 fall back to the donor's own `Location` or `BAPTISMAL_01_USED` flag is worse than no clone: it could
 consume a vanilla encounter or share a save record.
 
-## How this was verified, and what is still open
+## How this was verified
 
 Verified statically from the exported Unity project and the decompiled source:
 
@@ -147,7 +147,8 @@ Verified statically from the exported Unity project and the decompiled source:
   subscribes `LevelManager.OnLevelLoaded` in `PostInitialize` (from the `Core.Initialize` postfix),
   while `EventManager` subscribes in its `Start` (from `Core.Start`).
 
-The original static verification left these confirmations open:
+The original static verification left these confirmations; their live-review status is noted
+after the list:
 
 1. A placed prie-dieu lights and behaves as a checkpoint, and two placed shrines keep separate
    lighted states.
@@ -164,4 +165,11 @@ Live review before the fallback was added confirmed the prie-dieu and both fervo
 game; the health placement remained absent because the test save already had all six
 `DAGGER_ENCOUNTER_n_DONE` flags set and the log recorded the exhausted pool diagnostic. The
 completed-save fallback above is the response to that finding; the next live review reported it
-among the items that behaved correctly.
+among the items that behaved correctly. A later live round also covered the composite donors: with
+the altar and teleporter DECO additions loaded as `DonorLoader`s as well as their LOGIC bases, the
+altar art appeared at `D01Z02S05` `(-426, 9)` and at the `D01Z02S03` control `(-463, 10)`, and the
+reviewer reported the round as passed. Each half of those composite donors was cloned at its own
+donor's world position, so the preserved offset remains the donor's real relative offset. No live
+run is recorded here for a save with an unused
+vanilla encounter, for two placed shrines with independent lighting, or for a missing donor segment
+logging during a real level load.
