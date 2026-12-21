@@ -136,6 +136,26 @@ public class HealthUpgradeEncounterTests
     }
 
     [Fact]
+    public void RepeatedVisitsToACompletedSavePlanTheSamePlacementOwnedFlag()
+    {
+        HealthUpgradePlan firstVisit = HealthUpgradeEncounters.Plan(
+            null,
+            _ => true,
+            "health-a",
+            "interactable-healthUpgrade");
+        HealthUpgradePlan secondVisit = HealthUpgradeEncounters.Plan(
+            null,
+            _ => true,
+            "health-a",
+            "interactable-healthUpgrade");
+
+        Assert.Equal(HealthUpgradePlanStatus.PlacementEncounter, secondVisit.Status);
+        Assert.Equal(0, secondVisit.Location);
+        Assert.Equal(firstVisit.Flag, secondVisit.Flag);
+        Assert.Equal("lfx-health-6865616C74682D61", secondVisit.Flag);
+    }
+
+    [Fact]
     public void AVanillaPlanDoesNotNeedAnEncounterRebind()
     {
         HealthUpgradePlan plan = HealthUpgradeEncounters.Plan(

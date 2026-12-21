@@ -27,6 +27,7 @@ public class DefaultUpgradeFlagTests
     [InlineData("shrine a", "shrine_a")]
     [InlineData("Shrine A", "shrine_a")]
     [InlineData("shrine a!", "shrine_a!")]
+    [InlineData("shrine-a!", "shrine-a?")]
     [InlineData("神龛-a", "神龛-b")]
     public void DefaultFervourFlagsStayDistinctAfterGameNormalization(string firstId, string secondId)
     {
@@ -42,6 +43,7 @@ public class DefaultUpgradeFlagTests
     [InlineData("shrine a", "shrine_a")]
     [InlineData("Shrine A", "shrine_a")]
     [InlineData("shrine a!", "shrine_a!")]
+    [InlineData("shrine-a!", "shrine-a?")]
     [InlineData("神龛-a", "神龛-b")]
     public void DefaultHealthFallbackFlagsStayDistinctAfterGameNormalization(string firstId, string secondId)
     {

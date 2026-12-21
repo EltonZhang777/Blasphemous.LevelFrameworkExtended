@@ -187,6 +187,37 @@ public class FoldedLadderSubscriptionTests
         Assert.Equal(0, uses);
     }
 
+    [Fact]
+    public void ReactivationWhileTheFlagIsStillFalseCanOpenOnALaterTrueFlag()
+    {
+        SubscriptionProbe probe = new();
+        FoldedLadderSubscription subscription = Create(probe);
+        FoldedLadderState state = new();
+        int uses = 0;
+        Action<bool> raiseFlagChanged = flagValue =>
+        {
+            if (subscription.IsSubscribed && state.TryOpen(flagValue, ladderIsOpen: false))
+            {
+                uses++;
+            }
+        };
+
+        subscription.Initialize(active: false);
+        subscription.SetActive(true);
+        raiseFlagChanged(false);
+
+        Assert.False(state.HasOpened);
+        Assert.Equal(0, uses);
+        Assert.True(subscription.IsSubscribed);
+
+        raiseFlagChanged(true);
+
+        Assert.True(state.HasOpened);
+        Assert.Equal(1, uses);
+        Assert.Equal(1, probe.SubscribeCount);
+        Assert.Equal(0, probe.UnsubscribeCount);
+    }
+
     private static FoldedLadderSubscription Create(SubscriptionProbe probe)
     {
         return new FoldedLadderSubscription(probe.Subscribe, probe.Unsubscribe);
