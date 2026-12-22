@@ -4,10 +4,10 @@ This page states the naming convention for the `type` ids registered by this mod
 registry as it stands at the commit this page was written against. The convention is a community
 guideline, not an enforced grammar: nothing in this repository validates a type id.
 
-The registry holds **304 registered creators**, and all 304 satisfy the pattern below. The count is
-branch-local and provisional: the batch-final total is owned by #169, which merges the outstanding
-branches before the number is settled. The page is a snapshot, not a permanent record: it describes the
-registry it has, and it is regenerated when the registry moves.
+The registry holds **314 registered creators**, and all 314 satisfy the pattern below. The count is
+provisional: the batch-final total is owned by #169, which merges the outstanding branches before the
+number is settled. The page is a snapshot, not a permanent record: it describes the registry it has,
+and it is regenerated when the registry moves.
 
 The decision record is [ADR 0007](adr/0007-object-creator-id-convention.md), which settles the family
 and region rules. It supersedes two claims of the earlier family vocabulary and ADR 0006's rejection of
@@ -63,13 +63,14 @@ Two consequences follow, and both are recommendations rather than rules:
   that id does not exist, the addition is skipped without a log line, and the scene loads with the
   object missing.
 
-After the second naming pass, no two of the 304 ids differ only in casing.
+After the second naming pass, no two of the 314 ids differ only in casing.
 
 ### The display name equals the id
 
 A registration may pass a display name to its modifier (`NoModifier`, `CenteredColliderModifier`,
-`StaticMovingPlatformModifier`). Rule 6 of ADR 0007 requires that name to equal the id the creator is
-registered under, so a registration reads as the same string twice:
+`StaticMovingPlatformModifier`, `LeverModifier`, `GlassSwitchModifier`). Rule 6 of ADR 0007 requires
+that name to equal the id the creator is registered under, so a registration reads as the same string
+twice:
 
 ```csharp
 new LevelObject("trap-bell-face", …, new NoModifier("trap-bell-face"))
@@ -83,14 +84,14 @@ change is not something an editor has to act on.
 ## Family vocabulary
 
 The family segment is open. The values below are the ones this mod uses, with the population of each
-measured on the registry at this commit; they sum to 304. A new family is allowed when it is genuinely
+measured on the registry at this commit; they sum to 314. A new family is allowed when it is genuinely
 a new scene role, and it is added to this table when it is introduced.
 
 | Family | Count | Scene role |
 | --- | --- | --- |
 | `platform` | 134 | A standable surface, solid or droppable |
 | `enemy` | 51 | A spawner: one living enemy instantiated from a cloned vanilla spawn point |
-| `trap` | 25 | A level-logic hazard, trigger or damaging effect |
+| `trap` | 35 | A level-logic hazard, trigger or damaging effect |
 | `ladder` | 20 | A climbable surface |
 | `spikes` | 13 | A damaging surface |
 | `interactable` | 14 | A point the player interacts with, granting or changing something |
@@ -101,7 +102,7 @@ a new scene role, and it is added to this table when it is introduced.
 | `empty` | 1 | A reserved literal, not a scene-role family (see below) |
 | `collectible` | 1 | A collectible picked up from the ground |
 | `boss` | 1 | A boss encounter, spawned with its own fight trigger |
-| **total** | **304** | |
+| **total** | **314** | |
 
 **The family table is the spelling authority.** There is no rule deriving a token from grammar, and no
 rule that a family token is plural or singular as a class. `trap` is singular; `spikes` stays plural
@@ -263,16 +264,96 @@ invisible colliders `platform-solid-invisible` and `platform-droppable-invisible
 with no art, and `interactable-doorTeleportAnchor` turns a placed door into a teleport anchor. A region
 in those ids would name a place the object does not belong to, so they stay region-free.
 
+
+## Glass-cover switches and levers
+
+The registry carries thirteen glass-cover and lever ids. Three predate this batch and keep their
+spellings; the other ten extend those stems. Each row records the scene and object its loader names,
+the lever mode it forces, and the flag family it belongs to.
+
+| id | Source scene | Source object | Lever mode | Flag family |
+| --- | --- | --- | --- | --- |
+| `trap-glassSwitchBulb` (preserved) | `D01Z04S01_LOGIC` | `LOGIC/INTERACTABLES/ACT_SHOCK_RECEIVER` | — | one-shot glass |
+| `trap-glassSwitchBulb-actionable` (new) | `D05Z02S11_LOGIC` | `LOGIC/INTERACTABLES/ACT_SHOCK_RECEIVER` | — | one-shot glass |
+| `trap-lever` (preserved) | `D01Z05S02_LOGIC` | `LOGIC/INTERACTABLES/ACT_Lever` | `OneActivation` | one-shot lever |
+| `trap-lever-multiple` (new) | `D01Z05S02_LOGIC` | `LOGIC/INTERACTABLES/ACT_Lever` | `MultipleActivation` | multiple-activation lever |
+| `trap-lever-top` (new) | `D09Z01S02_LOGIC` | `LOGIC/INTERACTABLES/ACT_LeverTop` | `MultipleActivation` | multiple-activation lever |
+| `trap-lever-top-elevator` (new) | `D01Z05S25_LOGIC` | `LOGIC/INTERACTABLES/ACT_LeverTop` | `Elevator` | elevator lever |
+| `trap-lever-top-2` (new) | `D09Z01S10_LOGIC` | `LOGIC/INTERACTABLES/ACT_LeverTop2` | `MultipleActivation` | multiple-activation lever |
+| `trap-lever-bottom` (new) | `D09Z01S02_LOGIC` | `LOGIC/INTERACTABLES/ACT_LeverBottom` | `MultipleActivation` | multiple-activation lever |
+| `trap-lever-bottom-elevator` (new) | `D09Z01S02_LOGIC` | `LOGIC/INTERACTABLES/ACT_LeverBottom` | `Elevator` | elevator lever |
+| `trap-lever-down` (new) | `D06Z01S19_LOGIC` | `LOGIC/INTERACTABLES/ACT_BridgeElevator/ACT_LeverDown` | `MultipleActivation` | multiple-activation lever |
+| `trap-lever-up` (new) | `D06Z01S01_LOGIC` | `LOGIC/ACT_BridgeElevator/ACT_LeverUp` | `Elevator` | elevator lever |
+| `trap-switch-convent-golden` (preserved) | `D02Z03S02_LOGIC` | `LOGIC/INTERACTABLES/ACT_Lever_Golden` | `OneActivation` | one-shot lever |
+| `trap-switch-convent-golden-multiple` (new) | `D02Z03S02_LOGIC` | `LOGIC/INTERACTABLES/ACT_Lever_Golden` | `MultipleActivation` | multiple-activation lever |
+
+A placement that declares `flag_changed_on_trigger` must also carry an `ObjectData.id`: the flag
+writer's persistent identity is derived from the type, the id and the position, so a placement without
+an id gets no identity, no writer and no write, and it does not log either. The id is therefore
+required for the property to do anything, and a level edit that omits it fails silently.
+
+`trap-glassSwitchBulb`, `trap-lever` and `trap-switch-convent-golden` are preserved spellings and the
+other ten are new registrations, not renames. The new lever ids extend the region-free `trap-lever`
+stem **on purpose**, even though rule 2 of ADR 0007 would give a reusable object a region segment: the
+stem already exists, and introducing a second spelling for the same reusable object would be worse than
+one recorded exception. The same applies to `trap-glassSwitchBulb`: its actionable variant extends the
+preserved region-free stem. This is an exception, not a new rule — it grants no region-free stem to any
+other trap family, and a later glass-cover or lever object that does not extend one of these stems
+takes the region segment rule 2 requires. The `trap-switch-convent-golden` stem carries the `convent`
+token, and its `-multiple` variant keeps it.
+
+The **Lever mode** column is what the creator sets, and the id decides the behaviour. `LeverModifier`
+assigns `Lever.mode` after the clone is loaded; a placement never inherits the mode of whichever scene
+its loader points at. The exported source scenes show the serialised value as well, and the table
+follows it where it can: a row whose id promises `MultipleActivation` loads an instance that serialises
+that mode (for example `trap-lever-top` loads `D09Z01S02_LOGIC`'s `ACT_LeverTop`, not the elevator
+instance of the same name in `D01Z05S25_LOGIC`). `trap-lever-multiple`, `trap-lever-bottom-elevator`
+and `trap-switch-convent-golden-multiple` take a mode other than their source's and are forced.
+Nothing in the game caches the field at initialisation — `Interactable.Awake`
+wires sensors and animation events, `Lever.Start` subscribes to the animator event, and `mode` is read
+only by `CanBeConsumed` when the player interacts — so assigning it at placement time is early enough.
+The `AddObjects` ordering — `Instantiate`, then the base modifier that activates the clone, then the
+creator's own modifier — was read directly from
+`.references/Blasphemous.Framework.Levels/LevelFramework.cs`, and the three member behaviours were read
+directly from the decompiled `Tools.Level.Interactable` and `Tools.Level.Interactables.Lever` in the
+game assembly. Both sources sit outside the reviewed tree, so this paragraph reports what was read
+there rather than a fact verified inside this repository.
+`LeverVariantTableTests` reads this table and the registry and fails if any of the eleven rows disagrees
+on scene, object, mode or flag family.
+
+**Inherited automation.** `trap-lever-top-elevator` loads `D01Z05S25_LOGIC`'s `ACT_LeverTop`, which
+serialises `IgnorePersistence = true` and carries two PlayMaker FSMs ("Lever availability depending on
+elevator position" and "Lever autocontrol"). The FSMs read that room's elevator flags and call
+`SetLeverDownInstantly` or `SetLeverUpInstantly` on the lever at level load; the same scene's
+`ACT_LeverBottom` does the same. A clone that keeps them is held down by a room that is not loaded: it
+cannot be pulled and writes no flag, and with the persistence suppression in place it has no saved
+record either. After the mode is forced, `LeverModifier` therefore clears the inherited suppression
+(the protected `PersistentObject.IgnorePersistence` field) and destroys the inherited PlayMaker FSMs on
+the clone (the shipped `PlayMaker.dll` declares `PlayMakerFSM` in the global namespace, with no
+`HutongGames.PlayMaker` prefix). The vanilla lever animation, sound and animators stay. The `Elevator`
+variants keep the mode value the table names; their source room's elevator wiring points outside the
+cloned tree and is not reproduced.
+
+The two bridge-elevator rows point at differently shaped paths: `trap-lever-down` loads
+`LOGIC/INTERACTABLES/ACT_BridgeElevator/ACT_LeverDown` from `D06Z01S19_LOGIC`, while `trap-lever-up`
+loads `LOGIC/ACT_BridgeElevator/ACT_LeverUp` from `D06Z01S01_LOGIC`. The missing `INTERACTABLES`
+segment in the second path is the scene's real structure, not a transcription slip: each row was read
+back from the scene export of the scene it names, and the two levers were exported from different
+scenes, so the same group does not sit under the same parent twice. Neither path uses a positional
+child index, and both name the object that carries the `Lever` component rather than the
+`ACT_BridgeElevator` group above it.
+
+
 ## Conformance
 
-At this commit, **304 of 304 registered ids satisfy the pattern above.** The count is informational: it
+At this commit, **314 of 314 registered ids satisfy the pattern above.** The count is informational: it
 is not a gate, and nothing fails when it changes. Like the total above, it is branch-local and
 provisional while the outstanding branches have not been merged.
 
 The registry is fed from three places, all through the same `OnRegisterServices` loop, so all three
 are governed by this convention:
 
-- 252 ids from the inline creator list in `LevelFrameworkExtended.cs`
+- 262 ids from the inline creator list in `LevelFrameworkExtended.cs`
 - 51 `enemy-*` spawners from `Components/EnemySpawnObjects.cs`
 - 1 `boss` id from `Components/ElderBrotherObjects.cs`
 
@@ -280,14 +361,18 @@ The second naming pass deleted two ids and both came from the inline list, so it
 while the two component sources did not move. The registry therefore fell from 288 to 286 ids:
 236 → 234 inline, with the 51 `enemy` spawners and the 1 `boss` unchanged.
 
-The LostDreams migration (#145) then added nineteen inline ids — one door teleport anchor, two invisible
+The LostDreams migration (#145) added nineteen inline ids — one door teleport anchor, two invisible
 colliders, two patio props, ten wasteland field props and four wasteland interior props. The in-game
 pass dropped `platform-droppable-wasteland-rock`, because it loads the same
 `churches-field-spritesheet-improved_0` sub-sprite as the pre-existing `platform-solid-wasteland-floor`,
 so the migration leaves eighteen inline ids: the inline list moved from 234 to 252 while the 51 `enemy`
-spawners and the 1 `boss` stayed put. The registry total is therefore 304. Beyond those eighteen
-additions the migration changes no id, no family and no creator behaviour; the family table keeps its
-thirteen tokens.
+spawners and the 1 `boss` stayed put. Beyond those eighteen additions the migration changes no id, no
+family and no creator behaviour; the family table keeps its thirteen tokens.
+
+The trap batch added ten more inline ids and deleted none: `trap-glassSwitchBulb-actionable`, the eight
+new `trap-lever-*` variants and `trap-switch-convent-golden-multiple`. Merging it with the LostDreams
+migration moves the inline list from 252 to 262 and the registry from 304 to 314, with the two component
+sources again unchanged. The total is provisional until #169 settles the batch.
 
 Before the first convention pass (commit `8c26947a7a59147328bd24f6d4c1018abb7aa474`), the inline list
 held 238 ids and 41 of them already satisfied the pattern. The other 197 failed for reasons a reader of
@@ -305,7 +390,7 @@ The first convention pass (commit `8c26947a7a59147328bd24f6d4c1018abb7aa474`) re
 needs.
 
 Level Framework registers a handful of type ids of its own alongside this mod's, so an id that does
-not appear among the 304 can still be valid. Those framework ids are outside what this page counts,
+not appear among the 314 can still be valid. Those framework ids are outside what this page counts,
 and two of them are named below because they are the reason two of this mod's registrations went away.
 
 **Deleted by the first pass.** `Iron-Chest` duplicated the framework's own `chest-iron`, which has the
@@ -387,6 +472,11 @@ No row remains outstanding, and the complete old-to-new mapping is in the
 ## Kept deviations
 
 These are deliberate, and a future pass should not treat them as unfinished work.
+
+- The lever `mode` is assigned by the creator from the type id, not read from the source object. The
+  registry entry is the single source of that decision; the source scenes happen to serialise the same
+  value where the table follows them, but an id whose mode differs from its source is still forced by
+  the creator.
 
 - `platform-moveable-duskMountains` keeps `moveable` while `trap-movable-platform` uses `movable`.
   Both are accepted variants of one word and the pre-rename ids used both, so the difference is

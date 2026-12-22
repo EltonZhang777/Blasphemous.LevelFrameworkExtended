@@ -2,7 +2,7 @@
 
 ## Introduction
 
-A BepInEx 5 mod for [Blasphemous](https://store.steampowered.com/app/774361/Blasphemous/) 1 that extends the game's [Level Framework](https://github.com/BrandenEK/Blasphemous.Framework.Levels) with additional Level Objects and Object Creators that level editors can place. It adds 286 Object Creators, including solid platforms, ladders, traps, doors, background sprites, and enemy spawners, and ships example level edits in `resources/`. See the [type-id reference](docs/level-object-type-ids.md) for the full list.
+A BepInEx 5 mod for [Blasphemous](https://store.steampowered.com/app/774361/Blasphemous/) 1 that extends the game's [Level Framework](https://github.com/BrandenEK/Blasphemous.Framework.Levels) with additional Level Objects and Object Creators that level editors can place. It adds 296 Object Creators, including solid platforms, ladders, traps, doors, background sprites, and enemy spawners, and ships example level edits in `resources/`. See the [type-id reference](docs/level-object-type-ids.md) for the full list.
 
 ## Getting the code
 
