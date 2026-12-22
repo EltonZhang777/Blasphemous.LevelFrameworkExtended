@@ -1,7 +1,9 @@
 #nullable enable
 using Blasphemous.LevelFrameworkExtended.Components;
 using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Flags;
+using Framework.Managers;
 using HarmonyLib;
+using System.Reflection;
 using Tools.Level.Actionables;
 
 namespace Blasphemous.LevelFrameworkExtended.Patches;
@@ -40,30 +42,59 @@ internal static class TriggerReceiver_UseFlag_Patch
 }
 
 /// <summary>
-/// Repairs the configured flag when a save restores an already-used glass-cover receiver.
+/// Repairs the configured flag of an already-used glass-cover receiver once a load has finished.
 /// </summary>
 /// <remarks>
-/// The game restores persisted scene objects through this method both when a save slot is loaded
-/// and when a level is restored, and the persisted <c>used</c> value has been assigned by the time
-/// the postfix runs. The repair is asked of <see cref="SwitchFlagPolicy.DecideLoadRepair"/>, so it
-/// can only raise a flag. A receiver without <see cref="SwitchFlagWriter"/> returns immediately,
-/// leaving every vanilla receiver untouched.
+/// <para>
+/// The repair cannot hang off <c>TriggerReceiver.SetCurrentPersistentState</c>. The game restores the
+/// scene objects first and then replays the snapshot's common elements, where
+/// <c>EventManager.SetCurrentPersistentState</c> clears every flag and reapplies the saved values.
+/// A flag raised from the receiver's restore method is overwritten in the same load. A postfix on
+/// <c>PersistentManager.LoadSnapShot</c> runs after both steps, for a save-slot load and for a level
+/// restored by <c>ResetCurrent</c> alike.
+/// </para>
+/// <para>
+/// The first step of a save-slot load passes an empty scene name because the level does not exist
+/// yet; there is nothing to inspect then. The scan only looks at active receivers that carry
+/// <see cref="SwitchFlagWriter"/>. The repair is asked of
+/// <see cref="SwitchFlagPolicy.DecideLoadRepair"/>, so it can only raise a flag.
+/// </para>
 /// </remarks>
-[HarmonyPatch(typeof(TriggerReceiver), "SetCurrentPersistentState")]
-internal static class TriggerReceiver_LoadFlagRepair_Patch
+[HarmonyPatch(typeof(PersistentManager), "LoadSnapShot")]
+internal static class PersistentManager_LoadFlagRepair_Patch
 {
-    /// <summary>Repairs the flag of a receiver whose persisted state says it is already used.</summary>
-    [HarmonyPostfix]
-    private static void Postfix(TriggerReceiver __instance, bool ___alreadyUsed)
+    private static readonly FieldInfo? UsedField = typeof(TriggerReceiver).GetField(
+        "alreadyUsed",
+        BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+
+    /// <summary>Reads the consumed state the receiver's restore method assigned.</summary>
+    /// <param name="receiver">A receiver instance.</param>
+    /// <returns>True when the receiver is already used.</returns>
+    internal static bool IsAlreadyUsed(TriggerReceiver receiver)
     {
-        // Both restore paths reach this method, and the level-load path carries the persisted
-        // `used` value of a scene object. Gating on `isloading` would skip that path.
-        SwitchFlagWriter? writer = __instance.GetComponent<SwitchFlagWriter>();
-        if (writer == null)
+        return UsedField != null && UsedField.GetValue(receiver) is bool used && used;
+    }
+
+    /// <summary>Repairs the flag of each restored receiver whose persisted state says it is used.</summary>
+    /// <param name="scene">Level whose scene elements were restored; empty before the level exists.</param>
+    [HarmonyPostfix]
+    private static void Postfix(string scene)
+    {
+        if (string.IsNullOrEmpty(scene))
         {
             return;
         }
 
-        writer.RepairAfterLoad(___alreadyUsed);
+        TriggerReceiver[] receivers = UnityEngine.Object.FindObjectsOfType<TriggerReceiver>();
+        foreach (TriggerReceiver receiver in receivers)
+        {
+            SwitchFlagWriter? writer = receiver.GetComponent<SwitchFlagWriter>();
+            if (writer == null)
+            {
+                continue;
+            }
+
+            writer.RepairAfterLoad(IsAlreadyUsed(receiver));
+        }
     }
 }

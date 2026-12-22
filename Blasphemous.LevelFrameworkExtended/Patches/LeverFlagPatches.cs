@@ -16,7 +16,7 @@ namespace Blasphemous.LevelFrameworkExtended.Patches;
 /// <c>SetCurrentPersistentState</c> and the instant setters instead, so it never reaches this
 /// patch and never writes a flag; the lever's own event launches are not observed either. The
 /// load-time repair belongs to the receiver family only, through
-/// <c>TriggerReceiver_LoadFlagRepair_Patch</c>.
+/// <c>PersistentManager_LoadFlagRepair_Patch</c>.
 /// </para>
 /// <para>
 /// The patch is deliberately thin: it locates <see cref="SwitchFlagWriter"/> and hands it the

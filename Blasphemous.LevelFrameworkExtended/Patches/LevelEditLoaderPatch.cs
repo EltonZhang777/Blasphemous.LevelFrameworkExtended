@@ -2,6 +2,7 @@ using Blasphemous.Framework.Levels;
 using Blasphemous.ModdingAPI;
 using HarmonyLib;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 
 namespace Blasphemous.LevelFrameworkExtended.Patches;
@@ -17,7 +18,16 @@ internal static class LevelEditLoaderPatch
     {
         try
         {
-            __result = LevelEditLoader.LoadLevelEdits(folder, ModLog.Error, ModLog.Warn);
+            IDictionary edits = LevelEditLoader.LoadLevelEdits(folder, ModLog.Error, ModLog.Warn);
+            __result = edits;
+            try
+            {
+                DoorAnchorCatalog.AddEdits(edits);
+            }
+            catch (Exception catalogException)
+            {
+                ModLog.Error($"Failed to record the door teleport anchors from '{folder}': {catalogException}");
+            }
         }
         catch (Exception e)
         {

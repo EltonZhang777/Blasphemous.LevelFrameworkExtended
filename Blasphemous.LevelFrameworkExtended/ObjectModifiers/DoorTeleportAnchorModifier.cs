@@ -19,6 +19,9 @@ namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers;
 /// </remarks>
 public class DoorTeleportAnchorModifier : IModifier, IPropertiesContract
 {
+    /// <summary>The registered type id of a door teleport anchor.</summary>
+    public const string TypeId = "interactable-doorTeleportAnchor";
+
     private const string InteractableChildName = "Interactable";
     private const string InteractorChildName = "Interactor";
 
@@ -98,6 +101,7 @@ public class DoorTeleportAnchorModifier : IModifier, IPropertiesContract
             props.SpawnOffsetX.Value,
             props.SpawnOffsetY.Value,
             0f);
+        DoorTeleportAnchorRegistry.Register(door);
     }
 
     /// <summary>
@@ -105,7 +109,7 @@ public class DoorTeleportAnchorModifier : IModifier, IPropertiesContract
     /// </summary>
     /// <param name="obj">The loaded object.</param>
     /// <param name="door">The door component, or <see langword="null"/> when it was missing.</param>
-    private static void MakeInert(GameObject obj, Door door)
+    internal static void MakeInert(GameObject obj, Door door)
     {
         if (door != null)
         {

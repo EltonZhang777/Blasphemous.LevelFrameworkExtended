@@ -2,7 +2,8 @@
 
 This page states the naming convention for the `type` ids registered by this mod, and records the
 registry as it stands at the commit this page was written against. The convention is a community
-guideline, not an enforced grammar: nothing in this repository validates a type id.
+guideline, not an enforced grammar: the opt-in audit reports naming deviations, and one ungated check
+verifies the climbable-wall registrations described below.
 
 The registry holds **312 registered creators**, and all 312 satisfy the pattern below. The number is
 final for this batch: the registration-repair batch (#163) ran last and deleted the redundant entries,
@@ -45,6 +46,9 @@ Expressed as a regular expression, for readers who want to check an id by eye:
 This pattern is descriptive. It is not wired into the build, and no test or tool enforces it. The
 opt-in advisory audit at [docs/agents/id-audit.md](agents/id-audit.md) (`BFLE_ID_AUDIT=1`) reports ids
 that break the convention, but it is not a gate: it does not run in CI and it does not fail a build.
+One check in the same file is ungated: the nine `climbableWall` registrations must construct
+a `WallClimbModifier`, parameterless or configured with its own size and offset, so that
+association does fail a normal test run.
 
 ### Casing is significant at runtime
 
@@ -257,6 +261,11 @@ same reasoning leaves `empty`, `interactable-teleporter` and `interactable-prieD
 region-free, and gives `platform-gnarledTongue-horizontal` its semantic discriminator instead of a
 region.
 
+The same reasoning covers a reusable generic mechanism, which has no home area by construction. The
+invisible colliders `platform-solid-invisible` and `platform-droppable-invisible` provide a collider
+with no art, and `interactable-doorTeleportAnchor` turns a placed door into a teleport anchor. A region
+in those ids would name a place the object does not belong to, so they stay region-free.
+
 ## Glass-cover switches and levers
 
 The registry carries thirteen glass-cover and lever ids. Three predate this batch and keep their
@@ -269,7 +278,7 @@ the lever mode it forces, and the flag family it belongs to.
 | `trap-glassSwitchBulb-actionable` (new) | `D05Z02S11_LOGIC` | `LOGIC/INTERACTABLES/ACT_SHOCK_RECEIVER` | — | one-shot glass |
 | `trap-lever` (preserved) | `D01Z05S02_LOGIC` | `LOGIC/INTERACTABLES/ACT_Lever` | `OneActivation` | one-shot lever |
 | `trap-lever-multiple` (new) | `D01Z05S02_LOGIC` | `LOGIC/INTERACTABLES/ACT_Lever` | `MultipleActivation` | multiple-activation lever |
-| `trap-lever-top` (new) | `D01Z05S25_LOGIC` | `LOGIC/INTERACTABLES/ACT_LeverTop` | `MultipleActivation` | multiple-activation lever |
+| `trap-lever-top` (new) | `D09Z01S02_LOGIC` | `LOGIC/INTERACTABLES/ACT_LeverTop` | `MultipleActivation` | multiple-activation lever |
 | `trap-lever-top-elevator` (new) | `D01Z05S25_LOGIC` | `LOGIC/INTERACTABLES/ACT_LeverTop` | `Elevator` | elevator lever |
 | `trap-lever-top-2` (new) | `D09Z01S10_LOGIC` | `LOGIC/INTERACTABLES/ACT_LeverTop2` | `MultipleActivation` | multiple-activation lever |
 | `trap-lever-bottom` (new) | `D09Z01S02_LOGIC` | `LOGIC/INTERACTABLES/ACT_LeverBottom` | `MultipleActivation` | multiple-activation lever |
@@ -294,10 +303,14 @@ other trap family, and a later glass-cover or lever object that does not extend 
 takes the region segment rule 2 requires. The `trap-switch-convent-golden` stem carries the `convent`
 token, and its `-multiple` variant keeps it.
 
-The **Lever mode** column is what the creator sets, not what the source object serialises. The shipped
-assets do not let a lever's `mode` be read back, so `LeverModifier` assigns `Lever.mode` after the
-clone is loaded: the id decides the behaviour, and a placement never inherits a mode from whichever
-scene its loader points at. Nothing in the game caches the field at initialisation — `Interactable.Awake`
+The **Lever mode** column is what the creator sets, and the id decides the behaviour. `LeverModifier`
+assigns `Lever.mode` after the clone is loaded; a placement never inherits the mode of whichever scene
+its loader points at. The exported source scenes show the serialised value as well, and the table
+follows it where it can: a row whose id promises `MultipleActivation` loads an instance that serialises
+that mode (for example `trap-lever-top` loads `D09Z01S02_LOGIC`'s `ACT_LeverTop`, not the elevator
+instance of the same name in `D01Z05S25_LOGIC`). `trap-lever-multiple`, `trap-lever-bottom-elevator`
+and `trap-switch-convent-golden-multiple` take a mode other than their source's and are forced.
+Nothing in the game caches the field at initialisation — `Interactable.Awake`
 wires sensors and animation events, `Lever.Start` subscribes to the animator event, and `mode` is read
 only by `CanBeConsumed` when the player interacts — so assigning it at placement time is early enough.
 The `AddObjects` ordering — `Instantiate`, then the base modifier that activates the clone, then the
@@ -308,6 +321,19 @@ game assembly. Both sources sit outside the reviewed tree, so this paragraph rep
 there rather than a fact verified inside this repository.
 `LeverVariantTableTests` reads this table and the registry and fails if any of the eleven rows disagrees
 on scene, object, mode or flag family.
+
+**Inherited automation.** `trap-lever-top-elevator` loads `D01Z05S25_LOGIC`'s `ACT_LeverTop`, which
+serialises `IgnorePersistence = true` and carries two PlayMaker FSMs ("Lever availability depending on
+elevator position" and "Lever autocontrol"). The FSMs read that room's elevator flags and call
+`SetLeverDownInstantly` or `SetLeverUpInstantly` on the lever at level load; the same scene's
+`ACT_LeverBottom` does the same. A clone that keeps them is held down by a room that is not loaded: it
+cannot be pulled and writes no flag, and with the persistence suppression in place it has no saved
+record either. After the mode is forced, `LeverModifier` therefore clears the inherited suppression
+(the protected `PersistentObject.IgnorePersistence` field) and destroys the inherited PlayMaker FSMs on
+the clone (the shipped `PlayMaker.dll` declares `PlayMakerFSM` in the global namespace, with no
+`HutongGames.PlayMaker` prefix). The vanilla lever animation, sound and animators stay. The `Elevator`
+variants keep the mode value the table names; their source room's elevator wiring points outside the
+cloned tree and is not reproduced.
 
 The two bridge-elevator rows point at differently shaped paths: `trap-lever-down` loads
 `LOGIC/INTERACTABLES/ACT_BridgeElevator/ACT_LeverDown` from `D06Z01S19_LOGIC`, while `trap-lever-up`
@@ -453,8 +479,9 @@ No row remains outstanding, and the complete old-to-new mapping is in the
 These are deliberate, and a future pass should not treat them as unfinished work.
 
 - The lever `mode` is assigned by the creator from the type id, not read from the source object. The
-  exported assets do not expose the serialised value, so an id that claims a mode would otherwise
-  promise something nothing could verify; the registry entry is now the single source of that decision.
+  registry entry is the single source of that decision; the source scenes happen to serialise the same
+  value where the table follows them, but an id whose mode differs from its source is still forced by
+  the creator.
 
 - `platform-moveable-duskMountains` keeps `moveable` while `trap-movable-platform` uses `movable`.
   Both are accepted variants of one word and the pre-rename ids used both, so the difference is
