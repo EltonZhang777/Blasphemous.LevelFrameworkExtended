@@ -1,0 +1,24 @@
+{
+  "additions": [
+    {
+      "type": "platform-solid-invisible",
+      "id": "test_levelobject_1",
+      "position": {
+        "x": -100.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "platform-droppable-invisible",
+      "id": "test_levelobject_2",
+      "position": {
+        "x": -93.333,
+        "y": 10,
+        "z": 0
+      }
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}

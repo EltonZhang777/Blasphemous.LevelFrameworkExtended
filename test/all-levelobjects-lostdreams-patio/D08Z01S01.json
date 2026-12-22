@@ -1,0 +1,26 @@
+{
+  "additions": [
+    {
+      "type": "sprite-patio-column",
+      "id": "test_levelobject_1",
+      "position": {
+        "x": -100.0,
+        "y": 10,
+        "z": 0
+      },
+      "properties": []
+    },
+    {
+      "type": "sprite-patio-bricks",
+      "id": "test_levelobject_2",
+      "position": {
+        "x": -93.333,
+        "y": 10,
+        "z": 0
+      },
+      "properties": []
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}

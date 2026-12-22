@@ -4,10 +4,10 @@ This page states the naming convention for the `type` ids registered by this mod
 registry as it stands at the commit this page was written against. The convention is a community
 guideline, not an enforced grammar: nothing in this repository validates a type id.
 
-The registry holds **296 registered creators**, a provisional number: the batch-final count is owned by
-#169, which may add or remove ids before the batch closes. All 296 satisfy the pattern below. The page
-is a snapshot, not a permanent record: it describes the registry it has, and it is regenerated when the
-registry moves.
+The registry holds **314 registered creators**, and all 314 satisfy the pattern below. The count is
+provisional: the batch-final total is owned by #169, which merges the outstanding branches before the
+number is settled. The page is a snapshot, not a permanent record: it describes the registry it has,
+and it is regenerated when the registry moves.
 
 The decision record is [ADR 0007](adr/0007-object-creator-id-convention.md), which settles the family
 and region rules. It supersedes two claims of the earlier family vocabulary and ADR 0006's rejection of
@@ -44,6 +44,9 @@ Expressed as a regular expression, for readers who want to check an id by eye:
 This pattern is descriptive. It is not wired into the build, and no test or tool enforces it. The
 opt-in advisory audit at [docs/agents/id-audit.md](agents/id-audit.md) (`BFLE_ID_AUDIT=1`) reports ids
 that break the convention, but it is not a gate: it does not run in CI and it does not fail a build.
+One check in the same file is ungated: the nine `climbableWall` registrations must construct
+a `WallClimbModifier`, parameterless or configured with its own size and offset, so that
+association does fail a normal test run.
 
 ### Casing is significant at runtime
 
@@ -60,7 +63,7 @@ Two consequences follow, and both are recommendations rather than rules:
   that id does not exist, the addition is skipped without a log line, and the scene loads with the
   object missing.
 
-After the second naming pass, no two of the 296 ids differ only in casing.
+After the second naming pass, no two of the 314 ids differ only in casing.
 
 ### The display name equals the id
 
@@ -81,25 +84,25 @@ change is not something an editor has to act on.
 ## Family vocabulary
 
 The family segment is open. The values below are the ones this mod uses, with the population of each
-measured on the registry at this commit; they sum to 296. A new family is allowed when it is genuinely
+measured on the registry at this commit; they sum to 314. A new family is allowed when it is genuinely
 a new scene role, and it is added to this table when it is introduced.
 
 | Family | Count | Scene role |
 | --- | --- | --- |
-| `platform` | 131 | A standable surface, solid or droppable |
+| `platform` | 134 | A standable surface, solid or droppable |
 | `enemy` | 51 | A spawner: one living enemy instantiated from a cloned vanilla spawn point |
 | `trap` | 35 | A level-logic hazard, trigger or damaging effect |
 | `ladder` | 20 | A climbable surface |
 | `spikes` | 13 | A damaging surface |
-| `interactable` | 13 | A point the player interacts with, granting or changing something |
-| `sprite` | 10 | A decorative object with no collision and no interaction |
+| `interactable` | 14 | A point the player interacts with, granting or changing something |
+| `sprite` | 24 | A decorative object with no collision and no interaction |
 | `climbableWall` | 9 | A wall the player climbs |
 | `door` | 8 | A passage |
 | `npc` | 3 | A scripted character placed as a scene object |
 | `empty` | 1 | A reserved literal, not a scene-role family (see below) |
 | `collectible` | 1 | A collectible picked up from the ground |
 | `boss` | 1 | A boss encounter, spawned with its own fight trigger |
-| **total** | **296** | |
+| **total** | **314** | |
 
 **The family table is the spelling authority.** There is no rule deriving a token from grammar, and no
 rule that a family token is plural or singular as a class. `trap` is singular; `spikes` stays plural
@@ -256,6 +259,12 @@ same reasoning leaves `empty`, `collectible`, `interactable-teleporter` and `int
 region-free, and gives `platform-gnarledTongue-horizontal` its semantic discriminator instead of a
 region.
 
+The same reasoning covers a reusable generic mechanism, which has no home area by construction. The
+invisible colliders `platform-solid-invisible` and `platform-droppable-invisible` provide a collider
+with no art, and `interactable-doorTeleportAnchor` turns a placed door into a teleport anchor. A region
+in those ids would name a place the object does not belong to, so they stay region-free.
+
+
 ## Glass-cover switches and levers
 
 The registry carries thirteen glass-cover and lever ids. Three predate this batch and keep their
@@ -334,16 +343,17 @@ scenes, so the same group does not sit under the same parent twice. Neither path
 child index, and both name the object that carries the `Lever` component rather than the
 `ACT_BridgeElevator` group above it.
 
+
 ## Conformance
 
-At this commit, **296 of 296 registered ids satisfy the pattern above.** The total is provisional: the
-batch-final count is owned by #169. The count is informational: it is not a gate, and nothing fails
-when it changes.
+At this commit, **314 of 314 registered ids satisfy the pattern above.** The count is informational: it
+is not a gate, and nothing fails when it changes. Like the total above, it is branch-local and
+provisional while the outstanding branches have not been merged.
 
 The registry is fed from three places, all through the same `OnRegisterServices` loop, so all three
 are governed by this convention:
 
-- 244 ids from the inline creator list in `LevelFrameworkExtended.cs`
+- 262 ids from the inline creator list in `LevelFrameworkExtended.cs`
 - 51 `enemy-*` spawners from `Components/EnemySpawnObjects.cs`
 - 1 `boss` id from `Components/ElderBrotherObjects.cs`
 
@@ -351,10 +361,18 @@ The second naming pass deleted two ids and both came from the inline list, so it
 while the two component sources did not move. The registry therefore fell from 288 to 286 ids:
 236 → 234 inline, with the 51 `enemy` spawners and the 1 `boss` unchanged.
 
-The trap batch then added ten inline ids and deleted none: `trap-glassSwitchBulb-actionable`, the eight
-new `trap-lever-*` variants and `trap-switch-convent-golden-multiple`. The inline list moved from 234
-to 244 and the registry from 286 to 296, with the two component sources again unchanged. The total is
-provisional until #169 settles the batch.
+The LostDreams migration (#145) added nineteen inline ids — one door teleport anchor, two invisible
+colliders, two patio props, ten wasteland field props and four wasteland interior props. The in-game
+pass dropped `platform-droppable-wasteland-rock`, because it loads the same
+`churches-field-spritesheet-improved_0` sub-sprite as the pre-existing `platform-solid-wasteland-floor`,
+so the migration leaves eighteen inline ids: the inline list moved from 234 to 252 while the 51 `enemy`
+spawners and the 1 `boss` stayed put. Beyond those eighteen additions the migration changes no id, no
+family and no creator behaviour; the family table keeps its thirteen tokens.
+
+The trap batch added ten more inline ids and deleted none: `trap-glassSwitchBulb-actionable`, the eight
+new `trap-lever-*` variants and `trap-switch-convent-golden-multiple`. Merging it with the LostDreams
+migration moves the inline list from 252 to 262 and the registry from 304 to 314, with the two component
+sources again unchanged. The total is provisional until #169 settles the batch.
 
 Before the first convention pass (commit `8c26947a7a59147328bd24f6d4c1018abb7aa474`), the inline list
 held 238 ids and 41 of them already satisfied the pattern. The other 197 failed for reasons a reader of
@@ -372,7 +390,7 @@ The first convention pass (commit `8c26947a7a59147328bd24f6d4c1018abb7aa474`) re
 needs.
 
 Level Framework registers a handful of type ids of its own alongside this mod's, so an id that does
-not appear among the 296 can still be valid. Those framework ids are outside what this page counts,
+not appear among the 314 can still be valid. Those framework ids are outside what this page counts,
 and two of them are named below because they are the reason two of this mod's registrations went away.
 
 **Deleted by the first pass.** `Iron-Chest` duplicated the framework's own `chest-iron`, which has the
@@ -456,8 +474,9 @@ No row remains outstanding, and the complete old-to-new mapping is in the
 These are deliberate, and a future pass should not treat them as unfinished work.
 
 - The lever `mode` is assigned by the creator from the type id, not read from the source object. The
-  exported assets do not expose the serialised value, so an id that claims a mode would otherwise
-  promise something nothing could verify; the registry entry is now the single source of that decision.
+  registry entry is the single source of that decision; the source scenes happen to serialise the same
+  value where the table follows them, but an id whose mode differs from its source is still forced by
+  the creator.
 
 - `platform-moveable-duskMountains` keeps `moveable` while `trap-movable-platform` uses `movable`.
   Both are accepted variants of one word and the pre-rename ids used both, so the difference is
