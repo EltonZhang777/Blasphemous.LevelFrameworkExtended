@@ -11,7 +11,7 @@ public class BloodPlatformGraphTemplate : ILoader
 {
     internal static GameObject Current { get; private set; }
 
-    private readonly SceneLoader _loader = new("D17Z01S10_LOGIC", "LOGIC/INTERACTABLES/{0}");
+    private readonly SceneLoader _loader = new("D17Z01S10_LOGIC", "LOGIC/INTERACTABLES/GEO_FaithBlock (64x32)");
 
     /// <inheritdoc/>
     public GameObject Result { get; private set; }

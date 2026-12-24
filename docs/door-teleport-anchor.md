@@ -1,6 +1,6 @@
 # Door teleport anchor
 
-`interactable-doorTeleportAnchor` turns a placed door into a teleport anchor. It clones a door from `D17Z01S10_LOGIC`, renames the placement from the level edit's instance `id`, points the door at another scene and door, and places the arrival point at an offset relative to the placement. The type is registered in the `Door` region of `Blasphemous.LevelFrameworkExtended/LevelFrameworkExtended.cs`; the loader path is `DOORS/{0}`, where `{0}` is the framework's zero-based child index. The `DOORS` root's first child is `ACT_Door_D17Z01S13E (W)` in the exported scene.
+`interactable-doorTeleportAnchor` turns a placed door into a teleport anchor. It clones a door from `D17Z01S10_LOGIC`, renames the placement from the level edit's instance `id`, points the door at another scene and door, and places the arrival point at an offset relative to the placement. The type is registered in the `Door` region of `Blasphemous.LevelFrameworkExtended/LevelFrameworkExtended.cs`; the loader path is `DOORS/ACT_Door_D17Z01S13E (W)`, the first child of the `DOORS` root in the exported scene.
 
 The registration deliberately passes no display name. The placed object is named `Door[<data.id>]`, and the door's `identificativeName` is the same level-edit `id`, never the type id.
 
