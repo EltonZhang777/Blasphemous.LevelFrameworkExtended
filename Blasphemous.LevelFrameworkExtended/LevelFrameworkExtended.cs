@@ -111,7 +111,7 @@ public class LevelFrameworkExtended : BlasMod
             new NoModifier("trap-sewage")),//另外：地上的毒液（提示上面有该陷阱用）：D01Z05S01_DECO/{0}/{0}
         new LevelObject("trap-poisonMist",
             new SceneLoader("D01Z05S08_LOGIC", "TRAPS/PoisonAreaEffect/{0}"),
-            new NoModifier("trap-poisonMist")),
+            new PoisonAreaEffectModifier()),
         new LevelObject("trap-switch-convent-golden",
             new SceneLoader("D02Z03S02_LOGIC", "LOGIC/INTERACTABLES/ACT_Lever_Golden"),
             new LeverModifier("trap-switch-convent-golden", LeverMode.OneActivation)),
@@ -131,8 +131,9 @@ public class LevelFrameworkExtended : BlasMod
         new LevelObject("trap-censer-cathedral",
             new SceneLoader("D04Z02S01_LOGIC", "TRAPS/{0}"),
             new NoModifier("trap-censer-cathedral")),
+        // The censer's GuillotineTrap sits on the pendulum root; the Head child carries only the damage area.
         new LevelObject("trap-censer-cathedral-huge",
-            new SceneLoader("D04Z02S16_LOGIC", "TRAPS/{0}/{0}"),
+            new DonorLoader("D04Z02S16_LOGIC", "TRAPS/TRAP_GiantCenserPendulum"),
             new NoModifier("trap-censer-cathedral-huge")),
         new LevelObject("trap-movable-platform",
             new SceneLoader("D05Z01S04_LOGIC", "LOGIC/INTERACTABLES/GEO_BlockOWD_Moving (128x32) (1)"),//这个单位很特殊，请自己查看一下
@@ -143,8 +144,9 @@ public class LevelFrameworkExtended : BlasMod
         new LevelObject("trap-book",
             new SceneLoader("D05Z01S09_DECO", "MIDDLEGROUND/AfterPlayer/Props/RiddleBooks"),
             new NoModifier("trap-book")),
+        // The blade's GuillotineTrap sits on the trap root; the Head child carries only the damage area.
         new LevelObject("trap-guillotine",
-            new SceneLoader("D05Z02S11_LOGIC", "TRAPS/{0}/{0}"),
+            new DonorLoader("D05Z02S11_LOGIC", "TRAPS/TRAP_Guillotine"),
             new NoModifier("trap-guillotine")),
         new LevelObject("trap-lantern-saltEchoes",
             new SceneLoader("D20Z01S04_LOGIC", "LOGIC/INTERACTABLES/{0}"),
@@ -180,11 +182,16 @@ public class LevelFrameworkExtended : BlasMod
             new SceneLoader("D06Z01S01_LOGIC", "LOGIC/ACT_BridgeElevator/ACT_LeverUp"),
             new LeverModifier("trap-lever-up", LeverMode.Elevator)),
         new LevelObject("trap-foldedLadder",
-            new SceneLoader("D20Z01S04_LOGIC", "LOGIC/INTERACTABLES/{1}"),//有巨大概率需要和上一条合并
-            new NoModifier("trap-foldedLadder")),
+            new SceneLoader("D20Z02S04_LOGIC", "LOGIC/INTERACTABLES/ACT_Ladder"),
+            new FoldedLadderModifier()),
+        // The boat is two donor objects: the moving platform root and the sibling interaction that
+        // starts it. The modifier rewires the interaction FSM to the cloned platform and trail.
         new LevelObject("trap-ship",
-            new SceneLoader("D20Z02S09_LOGIC", "LOGIC/INTERACTABLES/{3}/{1}"),
-            new NoModifier("trap-ship")),
+            new CompositeLoader(
+                new DonorLoader("D20Z02S09_LOGIC", "LOGIC/INTERACTABLES/GEO_BlockOWD_Moving (128x32)"),
+                new DonorLoader("D20Z02S09_LOGIC", "LOGIC/INTERACTABLES/ACT_BoatInteraction"),
+                preserveOffset: true),
+            new ShipPlatformModifier()),
         new LevelObject("interactable-turnedThrone",
             new SceneLoader("D24Z01S01_LOGIC", "LOGIC/SCRIPTS/StartingConditionsTrigger/ACT_Platform/Body"),
             new NoModifier("interactable-turnedThrone")),
@@ -691,14 +698,11 @@ public class LevelFrameworkExtended : BlasMod
             new LiquidModifier(UnityStructs.Vector2(2f, 0.7f))),
         #endregion Liquid
         
-        #region Chest And Collectible
+        #region Chest
         new LevelObject("interactable-chest-cistern-gold",
             new SceneLoader("D01Z05S06_LOGIC", "LOGIC/INTERACTABLES/ACT_Wooden Chest"),//可能会用到{0}、{2}，下同
             new ChestModifier()),
-        new LevelObject("collectible",
-            new SceneLoader("D01Z04S11_LOGIC", "LOGIC/{0}/{0}/{2}"),
-            new NoModifier("collectible")), 
-        #endregion Chest And Collectible
+        #endregion Chest
 
         #region WallClimber
         // Each modifier takes its own hitbox; three are fitted in game to their art tile (issue #162)
@@ -912,9 +916,6 @@ public class LevelFrameworkExtended : BlasMod
         new LevelObject("sprite-shopBackground",
             new SceneLoader("D01BZ02S01_DECO", "MIDDLEGROUND/{0}/{0}/{0}"),
             new NoModifier("sprite-shopBackground")),
-        new LevelObject("sprite-albero-stone",
-            new SceneLoader("D01BZ02S01_DECO", "MIDDLEGROUND/{0}/{0}/{1}"),//和{2}合并注册
-            new NoModifier("sprite-albero-stone")),
 
         #endregion ArtResource//先不写
 
@@ -925,18 +926,30 @@ public class LevelFrameworkExtended : BlasMod
         new LevelObject("interactable-donationBox",
             new SceneLoader("D01BZ02S01_LOGIC", "LOGIC/INTERACTABLES/{0}"),//这里的元素过于复杂，不能有效的注册，请你来注册
             new NoModifier("interactable-donationBox")),
+        // The working CustomInteraction is ACT_MeaCulpaAltar in the LOGIC scene; the DECO altar is only its art.
+        // Both halves are DonorLoaders: only they return clones at the donors' world positions, which
+        // is what preserveOffset compares. The framework SceneLoader would return the DECO art at
+        // its local coordinates under a differently placed root and throw the offset off.
         new LevelObject("interactable-meaCulpaAltar",
-            new SceneLoader("D01Z02S06_DECO", "MIDDLEGROUND/{0}/Gameplay/altar"),
+            new CompositeLoader(
+                new DonorLoader("D01Z02S06_LOGIC", "LOGIC/INTERACTABLES/ACT_MeaCulpaAltar"),
+                new DonorLoader("D01Z02S06_DECO", "MIDDLEGROUND/AfterPlayer/Gameplay/altar"),
+                preserveOffset: true),
             new NoModifier("interactable-meaCulpaAltar")),
+        // Same shape: ACT_Teleport holds the CustomInteraction and the teleport UI state machine.
         new LevelObject("interactable-teleporter",
-            new SceneLoader("D01Z02S07_DECO", "MIDDLEGROUND/{0}/Gameplay/teleport-spritesheet_5"),
+            new CompositeLoader(
+                new DonorLoader("D01Z02S07_LOGIC", "LOGIC/INTERACTABLES/ACT_Teleport"),
+                new DonorLoader("D01Z02S07_DECO", "MIDDLEGROUND/AfterPlayer/Gameplay/teleport-spritesheet_5"),
+                preserveOffset: true),
             new NoModifier("interactable-teleporter")),
+        // The scene has no interaction component: the statue is a decorative prop and the id names it.
         new LevelObject("interactable-swordHeartAltar",
-            new SceneLoader("D01Z03S07_LOGIC", "LOGIC/{0}/{0}"),
+            new SceneLoader("D01Z03S07_LOGIC", "LOGIC/INTERACTABLES/ACT_SwordHeart_Statue"),
             new NoModifier("interactable-swordHeartAltar")),
         new LevelObject("interactable-prieDieu",
-            new SceneLoader("D01Z04S03_LOGIC", "LOGIC/{0}/{0}/{1}"),
-            new NoModifier("interactable-prieDieu")),
+            new DonorLoader("D01Z04S03_LOGIC", "LOGIC/INTERACTABLES/ACT_PrieDieu"),
+            new PrieDieuModifier()),
         new LevelObject("sprite-mercyDreams-candleVirgin",
             new SceneLoader("D01Z04S08_DECO", "MIDDLEGROUND/{0}/Props/candle-virgin"),
             new NoModifier("sprite-mercyDreams-candleVirgin")),
@@ -950,11 +963,11 @@ public class LevelFrameworkExtended : BlasMod
             new SceneLoader("D01Z05S27_LOGIC", "CHARACTERS/NPCs/{0}"),
             new NoModifier("npc-nacimiento")),
         new LevelObject("interactable-healthUpgrade",
-            new SceneLoader("D01Z05S21_LOGIC", "CHARACTERS/NPCs"),
-            new NoModifier("interactable-healthUpgrade")),//这个npc的模型找不到
+            new DonorLoader("D01Z05S22_LOGIC", "CHARACTERS/NPCs/DaggerLady"),
+            new HealthUpgradeModifier()),
         new LevelObject("interactable-fervourUpgrade",
-            new SceneLoader("D02Z02S10_LOGIC", "LOGIC/INTERACTABLES/{0}"),
-            new NoModifier("interactable-fervourUpgrade")),
+            new DonorLoader("D02Z02S10_LOGIC", "LOGIC/INTERACTABLES/ACT_BAPTISMAL_FONT"),
+            new FervourUpgradeModifier()),
         #endregion NPCs and builds
     ];
     #endregion LevelObject Creators

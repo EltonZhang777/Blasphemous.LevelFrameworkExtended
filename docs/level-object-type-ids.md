@@ -2,12 +2,14 @@
 
 This page states the naming convention for the `type` ids registered by this mod, and records the
 registry as it stands at the commit this page was written against. The convention is a community
-guideline, not an enforced grammar: nothing in this repository validates a type id.
+guideline, not an enforced grammar: the opt-in audit reports naming deviations, and one ungated check
+verifies the climbable-wall registrations described below.
 
-The registry holds **314 registered creators**, and all 314 satisfy the pattern below. The count is
-provisional: the batch-final total is owned by #169, which merges the outstanding branches before the
-number is settled. The page is a snapshot, not a permanent record: it describes the registry it has,
-and it is regenerated when the registry moves.
+The registry holds **312 registered creators**, and all 312 satisfy the pattern below. The number is
+final for this batch: the registration-repair batch (#163) ran last and deleted the redundant entries,
+the LostDreams migration review dropped one duplicate afterwards, and the
+[registration audit](registration-audit.md) records what #163 found. The page is a snapshot, not a
+permanent record: it describes the registry it has, and it is regenerated when the registry moves.
 
 The decision record is [ADR 0007](adr/0007-object-creator-id-convention.md), which settles the family
 and region rules. It supersedes two claims of the earlier family vocabulary and ADR 0006's rejection of
@@ -29,7 +31,7 @@ A type id has the shape
   not its Unity component. The family table below is the spelling authority.
 - A **pure-digit segment** is a trailing ordinal only: `platform-droppable-cistern-2`. Digits glued
   onto a word are not allowed; `platform-droppable-cistern2` is not an id.
-- An id that needs no region and no discriminator may be a single segment: `empty`, `collectible`.
+- An id that needs no region and no discriminator may be a single segment: `empty`.
 - Person and character names are allowed as a segment. There is no proper-noun registry; use the
   name the game already uses.
 - An existing ordinal is never recalculated. Renaming a sibling does not renumber the survivors; a
@@ -63,7 +65,7 @@ Two consequences follow, and both are recommendations rather than rules:
   that id does not exist, the addition is skipped without a log line, and the scene loads with the
   object missing.
 
-After the second naming pass, no two of the 314 ids differ only in casing.
+After the second naming pass, no two of the 312 ids differ only in casing.
 
 ### The display name equals the id
 
@@ -84,25 +86,24 @@ change is not something an editor has to act on.
 ## Family vocabulary
 
 The family segment is open. The values below are the ones this mod uses, with the population of each
-measured on the registry at this commit; they sum to 314. A new family is allowed when it is genuinely
+measured on the registry at this commit; they sum to 312. A new family is allowed when it is genuinely
 a new scene role, and it is added to this table when it is introduced.
 
 | Family | Count | Scene role |
 | --- | --- | --- |
-| `platform` | 134 | A standable surface, solid or droppable |
+| `platform` | 133 | A standable surface, solid or droppable |
 | `enemy` | 51 | A spawner: one living enemy instantiated from a cloned vanilla spawn point |
 | `trap` | 35 | A level-logic hazard, trigger or damaging effect |
+| `sprite` | 23 | A decorative object with no collision and no interaction |
 | `ladder` | 20 | A climbable surface |
-| `spikes` | 13 | A damaging surface |
 | `interactable` | 14 | A point the player interacts with, granting or changing something |
-| `sprite` | 24 | A decorative object with no collision and no interaction |
+| `spikes` | 13 | A damaging surface |
 | `climbableWall` | 9 | A wall the player climbs |
 | `door` | 8 | A passage |
 | `npc` | 3 | A scripted character placed as a scene object |
 | `empty` | 1 | A reserved literal, not a scene-role family (see below) |
-| `collectible` | 1 | A collectible picked up from the ground |
 | `boss` | 1 | A boss encounter, spawned with its own fight trigger |
-| **total** | **314** | |
+| **total** | **312** | |
 
 **The family table is the spelling authority.** There is no rule deriving a token from grammar, and no
 rule that a family token is plural or singular as a class. `trap` is singular; `spikes` stays plural
@@ -131,6 +132,7 @@ old id in the [migration notice](type-id-migration.md).
 | `chest` | folded into `interactable` |
 | `traps` | renamed to `trap` |
 | `wallClimber` | renamed to `climbableWall` |
+| `collectible` | removed from the registry; Level Framework's `item-ground` provides the same object |
 
 Five families put something into the level and are easy to confuse:
 
@@ -167,7 +169,7 @@ Three rules decide the segment:
 2. **A reusable object carries a region segment; a unique landmark carries a semantic discriminator
    instead.** An object that can be placed in more than one place, or that exists in several variants,
    carries a region. A one-off landmark does not: it names the thing (`platform-gnarledTongue-horizontal`,
-   `platform-solid-ossuary`). `enemy`, `boss`, `empty`, `collectible`, `interactable-teleporter` and
+   `platform-solid-ossuary`). `enemy`, `boss`, `empty`, `interactable-teleporter` and
    `interactable-prieDieu` are deliberately region-free.
 3. **A door is named after the room it stands in, not the room it leads to.** The level edit positions
    the door in that room; a door that leads elsewhere does not take the destination's token.
@@ -255,7 +257,7 @@ id stays silent rather than inventing a place.
 The `enemy` and `boss` families in particular carry **no region segment**, and that is deliberate. A
 spawner can be placed in any level, so the scene in its loader is only where the template was cloned
 from, not the object's identity; recording it would claim an area the object does not belong to. The
-same reasoning leaves `empty`, `collectible`, `interactable-teleporter` and `interactable-prieDieu`
+same reasoning leaves `empty`, `interactable-teleporter` and `interactable-prieDieu`
 region-free, and gives `platform-gnarledTongue-horizontal` its semantic discriminator instead of a
 region.
 
@@ -263,7 +265,6 @@ The same reasoning covers a reusable generic mechanism, which has no home area b
 invisible colliders `platform-solid-invisible` and `platform-droppable-invisible` provide a collider
 with no art, and `interactable-doorTeleportAnchor` turns a placed door into a teleport anchor. A region
 in those ids would name a place the object does not belong to, so they stay region-free.
-
 
 ## Glass-cover switches and levers
 
@@ -343,17 +344,15 @@ scenes, so the same group does not sit under the same parent twice. Neither path
 child index, and both name the object that carries the `Lever` component rather than the
 `ACT_BridgeElevator` group above it.
 
-
 ## Conformance
 
-At this commit, **314 of 314 registered ids satisfy the pattern above.** The count is informational: it
-is not a gate, and nothing fails when it changes. Like the total above, it is branch-local and
-provisional while the outstanding branches have not been merged.
+At this commit, **312 of 312 registered ids satisfy the pattern above.** The count is informational: it
+is not a gate, and nothing fails when it changes.
 
 The registry is fed from three places, all through the same `OnRegisterServices` loop, so all three
 are governed by this convention:
 
-- 262 ids from the inline creator list in `LevelFrameworkExtended.cs`
+- 260 ids from the inline creator list in `LevelFrameworkExtended.cs`
 - 51 `enemy-*` spawners from `Components/EnemySpawnObjects.cs`
 - 1 `boss` id from `Components/ElderBrotherObjects.cs`
 
@@ -361,18 +360,18 @@ The second naming pass deleted two ids and both came from the inline list, so it
 while the two component sources did not move. The registry therefore fell from 288 to 286 ids:
 236 → 234 inline, with the 51 `enemy` spawners and the 1 `boss` unchanged.
 
-The LostDreams migration (#145) added nineteen inline ids — one door teleport anchor, two invisible
-colliders, two patio props, ten wasteland field props and four wasteland interior props. The in-game
-pass dropped `platform-droppable-wasteland-rock`, because it loads the same
-`churches-field-spritesheet-improved_0` sub-sprite as the pre-existing `platform-solid-wasteland-floor`,
-so the migration leaves eighteen inline ids: the inline list moved from 234 to 252 while the 51 `enemy`
-spawners and the 1 `boss` stayed put. Beyond those eighteen additions the migration changes no id, no
-family and no creator behaviour; the family table keeps its thirteen tokens.
+The trap batch then added ten inline ids and deleted none: `trap-glassSwitchBulb-actionable`, the eight
+new `trap-lever-*` variants and `trap-switch-convent-golden-multiple`. The inline list moved from 234
+to 244 and the registry from 286 to 296, with the two component sources again unchanged.
 
-The trap batch added ten more inline ids and deleted none: `trap-glassSwitchBulb-actionable`, the eight
-new `trap-lever-*` variants and `trap-switch-convent-golden-multiple`. Merging it with the LostDreams
-migration moves the inline list from 252 to 262 and the registry from 304 to 314, with the two component
-sources again unchanged. The total is provisional until #169 settles the batch.
+The LostDreams migration (#145) then added nineteen inline ids — one door teleport anchor, two invisible
+colliders, two patio props, ten wasteland field props and four wasteland interior props — while the
+registration-repair batch (#163) deleted two inline ids, `collectible` and `sprite-albero-stone`. The
+review pass after the in-game run dropped one of the migrated ids, `platform-droppable-wasteland-rock`,
+because it loads the same `churches-field-spritesheet-improved_0` sub-sprite as the pre-existing
+`platform-solid-wasteland-floor`. The migration therefore leaves eighteen inline ids, the inline list
+is 260, the `enemy` and `boss` sources are unchanged, and the registry holds **312** ids. Ticket #169
+audited the #163 rows one by one; the [registration audit](registration-audit.md) is that record.
 
 Before the first convention pass (commit `8c26947a7a59147328bd24f6d4c1018abb7aa474`), the inline list
 held 238 ids and 41 of them already satisfied the pattern. The other 197 failed for reasons a reader of
@@ -390,7 +389,7 @@ The first convention pass (commit `8c26947a7a59147328bd24f6d4c1018abb7aa474`) re
 needs.
 
 Level Framework registers a handful of type ids of its own alongside this mod's, so an id that does
-not appear among the 314 can still be valid. Those framework ids are outside what this page counts,
+not appear among the 312 can still be valid. Those framework ids are outside what this page counts,
 and two of them are named below because they are the reason two of this mod's registrations went away.
 
 **Deleted by the first pass.** `Iron-Chest` duplicated the framework's own `chest-iron`, which has the
@@ -414,12 +413,18 @@ release carried it. One object does not need two ids: `spikes-canvases` is the o
 surface, and a level edit written against `spikes-cemetery` should use it and accept the 3.0-wide
 hitbox.
 
-**Parked.** `enemy-EN10`, `enemy-EN18` and `enemy-EV05` are **commented out, not registered**, and
-they keep those spellings because they were parked rather than renamed. The first two duplicate the
-live registrations `enemy-headThrower` and `enemy-reekLeader` exactly, down to source scene, path and
-height; the third is the same entity as `enemy-headThrower`, cloned from a different room. Each waits
-for its scene and path to be checked and corrected before it is re-enabled, and none of them appears
-in the family counts above.
+**Deleted by the registration-repair batch.** `collectible` duplicated Level Framework's `item-ground`,
+which loads an explicit `ACT_Collectible` under `GroundItemModifier`, while the mod's entry pointed at a
+placeholder child path; `sprite-albero-stone` cloned `MIDDLEGROUND/AfterPlayer/Props/Shelfs`, an element
+the shop scene already places itself. The same batch deleted the three parked enemy ids below. All five
+rows and their evidence are in the [registration audit](registration-audit.md).
+
+**Parked: none.** Three registrations were parked in the previous release — `enemy-EN10`,
+`enemy-EN18` and `enemy-EV05`, kept as commented-out lines under those spellings because they had been
+parked rather than renamed. The registration-repair batch deleted them instead of re-enabling them: the
+first two duplicate the live `enemy-headThrower` and `enemy-reekLeader` down to source scene, path and
+height, and the third is the exploding variant of `enemy-headThrower` at the same lift, so no distinct
+entity was proven. No registration is parked now.
 
 ## History: corrections after the first convention
 

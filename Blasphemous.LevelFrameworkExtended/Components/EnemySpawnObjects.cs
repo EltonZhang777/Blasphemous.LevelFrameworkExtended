@@ -34,11 +34,6 @@ internal static class EnemySpawnObjects
         new LevelObject("enemy-ghostKnight", new SceneLoader("D03Z03S03_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("GhostKnight", 0.10f)),
         new LevelObject("enemy-reekLeader", new SceneLoader("D01Z05S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (3)"), new EnemySpawnModifier("ReekLeader", 0.14f)), // target summoned by ReekLeader
         new LevelObject("enemy-headThrower", new SceneLoader("D05Z01S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("HeadThrower", 0.34f)),
-        // Parked: byte-identical to the headThrower spawner (formerly enemy-EN09): same entity, source scene, path and lift.
-        // Registering two creators that resolve to the same object makes the registry drop one
-        // silently, so this entry stays commented out until its scene and path are checked and
-        // corrected. Re-enable it only after that correction.
-        // new LevelObject("enemy-EN10", new SceneLoader("D05Z01S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("HeadThrower", 0.34f)), // target summoned by HeadThrower
         new LevelObject("enemy-rangedWallEnemy", new SceneLoader("D03Z03S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("RangedWallEnemy", 0.70f)),
         new LevelObject("enemy-nun", new SceneLoader("D02Z03S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("Nun", 0.15f)),
         new LevelObject("enemy-crossCrawler", new SceneLoader("D01BZ01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (19)"), new EnemySpawnModifier("CrossCrawler", 0.10f)),
@@ -46,11 +41,6 @@ internal static class EnemySpawnObjects
         new LevelObject("enemy-menina", new SceneLoader("D01Z03S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (9)"), new EnemySpawnModifier("Menina", 0.15f)),
         new LevelObject("enemy-shooterProcessioner", new SceneLoader("D04Z01S04_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("ShooterProcessioner", 0.10f)),
         new LevelObject("enemy-rangedBoomerang", new SceneLoader("D03Z01S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (6)"), new EnemySpawnModifier("RangedBoomerang", 0.17f)),
-        // Parked: byte-identical to the reekLeader spawner (formerly enemy-EN08): same entity, source scene, path and lift.
-        // Registering two creators that resolve to the same object makes the registry drop one
-        // silently, so this entry stays commented out until its scene and path are checked and
-        // corrected. Re-enable it only after that correction.
-        // new LevelObject("enemy-EN18", new SceneLoader("D01Z05S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (3)"), new EnemySpawnModifier("ReekLeader", 0.14f)),
         new LevelObject("enemy-roller", new SceneLoader("D03Z01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (3)"), new EnemySpawnModifier("Roller", 0.10f)),
         new LevelObject("enemy-axeRoller", new SceneLoader("D20Z02S03_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("Axe Roller", 0.10f)),
         new LevelObject("enemy-homingTurret", new SceneLoader("D20Z02S04_LOGIC", "CHARACTERS/ENEMIES/SPAWN (5)"), new EnemySpawnModifier("HomingTurret", 0.10f)),
@@ -69,11 +59,6 @@ internal static class EnemySpawnObjects
         new LevelObject("enemy-flagellantVariantB", new SceneLoader("D02Z01S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (2)"), new EnemySpawnModifier("FlagellantVariant_B", 1.83f)),
         new LevelObject("enemy-acolyteVariantB", new SceneLoader("D04Z02S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (1)"), new EnemySpawnModifier("AcolyteVariant_B", 1.78f)),
         new LevelObject("enemy-bellGhostVariantB", new SceneLoader("D01BZ01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (17)"), new EnemySpawnModifier("BellGhostVariant_B", 0.10f)),
-        // Parked: the same entity as the headThrower spawner (formerly enemy-EN09), cloned from a different source room.
-        // Registering two creators that resolve to the same object makes the registry drop one
-        // silently, so this entry stays commented out until its scene and path are checked and
-        // corrected. Re-enable it only after that correction.
-        // new LevelObject("enemy-EV05", new SceneLoader("D05Z01S06_LOGIC", "CHARACTERS/ENEMIES/SPAWN (7)"), new EnemySpawnModifier("HeadThrower", 0.34f)), // target summoned by HeadThrower
         new LevelObject("enemy-mudCrawler", new SceneLoader("D01Z01S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN (8)"), new EnemySpawnModifier("MudCrawler", 0.10f)),
         new LevelObject("enemy-wheelCarrier", new SceneLoader("D01Z01S01_LOGIC", "ENEMIES/SPAWN (15)"), new EnemySpawnModifier("WheelCarrier", 0.11f)),
         new LevelObject("enemy-fool", new SceneLoader("D01Z01S01_LOGIC", "ENEMIES/SPAWN"), new EnemySpawnModifier("Fool", 0.12f)),

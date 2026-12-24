@@ -8,15 +8,6 @@
         "y": 10,
         "z": 0
       }
-    },
-    {
-      "type": "collectible",
-      "id": "test_levelobject_3",
-      "position": {
-        "x": -60.0,
-        "y": 16,
-        "z": 0
-      }
     }
   ],
   "modifications": [],

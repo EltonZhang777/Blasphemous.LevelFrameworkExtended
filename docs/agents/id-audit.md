@@ -31,7 +31,7 @@ Remove-Item Env:BFLE_ID_AUDIT
 With the variable unset the convention checks return without asserting and pass; the climbable-wall registration check always runs. With `BFLE_ID_AUDIT=1` the convention checks collect every violation and fail once, with one `id: rule: detail` line per violation, so a single run shows all of them. On the tree this page was written against the audit reports:
 
 ```text
-id-audit: 314 registered ids across 13 families; 0 violation(s).
+id-audit: 312 registered ids across 12 families; 0 violation(s).
 ```
 
 Those numbers are a snapshot, not an assertion.
@@ -58,7 +58,10 @@ All three lists reach the registry through the same `OnRegisterServices` loop, s
 4. **Framework collision.** No id equals one of the ids Level Framework registers itself: `item-ground`, `item-shrine`, `chest-iron`, `chest-gold`, `chest-relic`, `platform-wood`, `platform-blood`, `spikes-wasteland`, `lantern`, `bell-iron`. The list is copied from the framework's `RegisterObjectCreator` calls (around lines 279-314 of the vendored `LevelFramework.cs`) and can drift: a stale copy can miss a newly added framework id or flag an id the framework has since removed, and it cannot distinguish the two.
 5. **Fixtures resolve.** Every `"type"` value in every `*.json` file under `test/` names a registered id or one of the ten framework ids, and every registered id is named by at least one fixture. The fixtures are read from the checkout, not from `bin/`: only one fixture is copied to the output directory.
 6. **Display name equals id.** For each `new NoModifier("…")`, `new CenteredColliderModifier("…")`, `new StaticMovingPlatformModifier("…")`, `new LeverModifier("…", …)` and `new GlassSwitchModifier("…")` whose name is a literal, the name equals the id of the nearest preceding non-comment `new LevelObject("<id>"` line. This is the check that would have caught the 70 registrations the naming spec corrects.
-7. **Climbable-wall association.** Each of the nine `climbableWall` registrations constructs a `WallClimbModifier`, parameterless or configured with its own size and offset. Unlike the checks above, this one is not gated on `BFLE_ID_AUDIT`; see [The ungated registration check](#the-ungated-registration-check).
+7. **Deleted ids stay deleted.** Six ids are a fixed removal set, and the check prints the reason each one went. A creator that registers one again fails with the id, the reason and its source line; a fixture `"type"` that names one fails with the fixture path, the id and the reason, without also reporting the generic unresolved-type line.
+   - Ticket #165 deleted `collectible`, `sprite-albero-stone`, `enemy-EN10`, `enemy-EN18` and `enemy-EV05` because the audit proved each could not work as a distinct creator. The per-id evidence is in [the registration audit](../registration-audit.md).
+   - The lostdreams live review deleted `platform-droppable-wasteland-rock` for a different reason: it is not a broken registration but an art duplicate, loading the same `churches-field-spritesheet-improved_0` sub-sprite as `platform-solid-wasteland-floor`, and the product owner dropped it for that. The guard treats it like the other five — it may not come back silently — but the message says which cleanup removed it, so a future reader does not go looking for a #165 audit row that does not exist.
+8. **Climbable-wall association.** Each of the nine `climbableWall` registrations constructs a `WallClimbModifier`, parameterless or configured with its own size and offset. Unlike the checks above, this one is not gated on `BFLE_ID_AUDIT`; see [The ungated registration check](#the-ungated-registration-check).
 
 The region vocabulary is deliberately **not** a hard check. A region token is only knowable from the scene a creator loads, which is a judgement about where a family lives, so the audit does not infer one.
 
@@ -70,6 +73,7 @@ The region vocabulary is deliberately **not** a hard check. A region token is on
 - It cannot see registrations elsewhere. It reads the three source files named above; a new registration path is invisible until this audit learns to read it.
 - It deliberately ignores commented-out registrations. A parked creator is not audited, so re-enabling one is the moment its id becomes visible to the audit again.
 - It cannot check the shipped level edits outside `test/`. Check 5 covers fixtures only; the `Modding/levels` files are outside this audit.
+- It cannot see a deletion that is not on its list. The deletion set is a fixed list of six ids — five from #165 and one from the lostdreams live review — not a live registry census: an id removed by a later change stays unguarded until it is added to the list, and the check says nothing about ids other specs add or remove.
 - It cannot judge semantics. An id can satisfy the pattern and still name the wrong family, the wrong place, or a discriminator that means nothing.
 
 The audit is a spelling and consistency check, not a correctness check. A clean run says the current text follows the stated rules; it does not say the names are the right names.

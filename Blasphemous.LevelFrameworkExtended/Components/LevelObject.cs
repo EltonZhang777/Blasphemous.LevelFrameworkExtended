@@ -47,7 +47,7 @@ internal class LevelObject(string id, ILoader loader, IModifier modifier)
         /// <summary>Runs the wrapped loader and tracks active scene loads.</summary>
         public IEnumerator Apply()
         {
-            bool loadsSceneObject = inner is SceneLoader || inner is CompositeLoader;
+            bool loadsSceneObject = inner is SceneLoader || inner is CompositeLoader || inner is ISceneLoadingLoader;
             if (loadsSceneObject)
                 IsLoadingSceneObject = true;
 
