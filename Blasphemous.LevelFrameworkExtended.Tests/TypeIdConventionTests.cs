@@ -73,19 +73,19 @@ public class TypeIdConventionTests
     // The source SpriteRenderer measured for each climbable-wall id, read offline from the installed
     // game's data bundle. A tile wider than tall is authored horizontally and its registration must
     // turn the art by exactly one quarter turn; a tile taller than wide is already upright and its
-    // registration must pass no art rotation. Scene and object path identify the measured tile, using
-    // the framework's {n} child-index syntax.
+    // registration must pass no art rotation. Scene and object path identify the measured tile by its
+    // exact literal GameObject names.
     private static readonly ClimbableWallArtExpectation[] ClimbableWallArtExpectations =
     [
-        new("climbableWall-oliveWither-1", "D02Z01S01_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}", 2.25f, 0.6875f),
-        new("climbableWall-oliveWither-2", "D02Z01S06_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}", 0.6875f, 2.0625f),
-        new("climbableWall-peaks", "D02Z02S01_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{2}", 2.0f, 0.9375f),
-        new("climbableWall-duskMountains", "D03Z01S02_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}", 0.875f, 2.0625f),
-        new("climbableWall-duskMountains-2", "D03Z01S03_DECO", "MIDDLEGROUND/AfterPlayer/Wallclimb/{0}", 0.5f, 2.125f),
-        new("climbableWall-cathedral", "D04Z02S06_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}", 0.75f, 2.0625f),
+        new("climbableWall-oliveWither-1", "D02Z01S01_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/snow-mountain-spritesheet_41", 2.25f, 0.6875f),
+        new("climbableWall-oliveWither-2", "D02Z01S06_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/cave_spritesheet_51", 0.6875f, 2.0625f),
+        new("climbableWall-peaks", "D02Z02S01_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/vertical-graveyard-spritesheet_9", 2.0f, 0.9375f),
+        new("climbableWall-duskMountains", "D03Z01S02_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/the-border-spritesheet_3", 0.875f, 2.0625f),
+        new("climbableWall-duskMountains-2", "D03Z01S03_DECO", "MIDDLEGROUND/AfterPlayer/Wallclimb/inverted-bell-spritesheet_13", 0.5f, 2.125f),
+        new("climbableWall-cathedral", "D04Z02S06_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/archcathedral-spritesheet_49", 0.75f, 2.0625f),
         new("climbableWall-dawning", "D08Z03S02_DECO", "MIDDLEGROUND/AfterPlayer/Gameplay/WallClimb/tree-metal-tower-spritesheet-remake_30", 0.9375f, 2.0f),
         new("climbableWall-prison", "D09BZ01S01_DECO", "MIDDLEGROUND/Cell 23/AfterPlayer/SideWalls/prision-spritesheet_56 (1)", 2.0f, 0.9375f),
-        new("climbableWall-arena", "D19Z01S05_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}", 0.5625f, 2.0625f)
+        new("climbableWall-arena", "D19Z01S05_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/combat-arena-spritesheet_27", 0.5625f, 2.0625f)
     ];
 
     private const float QuarterTurnDegrees = 90f;
@@ -93,9 +93,9 @@ public class TypeIdConventionTests
     private const string TwoVectorArguments =
         "new Vector2 { x = 0.309f, y = 2.467f }, new Vector2 { x = 0.264f, y = -0.928f }, ";
     private static readonly ClimbableWallArtExpectation SyntheticHorizontalWall = new(
-        "climbableWall-test-horizontal", "D02Z01S01_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}", 2.25f, 0.6875f);
+        "climbableWall-test-horizontal", "D02Z01S01_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/snow-mountain-spritesheet_41", 2.25f, 0.6875f);
     private static readonly ClimbableWallArtExpectation SyntheticUprightWall = new(
-        "climbableWall-test-upright", "D02Z01S06_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/{0}", 0.6875f, 2.0625f);
+        "climbableWall-test-upright", "D02Z01S06_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/cave_spritesheet_51", 0.6875f, 2.0625f);
 
     // Ids removed from the creator sources, with the reason each one is gone. Two different cleanups
     // put them here, and the message names which one, because "ticket #165 deleted it" would be
@@ -386,7 +386,7 @@ public class TypeIdConventionTests
         string[] lines = SyntheticRegistration(
             SyntheticHorizontalWall,
             TwoVectorArguments + "90f",
-            path: "MIDDLEGROUND/AfterPlayer/WallClimb/{1}");
+            path: "MIDDLEGROUND/AfterPlayer/WallClimb/not-the-measured-tile");
 
         List<string> violations = CheckClimbableWallArt(lines, [SyntheticHorizontalWall], SyntheticSource);
 
