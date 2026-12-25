@@ -73,7 +73,7 @@
       }
     },
     {
-      "type": "enemy-chimeRinger",
+      "type": "enemy-cauldronNun",
       "id": "test_levelobject_9",
       "position": {
         "x": -36.0,

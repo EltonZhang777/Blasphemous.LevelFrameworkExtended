@@ -64,7 +64,7 @@ internal static class EnemySpawnObjects
         new LevelObject("enemy-fool", new SceneLoader("D01Z01S01_LOGIC", "ENEMIES/SPAWN"), new EnemySpawnModifier("Fool", 0.12f)),
         new LevelObject("enemy-sewerCrawler", new SceneLoader("D01Z05S03_LOGIC", "CHARACTERS/ENEMIES/SPAWN (5)"), new EnemySpawnModifier("SewerCrawler", 0.10f)),
         new LevelObject("enemy-brassRinger", new SceneLoader("D03Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (1)"), new EnemySpawnModifier("Brass Ringer", 0.10f)),
-        new LevelObject("enemy-chimeRinger", new SceneLoader("D02Z03S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("Chime Ringer", 0.10f)),
+        new LevelObject("enemy-cauldronNun", new SceneLoader("D02Z03S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("Cauldron Nun", 0.10f)),
         new LevelObject("enemy-wallEnemySnow", new SceneLoader("D02Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("WallEnemySnow", 0.70f)),
         new LevelObject("enemy-patrollingFlyingEnemy", new SceneLoader("D03Z01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN_PATROLLING (3)"), new EnemySpawnModifier("PatrollingFlyingEnemy", 0.10f)),
         new LevelObject("enemy-inkLady", new SceneLoader("D05Z01S07_LOGIC", "CHARACTERS/ENEMIES/SPAWN (4)"), new MeltedLadySpawnModifier("InkLady", 0.18f)),
