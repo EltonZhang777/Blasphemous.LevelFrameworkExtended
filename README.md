@@ -2,7 +2,26 @@
 
 ## Introduction
 
-A BepInEx 5 mod for [Blasphemous](https://store.steampowered.com/app/774361/Blasphemous/) 1 that extends the game's [Level Framework](https://github.com/BrandenEK/Blasphemous.Framework.Levels) with additional Level Objects and Object Creators that level editors can place. It adds 312 Object Creators, including solid platforms, ladders, traps, doors, background sprites, and enemy spawners, and ships example level edits in `resources/`. See the [type-id reference](docs/level-object-type-ids.md) for the full list.
+A mod for Blasphemous 1 that extends the game's [Level Framework](https://github.com/BrandenEK/Blasphemous.Framework.Levels) with additional Level Objects and Object Creators that level editors can place. It adds 312 Object Creators, including solid platforms, ladders, traps, doors, background sprites. See the [type-id reference](docs/level-object-type-ids.md) for the full list.
+
+## Installation
+
+This mod is available for download through the [Blasphemous Mod Installer](https://github.com/BrandenEK/Blasphemous.Modding.Installer)
+
+Required dependencies (dependencies are auto-downloaded if installed through Mod Installer):
+- [Modding API](https://github.com/BrandenEK/Blasphemous.ModdingAPI)
+- [Level Framework](https://github.com/BrandenEK/Blasphemous.Framework.Levels)
+
+## Object creator ids (for level editors)
+
+> [!WARNING]
+> Type ids are resolved case-sensitively, and a mismatch is silent. A level edit whose `type` differs from the registration only in casing is skipped without an error or a log line.
+
+If an update breaks an existing level edit, the old-to-new id mapping is in [`docs/type-id-migration.md`](docs/type-id-migration.md).
+
+The full reference is [`docs/level-object-type-ids.md`](docs/level-object-type-ids.md). The decision and its trade-offs are in [ADR 0007](docs/adr/0007-object-creator-id-convention.md).
+
+---
 
 ## Getting the code
 
@@ -40,7 +59,7 @@ The checkout shape is:
 - Optional: Visual Studio 2022 or Visual Studio Code with C# support. The command-line tools are enough.
 - The game is not required to build or test. You need it only for opt-in deployment and in-game verification.
 
-## Getting started
+## Getting started in developing the mod
 
 You can install a release without the .NET SDK, or build the mod from source.
 
@@ -81,26 +100,6 @@ dotnet test Blasphemous.LevelFrameworkExtended.sln --configuration Release --no-
 
 Restore once, then use `--no-restore` for later builds. The solution-level test command is the gate CI runs. For a faster inner loop, `AGENTS.md` names the project-level `dotnet test Blasphemous.LevelFrameworkExtended.Tests --nologo -v q`; it rebuilds the test project in Debug, so it does not exercise the Release gate or the Release package.
 
-### Inspect the Mod Package
-
-```powershell
-tar -tf .\publish\LevelFrameworkExtended.zip
-```
-
-The archive contains:
-
-- `plugins/LevelFrameworkExtended.dll`
-- `data/Blasphemous.NewbieEltonLibs.dll`
-- `levels/Level Framework Extended/*.json` (four level edits)
-
-If `tar` is not available, extract the zip to a temporary folder and list the files:
-
-```powershell
-$temp = Join-Path $env:TEMP "LevelFrameworkExtended-package"
-Expand-Archive -Path .\publish\LevelFrameworkExtended.zip -DestinationPath $temp -Force
-Get-ChildItem $temp -Recurse -File
-```
-
 ### Format
 
 ```powershell
@@ -117,38 +116,6 @@ dotnet build Blasphemous.LevelFrameworkExtended.sln --configuration Release -p:D
 ```
 
 `DevFolder` must point at the game's `Modding\` directory. The default Steam path above is only an example. The trailing backslash inside the quotes is intentional. The default `DeployToGame=false` never touches the game.
-
-### Continuous integration
-
-CI runs on Windows with the .NET 10 SDK. It builds and tests every push to `main` and every pull request, and checks CRLF line endings and formatting. See [`.github/workflows/`](.github/workflows/).
-
-## Object creator ids (for level editors)
-
-> [!WARNING]
-> Type ids are resolved case-sensitively, and a mismatch is silent. A level edit whose `type` differs from the registration only in casing is skipped without an error or a log line.
-
-If an update breaks an existing level edit, the old-to-new id mapping is in [`docs/type-id-migration.md`](docs/type-id-migration.md).
-
-The full reference is [`docs/level-object-type-ids.md`](docs/level-object-type-ids.md). The decision and its trade-offs are in [ADR 0007](docs/adr/0007-object-creator-id-convention.md).
-
-## Repository layout
-
-| Path | Contents |
-| --- | --- |
-| `Blasphemous.LevelFrameworkExtended.sln` | The solution that contains the Mod and test projects. |
-| `Blasphemous.LevelFrameworkExtended/` | The Mod source, including object registrations. |
-| `Blasphemous.LevelFrameworkExtended.Tests/` | The xUnit tests that reference the Mod. |
-| `PackageMod.targets` | The package and opt-in deployment target. |
-| `resources/` | The level edits shipped in the Mod Package. |
-| `docs/` | The type-id reference, migration notice, ADRs, agent notes, and verification records. |
-| `scripts/` | Repository checks, including `check-crlf.ps1`. |
-| `.github/workflows/` | CI and release workflows. |
-| `AGENTS.md` | Repository conventions for contributors and agents. |
-| `GLOSSARY.md` | Domain vocabulary. |
-| `LICENSE` | MIT. |
-| `test/properties-contract-d08z01s01/` | Contract fixtures; the test project is no longer under `test/`. |
-| `.references/` | Local-only vendored Level Framework source; not in a fresh clone. |
-| `publish/` | Build output; ignored by Git. |
 
 ## Contributing
 
