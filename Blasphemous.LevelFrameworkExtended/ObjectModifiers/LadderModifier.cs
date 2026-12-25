@@ -8,18 +8,34 @@ namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers;
 /// <summary>
 /// Modifier for ladders
 /// </summary>
-public class LadderModifier : FillableObjectModifier, IModifier
+public class LadderModifier : FillableObjectModifier, IModifier, IPropertiesContract
 {
-    private float _segmentLength;
+    private readonly float _segmentLength;
 
     /// <summary>
-    /// Destroys original SpriteRender, 
-    /// then creates a series of SpriteRenderers for each segment of the ladder, 
-    /// before creating the one actual hitbox
+    /// Parses this object's properties, reports their diagnostics and delegates.
+    /// This overload exists for callers that do not go through the registration path.
     /// </summary>
     public void Apply(GameObject obj, ObjectData data)
     {
-        LadderProperties props = LadderProperties.Parse(data.properties);
+        PropertiesParseResult parsed = PropertiesParser.Parse(data.properties);
+        PropertiesDiagnosticLog.Report(data.id, parsed.Diagnostics);
+        Apply(obj, data, parsed);
+    }
+
+    /// <summary>
+    /// Destroys original SpriteRender,
+    /// then creates a series of SpriteRenderers for each segment of the ladder,
+    /// before creating the one actual hitbox, using already parsed properties.
+    /// </summary>
+    /// <param name="obj">The loaded object to modify.</param>
+    /// <param name="data">The level data of the object.</param>
+    /// <param name="parsed">Pairs produced by <see cref="PropertiesParser"/> before this call.</param>
+    public void Apply(GameObject obj, ObjectData data, PropertiesParseResult parsed)
+    {
+        PropertiesBindResult<LadderProperties> bound = PropertiesBinder.Bind<LadderProperties>(parsed);
+        PropertiesDiagnosticLog.Report(data.id, bound.Diagnostics);
+        LadderProperties props = bound.Value ?? new LadderProperties();
 
         obj.name = $"LadderTrigger_{data.id}";
         obj.layer = LayerMask.NameToLayer("Ladder");
@@ -83,20 +99,18 @@ public class LadderModifier : FillableObjectModifier, IModifier
     public LadderModifier(float segmentLength)
     {
         _segmentLength = segmentLength;
-        _size = new Vector2(segmentLength, segmentLength);
+        _size = UnityStructs.Vector2(segmentLength, segmentLength);
     }
 
     private static FillableProperties ConvertToFillableProperties(LadderProperties ladder)
     {
-        FillableProperties.BoundaryType fb;
-        switch (ladder.YBoundary)
+        var fb = ladder.YBoundary switch
         {
-            case LadderProperties.BoundaryType.Inner: fb = FillableProperties.BoundaryType.Inner; break;
-            case LadderProperties.BoundaryType.Outer: fb = FillableProperties.BoundaryType.Outer; break;
-            case LadderProperties.BoundaryType.Exact: fb = FillableProperties.BoundaryType.Exact; break;
-            default: fb = FillableProperties.BoundaryType.Inner; break;
-        }
-
+            LadderProperties.BoundaryType.Inner => FillableProperties.BoundaryType.Inner,
+            LadderProperties.BoundaryType.Outer => FillableProperties.BoundaryType.Outer,
+            LadderProperties.BoundaryType.Exact => FillableProperties.BoundaryType.Exact,
+            _ => FillableProperties.BoundaryType.Inner,
+        };
         return new FillableProperties
         {
             Method = ladder.Method == LadderProperties.ObjectMethod.Single

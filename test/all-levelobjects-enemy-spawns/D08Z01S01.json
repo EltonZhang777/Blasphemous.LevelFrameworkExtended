@@ -1,0 +1,285 @@
+{
+  "additions": [
+    {
+      "type": "enemy-newFlagellant",
+      "id": "test_levelobject_1",
+      "position": {
+        "x": -100.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-acolyte",
+      "id": "test_levelobject_2",
+      "position": {
+        "x": -92.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-bellCarrier",
+      "id": "test_levelobject_3",
+      "position": {
+        "x": -84.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-bellGhost",
+      "id": "test_levelobject_4",
+      "position": {
+        "x": -76.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-stoners",
+      "id": "test_levelobject_5",
+      "position": {
+        "x": -68.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-ghostKnight",
+      "id": "test_levelobject_6",
+      "position": {
+        "x": -60.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-reekLeader",
+      "id": "test_levelobject_7",
+      "position": {
+        "x": -52.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-headThrower",
+      "id": "test_levelobject_8",
+      "position": {
+        "x": -44.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-rangedWallEnemy",
+      "id": "test_levelobject_9",
+      "position": {
+        "x": -36.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-nun",
+      "id": "test_levelobject_10",
+      "position": {
+        "x": -28.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-crossCrawler",
+      "id": "test_levelobject_11",
+      "position": {
+        "x": -20.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-bishop",
+      "id": "test_levelobject_12",
+      "position": {
+        "x": -12.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-menina",
+      "id": "test_levelobject_13",
+      "position": {
+        "x": -4.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-shooterProcessioner",
+      "id": "test_levelobject_14",
+      "position": {
+        "x": 4.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-rangedBoomerang",
+      "id": "test_levelobject_15",
+      "position": {
+        "x": 12.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-roller",
+      "id": "test_levelobject_16",
+      "position": {
+        "x": 20.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-axeRoller",
+      "id": "test_levelobject_17",
+      "position": {
+        "x": 28.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-homingTurret",
+      "id": "test_levelobject_18",
+      "position": {
+        "x": 36.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-drownedCorpse",
+      "id": "test_levelobject_19",
+      "position": {
+        "x": 44.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-fireThrower",
+      "id": "test_levelobject_20",
+      "position": {
+        "x": 52.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-jumper",
+      "id": "test_levelobject_21",
+      "position": {
+        "x": 60.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-flyingPortrait",
+      "id": "test_levelobject_22",
+      "position": {
+        "x": 68.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-shieldMaiden",
+      "id": "test_levelobject_23",
+      "position": {
+        "x": 76.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-viciousDasher",
+      "id": "test_levelobject_24",
+      "position": {
+        "x": 84.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-meltedLady",
+      "id": "test_levelobject_25",
+      "position": {
+        "x": 92.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-undergroundCaveSwimmer",
+      "id": "test_levelobject_26",
+      "position": {
+        "x": 100.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-cowardTrapper",
+      "id": "test_levelobject_27",
+      "position": {
+        "x": -100.0,
+        "y": 18,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-lanceAngel",
+      "id": "test_levelobject_28",
+      "position": {
+        "x": -92.0,
+        "y": 18,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-jarThrower",
+      "id": "test_levelobject_29",
+      "position": {
+        "x": -84.0,
+        "y": 18,
+        "z": 0
+      }
+    },
+    {
+      "type": "enemy-runner",
+      "id": "test_levelobject_30",
+      "position": {
+        "x": -76.0,
+        "y": 18,
+        "z": 0
+      }
+    },
+    {
+      "type": "boss-warden",
+      "id": "test_levelobject_31",
+      "position": {
+        "x": -68.0,
+        "y": 18,
+        "z": 0
+      }
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}

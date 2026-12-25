@@ -1,0 +1,46 @@
+<Project>
+
+  <!--
+    Builds the deployable Mod package without requiring a game installation.
+    The default build stages publish\LevelFrameworkExtended\ and publish\LevelFrameworkExtended.zip.
+    Copying that package into a game is opt-in via DeployToGame=true plus a valid DevFolder.
+  -->
+  <PropertyGroup>
+    <RepoRoot Condition="'$(SolutionDir)' != ''">$(SolutionDir)</RepoRoot>
+    <RepoRoot Condition="'$(SolutionDir)' == ''">$(MSBuildThisFileDirectory)</RepoRoot>
+    <PublishFolder>$(RepoRoot)publish\$(TargetName)</PublishFolder>
+    <ZipPath>$(RepoRoot)publish\$(TargetName).zip</ZipPath>
+  </PropertyGroup>
+
+  <Target Name="PackageMod" AfterTargets="PostBuildEvent">
+
+    <!-- Get plugin & resources -->
+    <ItemGroup>
+      <PluginDll Include="$(TargetPath)" />
+      <Resources Include="$(RepoRoot)resources\**\*.*" />
+      <DataDlls Include="$(NuGetPackageRoot)blasphemous.newbieeltonlibs\$(NewbieEltonLibsVersion)\lib\net35\Blasphemous.NewbieEltonLibs.dll" />
+    </ItemGroup>
+
+    <!-- Export to publish folder -->
+    <RemoveDir Directories="$(PublishFolder)" />
+    <MakeDir Directories="$(PublishFolder)" />
+    <Copy SourceFiles="@(Resources)" DestinationFolder="$(PublishFolder)\%(RecursiveDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(PluginDll)" DestinationFolder="$(PublishFolder)\plugins" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(DataDlls)" DestinationFolder="$(PublishFolder)\data" SkipUnchangedFiles="true" />
+    <ZipDirectory SourceDirectory="$(PublishFolder)" DestinationFile="$(ZipPath)" Overwrite="true" />
+
+    <!-- Opt-in deployment of the whole package. DeployToGame=true is equivalent to unzipping the zip. -->
+    <PropertyGroup>
+      <DeployPackage Condition="'$(DeployToGame)' == 'true' AND '$(DevFolder)' != '' AND Exists('$(DevFolder)')">true</DeployPackage>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(DeployPackage)' == 'true'">
+      <PackageFiles Include="$(PublishFolder)\**\*.*" />
+    </ItemGroup>
+    <Copy Condition="'$(DeployPackage)' == 'true'"
+          SourceFiles="@(PackageFiles)"
+          DestinationFiles="@(PackageFiles->'$(DevFolder)\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+
+  </Target>
+
+</Project>

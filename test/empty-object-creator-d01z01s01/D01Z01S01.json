@@ -1,0 +1,64 @@
+{
+  "additions": [
+    {
+      "type": "empty",
+      "id": "empty-safe-failure",
+      "scene": "decoration",
+      "path": "MIDDLEGROUND/AfterPlayer/Floor/forest-spritesheet_0 (4)",
+      "properties": [
+        "opaque = ignored-for-additions"
+      ]
+    }
+  ],
+  "modifications": [
+    {
+      "type": "empty",
+      "id": "empty-first-path-check",
+      "scene": "decoration",
+      "path": "MIDDLEGROUND/AfterPlayer/Floor/forest-spritesheet_0 (4)",
+      "position": {
+        "x": -696,
+        "y": 12,
+        "z": 0
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 10
+      },
+      "scale": {
+        "x": 1.25,
+        "y": 1.25,
+        "z": 1
+      },
+      "properties": [
+        "opaque = ignored-by-empty"
+      ]
+    },
+    {
+      "type": "empty",
+      "id": "empty-second-path-check",
+      "scene": "decoration",
+      "path": "MIDDLEGROUND/AfterPlayer/Floor/forest-spritesheet_0 (4)",
+      "position": {
+        "x": -697,
+        "y": 13,
+        "z": 0
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 20
+      },
+      "scale": {
+        "x": 1.5,
+        "y": 1.5,
+        "z": 1
+      },
+      "properties": [
+        "opaque = ignored-by-empty"
+      ]
+    }
+  ],
+  "deletions": []
+}

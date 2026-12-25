@@ -1,0 +1,15 @@
+{
+  "additions": [
+    {
+      "type": "interactable-chest-cistern-gold",
+      "id": "RB19",
+      "position": {
+        "x": -60.0,
+        "y": 10,
+        "z": 0
+      }
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}

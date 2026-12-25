@@ -1,0 +1,78 @@
+{
+  "additions": [
+    {
+      "type": "platform-droppable-library",
+      "id": "test_levelobject_1",
+      "position": {
+        "x": -100.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "platform-droppable-brotherhood",
+      "id": "test_levelobject_2",
+      "position": {
+        "x": -60.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "platform-droppable-peaks",
+      "id": "test_levelobject_3",
+      "position": {
+        "x": -20.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "platform-droppable-duskMountains",
+      "id": "test_levelobject_4",
+      "position": {
+        "x": -100.0,
+        "y": 13,
+        "z": 0
+      }
+    },
+    {
+      "type": "platform-droppable-duskMountains-2",
+      "id": "test_levelobject_5",
+      "position": {
+        "x": -60.0,
+        "y": 13,
+        "z": 0
+      }
+    },
+    {
+      "type": "platform-droppable-patio",
+      "id": "test_levelobject_6",
+      "position": {
+        "x": -20.0,
+        "y": 13,
+        "z": 0
+      }
+    },
+    {
+      "type": "platform-droppable-patio-2",
+      "id": "test_levelobject_7",
+      "position": {
+        "x": -100.0,
+        "y": 16,
+        "z": 0
+      }
+    },
+    {
+      "type": "platform-droppable-patio-1",
+      "id": "test_levelobject_8",
+      "position": {
+        "x": -20.0,
+        "y": 16,
+        "z": 0
+      }
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}

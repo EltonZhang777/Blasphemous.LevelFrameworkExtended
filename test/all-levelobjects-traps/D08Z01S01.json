@@ -1,0 +1,312 @@
+{
+  "additions": [
+    {
+      "type": "trap-bell-face",
+      "id": "test_levelobject_1",
+      "position": {
+        "x": -100.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-bell-iron",
+      "id": "test_levelobject_2",
+      "position": {
+        "x": -88.571,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-trunk",
+      "id": "test_levelobject_3",
+      "position": {
+        "x": -77.143,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-glassSwitchBulb",
+      "id": "test_levelobject_4",
+      "position": {
+        "x": -65.714,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-spear",
+      "id": "test_levelobject_5",
+      "position": {
+        "x": -54.286,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-turret",
+      "id": "test_levelobject_6",
+      "position": {
+        "x": -42.857,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-sewage",
+      "id": "test_levelobject_7",
+      "position": {
+        "x": -31.429,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-poisonMist",
+      "id": "test_levelobject_8",
+      "position": {
+        "x": -20.0,
+        "y": 10,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-switch-convent-golden",
+      "id": "test_levelobject_9",
+      "position": {
+        "x": -100.0,
+        "y": 13,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-oilPot",
+      "id": "test_levelobject_10",
+      "position": {
+        "x": -88.571,
+        "y": 13,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-ziplineElevator",
+      "id": "test_levelobject_11",
+      "position": {
+        "x": -77.143,
+        "y": 13,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-ziplineElevator-monochrome",
+      "id": "test_levelobject_12",
+      "position": {
+        "x": -65.714,
+        "y": 13,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-censer-cathedral",
+      "id": "test_levelobject_13",
+      "position": {
+        "x": -54.286,
+        "y": 13,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-censer-cathedral-huge",
+      "id": "test_levelobject_14",
+      "position": {
+        "x": -42.857,
+        "y": 13,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-movable-platform",
+      "id": "test_levelobject_15",
+      "position": {
+        "x": -31.429,
+        "y": 13,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-ghost",
+      "id": "test_levelobject_16",
+      "position": {
+        "x": -20.0,
+        "y": 13,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-book",
+      "id": "test_levelobject_17",
+      "position": {
+        "x": -100.0,
+        "y": 16,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-guillotine",
+      "id": "test_levelobject_18",
+      "position": {
+        "x": -88.571,
+        "y": 16,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-lantern-saltEchoes",
+      "id": "test_levelobject_19",
+      "position": {
+        "x": -77.143,
+        "y": 16,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-electricBall",
+      "id": "test_levelobject_20",
+      "position": {
+        "x": -65.714,
+        "y": 16,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-lever",
+      "id": "test_levelobject_21",
+      "position": {
+        "x": -54.286,
+        "y": 16,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-foldedLadder",
+      "id": "test_levelobject_22",
+      "position": {
+        "x": -42.857,
+        "y": 16,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-ship",
+      "id": "test_levelobject_23",
+      "position": {
+        "x": -31.429,
+        "y": 16,
+        "z": 0
+      }
+    },
+    {
+      "type": "interactable-turnedThrone",
+      "id": "test_levelobject_24",
+      "position": {
+        "x": -20.0,
+        "y": 16,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-lever-multiple",
+      "id": "test_levelobject_25",
+      "position": {
+        "x": -100.0,
+        "y": 19,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-lever-top",
+      "id": "test_levelobject_26",
+      "position": {
+        "x": -88.571,
+        "y": 19,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-lever-top-elevator",
+      "id": "test_levelobject_27",
+      "position": {
+        "x": -77.143,
+        "y": 19,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-lever-top-2",
+      "id": "test_levelobject_28",
+      "position": {
+        "x": -65.714,
+        "y": 19,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-lever-bottom",
+      "id": "test_levelobject_29",
+      "position": {
+        "x": -54.286,
+        "y": 19,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-lever-bottom-elevator",
+      "id": "test_levelobject_30",
+      "position": {
+        "x": -42.857,
+        "y": 19,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-lever-down",
+      "id": "test_levelobject_31",
+      "position": {
+        "x": -31.429,
+        "y": 19,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-lever-up",
+      "id": "test_levelobject_32",
+      "position": {
+        "x": -20.0,
+        "y": 19,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-switch-convent-golden-multiple",
+      "id": "test_levelobject_33",
+      "position": {
+        "x": -8.571,
+        "y": 19,
+        "z": 0
+      }
+    },
+    {
+      "type": "trap-glassSwitchBulb-actionable",
+      "id": "test_levelobject_34",
+      "position": {
+        "x": -100.0,
+        "y": 30,
+        "z": 0
+      }
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}
