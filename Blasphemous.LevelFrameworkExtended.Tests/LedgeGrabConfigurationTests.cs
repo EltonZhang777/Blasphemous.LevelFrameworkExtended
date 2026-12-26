@@ -66,7 +66,7 @@ public class LedgeGrabConfigurationTests
             null,
             Array.Empty<string?>(),
             new string?[] { "object_method = single", "x_boundary = outer" },
-            new string?[] { "ledge_grab_typo = 2", "ledge_grab_left_size_x = 3" },
+            new string?[] { "ledge_grab_typo = 2", "x_boundary = outer" },
         })
         {
             LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);

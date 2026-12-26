@@ -27,8 +27,53 @@ internal sealed class LedgeGrabSidePlan
     private const float AnchorXFactor = 0.15625f;
     private const float AnchorYFactor = -1.59375f;
 
-    private LedgeGrabSidePlan(LedgeGrabSide side)
+    private LedgeGrabSidePlan(
+        LedgeGrabSide side,
+        float sizeX,
+        float sizeY,
+        float offsetX,
+        float offsetY,
+        float anchorX,
+        float anchorY)
     {
+        Side = side;
+        SizeX = sizeX;
+        SizeY = sizeY;
+        OffsetX = offsetX;
+        OffsetY = offsetY;
+        AnchorX = anchorX;
+        AnchorY = anchorY;
+    }
+
+    internal LedgeGrabSide Side { get; }
+    internal float SizeX { get; }
+    internal float SizeY { get; }
+    internal float OffsetX { get; }
+    internal float OffsetY { get; }
+    internal float AnchorX { get; }
+    internal float AnchorY { get; }
+
+    /// <summary>
+    /// Builds one side only when both derived anchors are finite Unity floats. The approved float
+    /// arithmetic is preserved whenever it produces a finite result. If a float intermediate
+    /// overflows, the same formula is evaluated with double intermediates so a cancelling offset
+    /// may still produce a finite, correctly rounded anchor. An anchor that rounds to infinity is
+    /// reported as out of range instead of being installed.
+    /// </summary>
+    internal static bool TryCreate(
+        LedgeGrabSide side,
+        float? sizeX,
+        float? sizeY,
+        float? offsetX,
+        float? offsetY,
+        out LedgeGrabSidePlan? plan,
+        out bool anchorXOutOfRange,
+        out bool anchorYOutOfRange)
+    {
+        float resolvedSizeX = sizeX ?? DefaultSizeX;
+        float resolvedSizeY = sizeY ?? DefaultSizeY;
+        float resolvedOffsetX = offsetX ?? DefaultOffsetX;
+        float resolvedOffsetY = offsetY ?? DefaultOffsetY;
         float direction;
         switch (side)
         {
@@ -42,24 +87,89 @@ internal sealed class LedgeGrabSidePlan
                 throw new ArgumentOutOfRangeException(nameof(side), side, "Unsupported ledge-grab side.");
         }
 
-        Side = side;
-        SizeX = DefaultSizeX;
-        SizeY = DefaultSizeY;
-        OffsetX = DefaultOffsetX;
-        OffsetY = DefaultOffsetY;
-        AnchorX = OffsetX + direction * AnchorXFactor * SizeX;
-        AnchorY = OffsetY + AnchorYFactor * SizeY;
+        float floatAnchorX = resolvedOffsetX + direction * AnchorXFactor * resolvedSizeX;
+        double accurateAnchorX =
+            (double)resolvedOffsetX + (double)direction * (double)AnchorXFactor * (double)resolvedSizeX;
+        float floatAnchorY = resolvedOffsetY + AnchorYFactor * resolvedSizeY;
+        double accurateAnchorY = (double)resolvedOffsetY + (double)AnchorYFactor * (double)resolvedSizeY;
+        anchorXOutOfRange = !TryResolveAnchor(floatAnchorX, accurateAnchorX, out float anchorX);
+        anchorYOutOfRange = !TryResolveAnchor(floatAnchorY, accurateAnchorY, out float anchorY);
+        if (anchorXOutOfRange || anchorYOutOfRange)
+        {
+            plan = null;
+            return false;
+        }
+
+        plan = new LedgeGrabSidePlan(
+            side,
+            resolvedSizeX,
+            resolvedSizeY,
+            resolvedOffsetX,
+            resolvedOffsetY,
+            anchorX,
+            anchorY);
+        return true;
     }
 
-    internal LedgeGrabSide Side { get; }
-    internal float SizeX { get; }
-    internal float SizeY { get; }
-    internal float OffsetX { get; }
-    internal float OffsetY { get; }
-    internal float AnchorX { get; }
-    internal float AnchorY { get; }
+    internal static LedgeGrabSidePlan Create(
+        LedgeGrabSide side,
+        float? sizeX,
+        float? sizeY,
+        float? offsetX,
+        float? offsetY)
+    {
+        if (TryCreate(
+                side,
+                sizeX,
+                sizeY,
+                offsetX,
+                offsetY,
+                out LedgeGrabSidePlan? plan,
+                out bool anchorXOutOfRange,
+                out bool anchorYOutOfRange))
+        {
+            return plan!;
+        }
 
-    internal static LedgeGrabSidePlan CreateDefault(LedgeGrabSide side) => new(side);
+        string anchors = anchorXOutOfRange && anchorYOutOfRange
+            ? "anchor_x and anchor_y are"
+            : anchorXOutOfRange
+                ? "anchor_x is"
+                : anchorYOutOfRange
+                    ? "anchor_y is"
+                    : "an anchor is";
+        throw new ArgumentOutOfRangeException(
+            nameof(sizeX),
+            $"The derived {anchors} outside the finite Unity float range.");
+    }
+
+    private static bool TryResolveAnchor(float floatResult, double accurateResult, out float anchor)
+    {
+        if (!float.IsNaN(floatResult) && !float.IsInfinity(floatResult))
+        {
+            anchor = floatResult;
+            return true;
+        }
+        if (double.IsNaN(accurateResult) || double.IsInfinity(accurateResult))
+        {
+            anchor = 0f;
+            return false;
+        }
+
+        float rounded = (float)accurateResult;
+        if (float.IsNaN(rounded) || float.IsInfinity(rounded))
+        {
+            anchor = 0f;
+            return false;
+        }
+        anchor = rounded;
+        return true;
+    }
+
+    internal static LedgeGrabSidePlan CreateDefault(LedgeGrabSide side)
+    {
+        return Create(side, null, null, null, null);
+    }
 
     internal static LedgeGrabSidePlan CreateDefaultLeft()
     {
@@ -82,19 +192,28 @@ internal sealed class LedgeGrabPlan
 
     internal IList<LedgeGrabSidePlan> Sides { get; }
 
+    internal static LedgeGrabPlan Create(IList<LedgeGrabSidePlan> sides)
+    {
+        if (sides == null)
+        {
+            throw new ArgumentNullException(nameof(sides));
+        }
+        return new LedgeGrabPlan(sides);
+    }
+
     internal static LedgeGrabPlan CreateDefaultLeft()
     {
-        return new(new[] { LedgeGrabSidePlan.CreateDefaultLeft() });
+        return Create(new[] { LedgeGrabSidePlan.CreateDefaultLeft() });
     }
 
     internal static LedgeGrabPlan CreateDefaultRight()
     {
-        return new(new[] { LedgeGrabSidePlan.CreateDefaultRight() });
+        return Create(new[] { LedgeGrabSidePlan.CreateDefaultRight() });
     }
 
     internal static LedgeGrabPlan CreateDefaultBoth()
     {
-        return new(new[]
+        return Create(new[]
         {
             LedgeGrabSidePlan.CreateDefaultLeft(),
             LedgeGrabSidePlan.CreateDefaultRight(),

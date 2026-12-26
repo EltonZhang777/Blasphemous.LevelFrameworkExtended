@@ -22,6 +22,24 @@ internal enum LedgeGrabDiagnosticKind
     /// <summary>A valid selector cannot be combined with the platform's effective Fill method.</summary>
     UnsupportedFillCombination,
 
+    /// <summary>A recognized grab-geometry key supplied no value.</summary>
+    EmptyGeometryValue,
+
+    /// <summary>A recognized grab-geometry key was declared more than once.</summary>
+    DuplicateGeometryKey,
+
+    /// <summary>A recognized grab-geometry value is unparseable, non-finite or a non-positive size.</summary>
+    InvalidGeometryValue,
+
+    /// <summary>The automatic anchor derived from recognized geometry is not a finite float.</summary>
+    DerivedAnchorOutOfRange,
+
+    /// <summary>Recognized grab geometry was supplied without any selector.</summary>
+    GeometryWithoutSelector,
+
+    /// <summary>Recognized grab geometry targets a side that the selector does not enable.</summary>
+    GeometryForUnselectedSide,
+
     /// <summary>Creating, binding or committing the native grab resources failed.</summary>
     InstallFailed,
 
@@ -130,6 +148,77 @@ internal sealed class LedgeGrabDiagnostic
             key,
             rawRow,
             $"properties[{index}]: ledge-grab cannot be combined with the effective platform configuration object_method=fill; conflicting Fill configuration '{key} = {value}' was kept, and no ledge grab was installed.");
+    }
+
+    internal static LedgeGrabDiagnostic EmptyGeometryValue(int index, string key, string rawRow)
+    {
+        return ConfigurationError(
+            LedgeGrabDiagnosticKind.EmptyGeometryValue,
+            index,
+            key,
+            rawRow,
+            $"properties[{index}]: the ledge-grab geometry key '{key}' has an empty value, so no ledge grab was installed.");
+    }
+
+    internal static LedgeGrabDiagnostic DuplicateGeometryKey(int index, string key, string rawRow)
+    {
+        return ConfigurationError(
+            LedgeGrabDiagnosticKind.DuplicateGeometryKey,
+            index,
+            key,
+            rawRow,
+            $"properties[{index}]: the ledge-grab geometry key '{key}' was declared more than once, so no ledge grab was installed.");
+    }
+
+    internal static LedgeGrabDiagnostic InvalidGeometryValue(
+        int index,
+        string key,
+        string value,
+        string requirement,
+        string rawRow)
+    {
+        return ConfigurationError(
+            LedgeGrabDiagnosticKind.InvalidGeometryValue,
+            index,
+            key,
+            rawRow,
+            $"properties[{index}]: the ledge-grab geometry key '{key}' has invalid value '{value}'; it must be {requirement}, so no ledge grab was installed.");
+    }
+
+    internal static LedgeGrabDiagnostic GeometryWithoutSelector(int index, string key, string rawRow)
+    {
+        return ConfigurationError(
+            LedgeGrabDiagnosticKind.GeometryWithoutSelector,
+            index,
+            key,
+            rawRow,
+            $"properties[{index}]: the ledge-grab geometry key '{key}' was supplied without a 'ledge_grab' selector, so no ledge grab was installed.");
+    }
+
+    internal static LedgeGrabDiagnostic GeometryForUnselectedSide(int index, string key, string rawRow)
+    {
+        return ConfigurationError(
+            LedgeGrabDiagnosticKind.GeometryForUnselectedSide,
+            index,
+            key,
+            rawRow,
+            $"properties[{index}]: the ledge-grab geometry key '{key}' targets a side that the selector does not enable, so no ledge grab was installed.");
+    }
+
+    internal static LedgeGrabDiagnostic DerivedAnchorOutOfRange(
+        int index,
+        string key,
+        string rawRow,
+        LedgeGrabSide side,
+        string axis)
+    {
+        string sideName = side == LedgeGrabSide.Left ? "left" : "right";
+        return ConfigurationError(
+            LedgeGrabDiagnosticKind.DerivedAnchorOutOfRange,
+            index,
+            key,
+            rawRow,
+            $"properties[{index}]: the ledge-grab geometry key '{key}' on the {sideName} side produces an automatic anchor_{axis} outside the finite float range, so no ledge grab was installed.");
     }
 
     internal static LedgeGrabDiagnostic InstallFailure(

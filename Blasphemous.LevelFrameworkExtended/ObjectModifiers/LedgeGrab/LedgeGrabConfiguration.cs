@@ -2,6 +2,7 @@
 using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Properties;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers.LedgeGrab;
 
@@ -61,10 +62,11 @@ internal sealed class LedgeGrabDecision
 
 /// <summary>
 /// Selector validation and partitioning. The selector accepts <c>left</c>, <c>right</c> or
-/// <c>both</c>, with ASCII case folding for the key and value. A valid selector is rejected when
-/// the existing FillableProperties binder gives the platform configuration an effective Fill
-/// method. Geometry overrides and anchor overrides are outside this slice; those rows stay
-/// unknown to the grab consumer.
+/// <c>both</c>, with ASCII case folding for the key and value. Recognized per-side geometry rows
+/// are parsed here and partitioned away from the original platform binder. A valid selector,
+/// with or without geometry overrides, is rejected when the existing FillableProperties binder
+/// gives the remaining platform configuration an effective Fill method. Explicit anchor
+/// overrides are outside this slice; those rows stay unknown to the grab consumer.
 /// </summary>
 internal static class LedgeGrabConfiguration
 {
@@ -81,14 +83,28 @@ internal static class LedgeGrabConfiguration
             throw new ArgumentNullException(nameof(parsed));
         }
 
-        List<LedgeGrabDiagnostic> issues = [];
-        List<PropertiesEntry> platformEntries = new(parsed.Entries.Count);
         PropertiesEntry? selector = null;
         foreach (PropertiesEntry entry in parsed.Entries)
         {
             if (IsSelectorName(entry.Name))
             {
                 selector ??= entry;
+                break;
+            }
+        }
+
+        List<LedgeGrabDiagnostic> issues = [];
+        List<PropertiesEntry> platformEntries = new(parsed.Entries.Count);
+        List<GeometryEntry> geometryEntries = [];
+        foreach (PropertiesEntry entry in parsed.Entries)
+        {
+            if (IsSelectorName(entry.Name))
+            {
+                continue;
+            }
+            if (TryParseGeometryKey(entry.Name, out LedgeGrabSide side, out GeometryComponent component))
+            {
+                geometryEntries.Add(new GeometryEntry(entry, side, component));
             }
             else
             {
@@ -99,6 +115,25 @@ internal static class LedgeGrabConfiguration
         bool validSelection = selector != null && IsSupportedValue(selector.Value);
         foreach (PropertiesDiagnostic diagnostic in parsed.Diagnostics)
         {
+            if (IsGeometryKey(diagnostic.Name))
+            {
+                switch (diagnostic.Kind)
+                {
+                    case PropertiesDiagnosticKind.EmptyValue:
+                        issues.Add(LedgeGrabDiagnostic.EmptyGeometryValue(
+                            diagnostic.Index,
+                            diagnostic.Name!,
+                            RawAt(raw, diagnostic.Index)));
+                        break;
+                    case PropertiesDiagnosticKind.DuplicateName:
+                        issues.Add(LedgeGrabDiagnostic.DuplicateGeometryKey(
+                            diagnostic.Index,
+                            diagnostic.Name!,
+                            RawAt(raw, diagnostic.Index)));
+                        break;
+                }
+                continue;
+            }
             if (!ClaimsDiagnostic(diagnostic, validSelection, raw))
             {
                 continue;
@@ -137,12 +172,58 @@ internal static class LedgeGrabConfiguration
                 RawAt(raw, selector.Index)));
         }
 
-        // The original parser runs once. Disabled input reuses its result; enabled or rejected
-        // input removes only the already-parsed selector entries and keeps every other entry in
-        // order, with the same diagnostic objects and original row indexes.
-        PropertiesParseResult platformProperties = selector == null
+        SideGeometry left = new();
+        SideGeometry right = new();
+        if (validSelection)
+        {
+            foreach (GeometryEntry geometryEntry in geometryEntries)
+            {
+                PropertiesEntry entry = geometryEntry.Entry;
+                if (!IsSideSelected(selector!.Value, geometryEntry.Side))
+                {
+                    issues.Add(LedgeGrabDiagnostic.GeometryForUnselectedSide(
+                        entry.Index,
+                        entry.Name,
+                        RawAt(raw, entry.Index)));
+                    continue;
+                }
+                bool isSize = IsSizeComponent(geometryEntry.Component);
+                if (!TryParseGeometryValue(entry.Value, out float value) || (isSize && value <= 0f))
+                {
+                    issues.Add(LedgeGrabDiagnostic.InvalidGeometryValue(
+                        entry.Index,
+                        entry.Name,
+                        entry.Value,
+                        isSize ? "a finite number greater than zero" : "a finite number",
+                        RawAt(raw, entry.Index)));
+                    continue;
+                }
+                (geometryEntry.Side == LedgeGrabSide.Left ? left : right)
+                    .Set(geometryEntry.Component, value, entry);
+            }
+        }
+        else if (selector == null)
+        {
+            foreach (GeometryEntry geometryEntry in geometryEntries)
+            {
+                issues.Add(LedgeGrabDiagnostic.GeometryWithoutSelector(
+                    geometryEntry.Entry.Index,
+                    geometryEntry.Entry.Name,
+                    RawAt(raw, geometryEntry.Entry.Index)));
+            }
+        }
+
+        // The original parser runs once. Input without selector or recognized geometry entries
+        // reuses its result; otherwise only those entries are removed and every other entry keeps
+        // its order, value, original row index and diagnostic objects.
+        PropertiesParseResult platformProperties = selector == null && geometryEntries.Count == 0
             ? parsed
             : new PropertiesParseResult(platformEntries, parsed.Diagnostics);
+        LedgeGrabPlan? plan = null;
+        if (validSelection && issues.Count == 0)
+        {
+            plan = CreatePlan(raw, selector!.Value, left, right, issues);
+        }
         if (issues.Count > 0)
         {
             return LedgeGrabDecision.Rejected(platformProperties, issues);
@@ -161,11 +242,17 @@ internal static class LedgeGrabConfiguration
                 RawAt(raw, method.Index)));
             return LedgeGrabDecision.Rejected(platformProperties, issues);
         }
-        return LedgeGrabDecision.Planned(platformProperties, CreateDefaultPlan(selector!.Value));
+        if (plan == null)
+        {
+            throw new InvalidOperationException("A valid selection without issues must produce a ledge-grab plan.");
+        }
+        return LedgeGrabDecision.Planned(platformProperties, plan);
     }
 
     /// <summary>Checks a property name against the reserved selector with ASCII-only folding.</summary>
     internal static bool IsSelectorName(string? name) => AsciiEquals(name, Selector);
+
+    private static bool IsGeometryKey(string? name) => TryParseGeometryKey(name, out _, out _);
 
     /// <summary>
     /// Checks whether this consumer takes ownership of one shared diagnostic. Only diagnostics
@@ -191,6 +278,11 @@ internal static class LedgeGrabConfiguration
         string?[]? raw)
     {
         if (IsSelectorName(diagnostic.Name))
+        {
+            return diagnostic.Kind == PropertiesDiagnosticKind.EmptyValue
+                || diagnostic.Kind == PropertiesDiagnosticKind.DuplicateName;
+        }
+        if (IsGeometryKey(diagnostic.Name))
         {
             return diagnostic.Kind == PropertiesDiagnosticKind.EmptyValue
                 || diagnostic.Kind == PropertiesDiagnosticKind.DuplicateName;
@@ -256,21 +348,167 @@ internal static class LedgeGrabConfiguration
             || AsciiEquals(value, "both");
     }
 
-    private static LedgeGrabPlan CreateDefaultPlan(string? value)
+    private static LedgeGrabPlan? CreatePlan(
+        string?[]? raw,
+        string? value,
+        SideGeometry left,
+        SideGeometry right,
+        List<LedgeGrabDiagnostic> issues)
     {
-        if (AsciiEquals(value, "left"))
+        bool selectLeft = AsciiEquals(value, "left") || AsciiEquals(value, "both");
+        bool selectRight = AsciiEquals(value, "right") || AsciiEquals(value, "both");
+        if (!selectLeft && !selectRight)
         {
-            return LedgeGrabPlan.CreateDefaultLeft();
+            throw new ArgumentOutOfRangeException(nameof(value), value, "Unsupported ledge-grab selector value.");
         }
-        if (AsciiEquals(value, "right"))
+
+        List<LedgeGrabSidePlan> sides = new(2);
+        bool anchorsRepresentable = true;
+        if (selectLeft)
         {
-            return LedgeGrabPlan.CreateDefaultRight();
+            if (TryCreateSidePlan(raw, LedgeGrabSide.Left, left, issues, out LedgeGrabSidePlan? leftPlan))
+            {
+                sides.Add(leftPlan!);
+            }
+            else
+            {
+                anchorsRepresentable = false;
+            }
         }
-        if (AsciiEquals(value, "both"))
+        if (selectRight)
         {
-            return LedgeGrabPlan.CreateDefaultBoth();
+            if (TryCreateSidePlan(raw, LedgeGrabSide.Right, right, issues, out LedgeGrabSidePlan? rightPlan))
+            {
+                sides.Add(rightPlan!);
+            }
+            else
+            {
+                anchorsRepresentable = false;
+            }
         }
-        throw new ArgumentOutOfRangeException(nameof(value), value, "Unsupported ledge-grab selector value.");
+        return anchorsRepresentable ? LedgeGrabPlan.Create(sides) : null;
+    }
+
+    private static bool TryCreateSidePlan(
+        string?[]? raw,
+        LedgeGrabSide side,
+        SideGeometry geometry,
+        List<LedgeGrabDiagnostic> issues,
+        out LedgeGrabSidePlan? plan)
+    {
+        if (LedgeGrabSidePlan.TryCreate(
+            side,
+            geometry.SizeX,
+            geometry.SizeY,
+            geometry.OffsetX,
+            geometry.OffsetY,
+            out plan,
+            out bool anchorXOutOfRange,
+            out bool anchorYOutOfRange))
+        {
+            return true;
+        }
+
+        if (anchorXOutOfRange)
+        {
+            AddDerivedAnchorIssue(raw, side, "x", geometry.SizeXSource ?? geometry.OffsetXSource, issues);
+        }
+        if (anchorYOutOfRange)
+        {
+            AddDerivedAnchorIssue(raw, side, "y", geometry.SizeYSource ?? geometry.OffsetYSource, issues);
+        }
+        return false;
+    }
+
+    private static void AddDerivedAnchorIssue(
+        string?[]? raw,
+        LedgeGrabSide side,
+        string axis,
+        PropertiesEntry? source,
+        List<LedgeGrabDiagnostic> issues)
+    {
+        if (source == null)
+        {
+            throw new InvalidOperationException("A derived default anchor cannot be outside the finite float range.");
+        }
+        issues.Add(LedgeGrabDiagnostic.DerivedAnchorOutOfRange(
+            source.Index,
+            source.Name,
+            RawAt(raw, source.Index),
+            side,
+            axis));
+    }
+
+    private static bool IsSideSelected(string? selection, LedgeGrabSide side)
+    {
+        return AsciiEquals(selection, "both")
+            || (side == LedgeGrabSide.Left && AsciiEquals(selection, "left"))
+            || (side == LedgeGrabSide.Right && AsciiEquals(selection, "right"));
+    }
+
+    private static bool TryParseGeometryKey(
+        string? name,
+        out LedgeGrabSide side,
+        out GeometryComponent component)
+    {
+        side = LedgeGrabSide.Left;
+        component = GeometryComponent.SizeX;
+        if (name == null)
+        {
+            return false;
+        }
+
+        string suffix;
+        if (AsciiStartsWith(name, "ledge_grab_left_"))
+        {
+            side = LedgeGrabSide.Left;
+            suffix = name.Substring("ledge_grab_left_".Length);
+        }
+        else if (AsciiStartsWith(name, "ledge_grab_right_"))
+        {
+            side = LedgeGrabSide.Right;
+            suffix = name.Substring("ledge_grab_right_".Length);
+        }
+        else
+        {
+            return false;
+        }
+
+        if (AsciiEquals(suffix, "size_x"))
+        {
+            component = GeometryComponent.SizeX;
+            return true;
+        }
+        if (AsciiEquals(suffix, "size_y"))
+        {
+            component = GeometryComponent.SizeY;
+            return true;
+        }
+        if (AsciiEquals(suffix, "offset_x"))
+        {
+            component = GeometryComponent.OffsetX;
+            return true;
+        }
+        if (AsciiEquals(suffix, "offset_y"))
+        {
+            component = GeometryComponent.OffsetY;
+            return true;
+        }
+        return false;
+    }
+
+    private static bool TryParseGeometryValue(string? value, out float result)
+    {
+        if (!float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out result))
+        {
+            return false;
+        }
+        return !float.IsNaN(result) && !float.IsInfinity(result);
+    }
+
+    private static bool IsSizeComponent(GeometryComponent component)
+    {
+        return component == GeometryComponent.SizeX || component == GeometryComponent.SizeY;
     }
 
     private static string RawAt(string?[]? raw, int index)
@@ -337,5 +575,67 @@ internal static class LedgeGrabConfiguration
     private static char LowerAscii(char value)
     {
         return value >= 'A' && value <= 'Z' ? (char)(value + ('a' - 'A')) : value;
+    }
+
+    private enum GeometryComponent
+    {
+        SizeX,
+        SizeY,
+        OffsetX,
+        OffsetY,
+    }
+
+    private sealed class GeometryEntry
+    {
+        internal GeometryEntry(PropertiesEntry entry, LedgeGrabSide side, GeometryComponent component)
+        {
+            Entry = entry;
+            Side = side;
+            Component = component;
+        }
+
+        internal PropertiesEntry Entry { get; }
+        internal LedgeGrabSide Side { get; }
+        internal GeometryComponent Component { get; }
+    }
+
+    private sealed class SideGeometry
+    {
+        internal float? SizeX { get; private set; }
+        internal float? SizeY { get; private set; }
+        internal float? OffsetX { get; private set; }
+        internal float? OffsetY { get; private set; }
+        internal PropertiesEntry? SizeXSource { get; private set; }
+        internal PropertiesEntry? SizeYSource { get; private set; }
+        internal PropertiesEntry? OffsetXSource { get; private set; }
+        internal PropertiesEntry? OffsetYSource { get; private set; }
+
+        internal void Set(GeometryComponent component, float value, PropertiesEntry source)
+        {
+            switch (component)
+            {
+                case GeometryComponent.SizeX:
+                    SizeX = value;
+                    SizeXSource = source;
+                    break;
+                case GeometryComponent.SizeY:
+                    SizeY = value;
+                    SizeYSource = source;
+                    break;
+                case GeometryComponent.OffsetX:
+                    OffsetX = value;
+                    OffsetXSource = source;
+                    break;
+                case GeometryComponent.OffsetY:
+                    OffsetY = value;
+                    OffsetYSource = source;
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(
+                        nameof(component),
+                        component,
+                        "Unsupported ledge-grab geometry component.");
+            }
+        }
     }
 }
