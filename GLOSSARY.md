@@ -27,3 +27,13 @@ This context describes the additional level objects and editing behavior provide
 **Motion-gated platform**: A moving platform that is permitted to move only while a named flag is true; while the flag is false it holds its current position and resumes from that point.
 
 **Static moving platform**: A moving platform whose movement component is never initialised, so it stays where it is placed. It is a placement device, not a paused platform.
+
+## 抓边与挂点
+
+**抓边**：玩家在悬空下落时抓住平台边缘、挂住并上爬的原生交互；它不是 `climbableWall` 提供的可爬墙能力。
+
+**抓边侧**：平台实例上可独立启用的左侧或右侧抓边，对应原生侧别与允许的玩家朝向，不由检测框或挂点的坐标正负决定。
+
+**抓边检测框**：某个抓边侧的触发检测区域；玩家的抓取探测命中它才进入原生抓取，其顶部边界同时决定原生上爬终点。它不是平台的实心站立碰撞。
+
+**抓边挂点**：玩家抓住某侧后实际挂住的位置，独立于检测框；可显式指定，也可在省略坐标轴时按规则计算。
