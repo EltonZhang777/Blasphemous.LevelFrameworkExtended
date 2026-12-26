@@ -26,11 +26,16 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Blasphemous.LevelFrameworkExtended\Blasphemous.LevelFrameworkExtended.csproj" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
   </ItemGroup>
 
   <ItemGroup>
     <None Include="..\test\properties-contract-d08z01s01\D08Z01S01.json"
           Link="fixtures\D08Z01S01.json"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\test\ledge-grab-fixtures\**\*.json"
+          Link="fixtures\ledge-grab\%(RecursiveDir)%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

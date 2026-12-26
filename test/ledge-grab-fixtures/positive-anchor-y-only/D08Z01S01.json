@@ -1,0 +1,24 @@
+{
+  "additions": [
+    {
+      "type": "platform-solid-brotherhood-1",
+      "id": "lg-anchor-y-only",
+      "position": {
+        "x": -100.0,
+        "y": 13.0,
+        "z": 0
+      },
+      "properties": [
+        "ledge_grab = both",
+        "ledge_grab_left_size_x = 2",
+        "ledge_grab_left_offset_x = 0.5",
+        "ledge_grab_left_anchor_y = 1.25",
+        "ledge_grab_right_size_x = 4",
+        "ledge_grab_right_offset_x = -0.5",
+        "ledge_grab_right_anchor_y = -3"
+      ]
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}

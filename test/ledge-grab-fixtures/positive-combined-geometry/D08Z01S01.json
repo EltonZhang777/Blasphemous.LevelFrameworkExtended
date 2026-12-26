@@ -1,0 +1,26 @@
+{
+  "additions": [
+    {
+      "type": "platform-solid-brotherhood-1",
+      "id": "lg-combined-geometry",
+      "position": {
+        "x": -100.0,
+        "y": 13.0,
+        "z": 0
+      },
+      "properties": [
+        "ledge_grab = both",
+        "ledge_grab_left_size_x = 2",
+        "ledge_grab_left_size_y = 4",
+        "ledge_grab_left_offset_x = 1",
+        "ledge_grab_left_offset_y = -2",
+        "ledge_grab_right_size_x = 4",
+        "ledge_grab_right_size_y = 2",
+        "ledge_grab_right_offset_x = -3",
+        "ledge_grab_right_offset_y = 1.5"
+      ]
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}

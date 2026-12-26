@@ -1,0 +1,33 @@
+{
+  "additions": [
+    {
+      "type": "platform-solid-santos",
+      "id": "lg-geometry-without-selector",
+      "position": {
+        "x": -100.0,
+        "y": 13.0,
+        "z": 0
+      },
+      "properties": [
+        "ledge_grab_left_size_x = 2",
+        "object_method = single"
+      ]
+    },
+    {
+      "type": "platform-solid-santos",
+      "id": "lg-anchor-without-selector",
+      "position": {
+        "x": -90.0,
+        "y": 13.0,
+        "z": 0
+      },
+      "properties": [
+        "object_method = single",
+        "ledge_grab_right_anchor_x = -1.5",
+        "x_boundary = outer"
+      ]
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}

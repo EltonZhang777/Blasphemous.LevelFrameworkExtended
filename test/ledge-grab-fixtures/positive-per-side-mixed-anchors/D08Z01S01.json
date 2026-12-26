@@ -1,0 +1,24 @@
+{
+  "additions": [
+    {
+      "type": "platform-solid-santos",
+      "id": "lg-per-side-mixed-anchors",
+      "position": {
+        "x": -100.0,
+        "y": 13.0,
+        "z": 0
+      },
+      "properties": [
+        "ledge_grab = both",
+        "ledge_grab_left_size_x = 2",
+        "ledge_grab_left_offset_x = 1",
+        "ledge_grab_left_anchor_y = 7.5",
+        "ledge_grab_right_size_y = 4",
+        "ledge_grab_right_offset_y = -2",
+        "ledge_grab_right_anchor_x = -6.25"
+      ]
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}

@@ -1,0 +1,42 @@
+{
+  "additions": [
+    {
+      "type": "platform-solid-santos",
+      "id": "lg-default-left",
+      "position": {
+        "x": -100.0,
+        "y": 13.0,
+        "z": 0
+      },
+      "properties": [
+        "ledge_grab = left"
+      ]
+    },
+    {
+      "type": "platform-solid-santos",
+      "id": "lg-default-right",
+      "position": {
+        "x": -90.0,
+        "y": 13.0,
+        "z": 0
+      },
+      "properties": [
+        "ledge_grab = right"
+      ]
+    },
+    {
+      "type": "platform-solid-santos",
+      "id": "lg-default-both",
+      "position": {
+        "x": -80.0,
+        "y": 13.0,
+        "z": 0
+      },
+      "properties": [
+        "ledge_grab = both"
+      ]
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}

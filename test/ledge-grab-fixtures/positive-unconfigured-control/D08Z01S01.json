@@ -1,0 +1,18 @@
+{
+  "additions": [
+    {
+      "type": "platform-solid-brotherhood-1",
+      "id": "lg-unconfigured-control",
+      "position": {
+        "x": -100.0,
+        "y": 13.0,
+        "z": 0
+      },
+      "properties": [
+        "x_boundary = outer"
+      ]
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}

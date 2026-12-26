@@ -1,0 +1,19 @@
+{
+  "additions": [
+    {
+      "type": "platform-solid-brotherhood-1",
+      "id": "lg-unrelated-malformed-row",
+      "position": {
+        "x": -100.0,
+        "y": 13.0,
+        "z": 0
+      },
+      "properties": [
+        "ledge_grab = left",
+        "unrelated malformed row"
+      ]
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}

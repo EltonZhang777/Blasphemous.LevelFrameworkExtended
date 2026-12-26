@@ -1,0 +1,58 @@
+{
+  "additions": [
+    {
+      "type": "platform-solid-brotherhood-1",
+      "id": "lg-number-text",
+      "position": {
+        "x": -100.0,
+        "y": 13.0,
+        "z": 0
+      },
+      "properties": [
+        "ledge_grab = left",
+        "ledge_grab_left_size_x = not-a-number"
+      ]
+    },
+    {
+      "type": "platform-solid-brotherhood-1",
+      "id": "lg-number-zero-size",
+      "position": {
+        "x": -92.0,
+        "y": 13.0,
+        "z": 0
+      },
+      "properties": [
+        "ledge_grab = right",
+        "ledge_grab_right_size_y = 0"
+      ]
+    },
+    {
+      "type": "platform-solid-brotherhood-1",
+      "id": "lg-number-offset-nan",
+      "position": {
+        "x": -84.0,
+        "y": 13.0,
+        "z": 0
+      },
+      "properties": [
+        "ledge_grab = left",
+        "ledge_grab_left_offset_y = NaN"
+      ]
+    },
+    {
+      "type": "platform-solid-brotherhood-1",
+      "id": "lg-number-anchor-infinity",
+      "position": {
+        "x": -76.0,
+        "y": 13.0,
+        "z": 0
+      },
+      "properties": [
+        "ledge_grab = right",
+        "ledge_grab_right_anchor_x = Infinity"
+      ]
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}

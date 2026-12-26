@@ -1,0 +1,39 @@
+{
+  "additions": [
+    {
+      "type": "platform-droppable-brotherhood",
+      "id": "lg-swapped-right-wide",
+      "position": {
+        "x": -100.0,
+        "y": 13.0,
+        "z": 0
+      },
+      "properties": [
+        "ledge_grab = right",
+        "ledge_grab_right_size_x = 4",
+        "ledge_grab_right_size_y = 2",
+        "ledge_grab_right_offset_x = 0.5",
+        "ledge_grab_right_offset_y = 1.5",
+        "ledge_grab_right_anchor_x = -3.5"
+      ]
+    },
+    {
+      "type": "platform-droppable-brotherhood",
+      "id": "lg-swapped-left-tall",
+      "position": {
+        "x": -90.0,
+        "y": 13.0,
+        "z": 0
+      },
+      "properties": [
+        "ledge_grab = left",
+        "ledge_grab_left_size_x = 2",
+        "ledge_grab_left_size_y = 4",
+        "ledge_grab_left_offset_x = -1",
+        "ledge_grab_left_offset_y = -2"
+      ]
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}

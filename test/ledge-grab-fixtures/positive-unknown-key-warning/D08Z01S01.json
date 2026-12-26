@@ -1,0 +1,19 @@
+{
+  "additions": [
+    {
+      "type": "platform-solid-brotherhood-1",
+      "id": "lg-unknown-key-warning",
+      "position": {
+        "x": -100.0,
+        "y": 13.0,
+        "z": 0
+      },
+      "properties": [
+        "ledge_grab = left",
+        "ledge_grab_typo = 2"
+      ]
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}

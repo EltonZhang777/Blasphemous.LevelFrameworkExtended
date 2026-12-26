@@ -1,0 +1,15 @@
+{
+  "additions": [
+    {
+      "type": "platform-droppable-peaks",
+      "id": "lg-out-of-support",
+      "position": {
+        "x": -100.0,
+        "y": 13.0,
+        "z": 0
+      }
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}

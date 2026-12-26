@@ -1,0 +1,30 @@
+{
+  "additions": [
+    {
+      "type": "platform-solid-santos",
+      "id": "lg-both-anchors-explicit",
+      "position": {
+        "x": -100.0,
+        "y": 13.0,
+        "z": 0
+      },
+      "properties": [
+        "ledge_grab = both",
+        "ledge_grab_left_size_x = 3",
+        "ledge_grab_left_size_y = 2",
+        "ledge_grab_left_offset_x = 1",
+        "ledge_grab_left_offset_y = -1.5",
+        "ledge_grab_left_anchor_x = -1.25",
+        "ledge_grab_left_anchor_y = 4.5",
+        "ledge_grab_right_size_x = 2",
+        "ledge_grab_right_size_y = 5",
+        "ledge_grab_right_offset_x = -1",
+        "ledge_grab_right_offset_y = -2",
+        "ledge_grab_right_anchor_x = 3.25",
+        "ledge_grab_right_anchor_y = -6.5"
+      ]
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}

@@ -1,0 +1,22 @@
+{
+  "additions": [
+    {
+      "type": "platform-solid-brotherhood-1",
+      "id": "lg-size-only",
+      "position": {
+        "x": -100.0,
+        "y": 13.0,
+        "z": 0
+      },
+      "properties": [
+        "ledge_grab = both",
+        "ledge_grab_left_size_x = 4",
+        "ledge_grab_left_size_y = 2",
+        "ledge_grab_right_size_x = 2",
+        "ledge_grab_right_size_y = 3"
+      ]
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}

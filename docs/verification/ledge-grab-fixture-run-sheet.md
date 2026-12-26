@@ -1,0 +1,254 @@
+# Ledge-grab 夹具实机人工运行表
+
+适用范围：#227 为可配置抓边（ledge grab）准备的 LevelEdit 夹具，在用户批准的真实游戏中逐项观察。自动测试只读取并解析这些文件，再调用生产配置与决定逻辑；它们不启动游戏，也不证明原生抓边、吸附、悬挂、探测或攀爬在实机中工作。
+
+**本页是尚未执行的空白运行表，全部项目均未确认、未执行、未判定。** 项目中的坐标、平台类型和属性来自受版本控制的夹具；场景、可达立足点、具体操作与全部观察阈值只是待用户确认的候选，不是已经约定的实机步骤。执行前由用户逐项确认或改写候选；执行者只把真实看到的现象、录屏和原始日志写入记录，不以本页、静态公式或离线 `Planned` 结果代替。探索项没有“必须成功”的通过门槛。
+
+## 运行前提
+
+- 夹具只属于测试项目：[夹具根目录](../../test/ledge-grab-fixtures/)。每个场景夹具是一个完整的候选 LevelEdit 文档，内部含合法的 `additions`、`modifications`、`deletions` 结构；需要观察的目标在 `additions`。自动测试已证明发布、`publish` 与 zip 包装不包含这些夹具，且仓库没有为测试启用永久部署 opt-in。人工执行时只把双方确认过的测试夹具交给获批的测试 profile，不把夹具或测试输出复制进发布包，不修改任何真实 profile。
+- 先取得当次启动、测试 profile 与场景的明确批准，记录构建来源、插件 hash、session 与使用的夹具 hash。本工单没有改生产代码；运行所需插件、原始资源与测试世界由协调者/用户另行提供并确认。
+- 候选受控场景为 `D08Z01S01`（取自夹具文件名，也是下列参考坐标的候选场景坐标系）。**场景是否可加载、所用受控场景是否为 `D08Z01S01`、每件目标能否实际到达或观察，均待用户确认。** 若用户指定别的场景或需要把夹具改名，先记录新文件与原夹具的映射并请协调者评审，不能把改过的文件当作同一夹具的实测结果。不要把这里写的 `position` 当作已证实的可达点；必要时由用户在受控测试世界安排立足点、镜头或传送方式并注明。
+- 每次启动后从全新、隔离的测试存档槽开始一个项目，记作 **S0**。S0 指已获准的测试 profile、冷启动、选择新的/已知干净的测试槽、进入该受控场景并由用户确认的可站立起点；不写真实存档。每项默认从 S0 重新载入，不沿用上一项的角色、抓边状态或场景内残留。若用户要求同一启动内连续观察，逐项注明实际起点与已存在的残影。
+
+### 候选操作词汇与待确认边界
+
+以下只是执行前要由用户确认、必要时改写的操作候选。键鼠/手柄键位、角色能否从哪条路线到达、是否需要调试定位、要尝试几次、按多久、在哪个距离算作边界，这里都没有被用户确认，也没有预设数值。
+
+- **站立与可用（S）**：在获批的可达路线上到达目标平台顶面，先站立，不改抓边设置；再按用户确认的原版移动/跳跃/下落方式检查原平台基本功能。能够站立、移动或正常使用原始功能不等同于任一抓边侧可用。对单向平台，原版的站立/下穿行为也需如实记录，不能把原版可下穿误记为失效。
+- **逐侧触边（A-left / A-right）**：只针对一个平台对象的一个*平台根节点本地 x 轴侧*。先回稳到平台顶面，面向该侧，持续朝该侧走出边缘；随后重新回稳，从该侧外侧、按用户确认的原版接近方式再试一次。每次只试一侧，观察是否出现原版抓边与悬挂；未出现时记录实际结果是坠落、落地还是其他，不把“没抓边”直接写成“无残留”。本地左右在带旋转或缩放项里不等于屏幕左右，这些项的朝向解释也待用户确认。
+- **探测边界（D-side）**：只用于 size/offset 项。用户先确认可重复的站位方法、接近方向、步长或档位、每档重复次数、安全复位及比较基准；再从远离侧逐渐接近，再从平台附近逐渐远离，记录首次/最后一次可触发的位置。**没有一个距离阈值在此被预先指定或视为通过线。**
+- **挂起与爬上顶（C-side）**：只对已在画面中看到抓边/悬挂的侧尝试。抓边成立后按用户确认的操作让角色完成原版攀上平台顶部的动作，必要时逐帧录屏；比较角色最终脚底/站位与原先抓边碰撞盒顶面的相对高度，并记录是否站稳。比较基准、像素/坐标读数方法与允许误差由用户在观察前确认；未抓上就记录“未进入可观察的悬挂/攀爬状态”，不能从配置值推算成已爬上。移动、旋转、非等比缩放项不要求做 C 的保证性比较。
+
+## 证据边界与统一回传格式
+
+- **启动证据**：某次获批启动的 BepInEx/插件日志，从启动前到场景加载完成及观察结束；按对象 id 筛出全部行，同时保留上下文与完整原始日志。版本 hash、实际夹具、场景和 S0 也属于启动元数据。它至多证明哪些诊断被打印/未打印，**不证明抓边已安装、原生行为可用或某侧没有残留**；没有错误行也可能是安装失败没有日志，必须结合玩家观察。日志出现离线矩阵未预期的错误时逐字回报，不能删行或记为通过。
+- **玩家观察证据**：每对象、每侧分别标注 S、A、D、C 是否实际执行，附连续录屏（或足以看出起始站立、触边瞬间、吸附/悬挂、最终落点的截图序列）与时间点。可见的“无残留”指该侧没有出现抓边、悬挂或攀爬行为；玩家肉眼不能证明内部对象/组件一定不存在，内部无调用由离线测试的替身记录另行证明，二者不可互相冒充。
+- **统一回传**：项目编号与夹具相对路径；目标 id/type；实际场景、启动 session、存档槽、起点/可达点；候选动作最终被用户改成什么；每目标每侧的可见结果；完整日志文件名及 id 筛出原文；录屏/截图编号；任何异常或无法执行项写“未执行/无法观察”及原因。判定表只登记真实执行状态，不预填“通过”。
+
+## 运行项目
+
+以下 22 项全部为**未执行**；每项的目标、起始、动作和预期均须先由用户确认场景与可达性、实际操作与阈值。
+
+### 1. P01 未配置的支持平台对照（`positive-unconfigured-control`）
+
+- 夹具：[positive-unconfigured-control](../../test/ledge-grab-fixtures/positive-unconfigured-control/D08Z01S01.json)。
+- 目标：`platform-solid-brotherhood-1`，id `lg-unconfigured-control`，夹具候选位置 `(-100, 13, 0)`；仅有原平台属性 `x_boundary = outer`，没有 ledge-grab 选择器或调优键。
+- 起始：候选场景 `D08Z01S01` 的 S0；实际场景、可达顶面与站位待确认。
+- 动作（待确认）：先做 S；再分别做 A-left、A-right，各侧只在对应边操作并回稳后重试；不修改夹具或追加属性。
+- 预期可见结果（待实机核实）：这是未配置对照，不是抓边正例。平台按原版及原平台属性出现、可站立/使用，原属性不被剥离；左、右两侧均不应出现抓边、悬挂或攀爬。离线配置结果为 `Disabled`、无计划、无抓边调优诊断；预期该 id 没有抓边警告/错误，不能据此声称已安装任何东西。
+- 回传证据：S 与两侧 A 的分侧录屏/截图和实际行为；启动日志中该 id 的全部行（离线预期 0 行；若原平台自己打印普通行也原文回报并分清来源）；与同场景未经夹具基线外观/站立的对照说明（若用户提供了基线）。
+
+### 2. P02 注册但不在支持名单的未修改平台对照（`positive-out-of-support`）
+
+- 夹具：[positive-out-of-support](../../test/ledge-grab-fixtures/positive-out-of-support/D08Z01S01.json)。
+- 目标：`platform-droppable-peaks`，id `lg-out-of-support`，夹具候选位置 `(-100, 13, 0)`；没有属性。它是真实已注册类型，但不在抓边 allowlist 中，仍由原 `NoModifier` 路径处理。
+- 起始：候选场景 `D08Z01S01` 的 S0；实际场景、可达点与该平台原始单向行为待确认。
+- 动作（待确认）：先做 S，并按用户确认的方法验证其原有平台功能；再从左右两侧各做一次 A-left、A-right，观察是否出现任何抓边。
+- 预期可见结果（待实机核实）：该对象保持注册时的原始外观、站立/下落/下穿（以实际原版表现为准），不因本功能获得抓边；左右均不应吸附或悬挂。这是“未向不受支持对象写选择器”的对照，**不是**“向不受支持类型请求抓边后被拒绝”的测试；夹具不得改成给该类型附加 ledge-grab 键。离线结果为 `OutOfSupport`，未包装、未进入抓边决定，也无针对该 id 的新诊断。
+- 回传证据：原版功能与左右两次触边各自的录屏/截图；该 id 全部日志（离线预期 0 条新增抓边诊断）；若可见原版行为与通常认识不同，只报告实际所见，不把它算作抓边效果。
+
+### 3. P03 默认几何与自动锚点的 left / right / both（`positive-left-right-both-defaults`）
+
+- 夹具：[positive-left-right-both-defaults](../../test/ledge-grab-fixtures/positive-left-right-both-defaults/D08Z01S01.json)。
+- 目标：同一类型 `platform-solid-santos` 的三个独立实例：`lg-default-left` `(-100, 13, 0)` 仅 `ledge_grab = left`；`lg-default-right` `(-90, 13, 0)` 仅 `ledge_grab = right`；`lg-default-both` `(-80, 13, 0)` 仅 `ledge_grab = both`。三者都不写 size/offset/anchor。
+- 起始：候选场景 `D08Z01S01` 的 S0；三个候选位置的彼此间隔、可达性与是否同屏待确认。
+- 动作（待确认）：每个实例分开回稳后先做 S，再做 A-left 与 A-right；对 `lg-default-both` 两侧都要试并可做 C-left/C-right。每侧操作不要与另一侧的触发混淆，必要时逐实例单独执行/截图。
+- 预期可见结果（待实机核实）：`lg-default-left` 仅本地左侧出现抓边/悬挂，右侧不抓；`lg-default-right` 仅右侧，左侧不抓；`lg-default-both` 两侧均能分别抓边，彼此独立。离线均为 `Planned`，采用默认 size `(1,1)`、offset `(0,-0.5)` 与自动锚点（附录 A）；默认值是目标配置，不是已经看到的挂点或攀爬高度。
+- 回传证据：每个 id 分左右 A（及已挂上时的 C）的录屏/截图，记录实际吸附侧、悬挂相对位置和是否站回顶面；三个 id 各自启动日志（离线预期无抓边拒绝行；若出现安装失败等 Error 原文回报，不能记为实机成功）。
+
+### 4. P04 同类型多实例交换左右并各自调几何（`positive-swapped-sides`）
+
+- 夹具：[positive-swapped-sides](../../test/ledge-grab-fixtures/positive-swapped-sides/D08Z01S01.json)。
+- 目标：同一类型 `platform-droppable-brotherhood` 两个实例。`lg-swapped-right-wide` `(-100, 13, 0)`：选择 `right`，只显式写右侧 `size_x=4, size_y=2, offset_x=0.5, offset_y=1.5, anchor_x=-3.5`，其 `anchor_y` 自动；`lg-swapped-left-tall` `(-90, 13, 0)`：选择 `left`，只写左侧 `size_x=2, size_y=4, offset_x=-1, offset_y=-2`，两个锚点均自动。
+- 起始：候选场景 `D08Z01S01` 的 S0；需确认两个平台上的可达站立面与单向平台原版站/落功能。
+- 动作（待确认）：分别对两实例先做 S，然后每实例都做 A-left、A-right，不能因选择器写着常见的 right/left 而省掉另一侧。看到悬挂时只对预期启用侧做 C-side，并记录侧、相对挂点及最终顶部。
+- 预期可见结果（待实机核实）：虽为同一 type id 且紧邻配置，`lg-swapped-right-wide` 只在右侧抓边、左侧不抓，计划的右侧碰撞区更宽更高且偏移上移；`lg-swapped-left-tall` 只在左侧抓边、右侧不抓，计划的左侧碰撞区更窄更高且偏移向左下。抓边应按每实例自己的 side 各自生效，不能按类型串到另一个实例；实际悬挂位置/能否完成 C 要实机观察，不保证“宽版/高版”的可见结果必然通过。
+- 回传证据：两 id × 两侧的独立结果和视频；对启用的右/左各报告探测范围、挂起位置、顶部到达相对原平台的可见表现；两 id 全部日志（离线均 `Planned`，无抓边拒绝行；运行安装错误则另报）。
+
+### 5. P05 both 下左右分别混合显式与自动锚点（`positive-per-side-mixed-anchors`）
+
+- 夹具：[positive-per-side-mixed-anchors](../../test/ledge-grab-fixtures/positive-per-side-mixed-anchors/D08Z01S01.json)。
+- 目标：`platform-solid-santos`，id `lg-per-side-mixed-anchors`，候选位置 `(-100, 13, 0)`，`ledge_grab = both`。左侧只调 `size_x=2, offset_x=1, anchor_y=7.5`；右侧只调 `size_y=4, offset_y=-2, anchor_x=-6.25`。
+- 起始：候选场景 `D08Z01S01` 的 S0；顶面可达性与异常挂点/高度目标是否适合受控观察待确认。
+- 动作（待确认）：先做 S；左右分别做 A-side，左或右抓上后分别做 C-left/C-right；为了分辨每一侧，各侧单独回稳重试并录屏，不用默认镜像动作替代。
+- 预期可见结果（待实机核实）：两侧都应作为独立计划尝试安装，但几何不相同。左侧计划 size `(2,1)`、offset `(1,-0.5)`、显式固定 `anchor_y=7.5` 而 `anchor_x` 自动；右侧计划 size `(1,4)`、offset `(0,-2)`、显式固定 `anchor_x=-6.25` 而 `anchor_y` 自动。观察左/右的探测区、挂点方向/高度和 C 的顶部落点是否各自跟随其声明，而不是共用或互换一组几何。`anchor_y=7.5` 是合法的有限显式配置值，不代表已验证该位置在实机中可见、可抓或可攀登；这只是待核实的正例意图，若失败如实记录，不静默改值。
+- 回传证据：两侧各自 A/C 视频及实际挂点、顶面位置；该 id 全部启动日志（离线 `Planned`、无抓边拒绝行；若有运行安装 Error 原文回报）；报告是否任一侧完全未安装，以及预期固定轴/自动轴各自观察到了什么。
+
+### 6. P06 只显式 anchor_x，其余自动混合（`positive-anchor-x-only`）
+
+- 夹具：[positive-anchor-x-only](../../test/ledge-grab-fixtures/positive-anchor-x-only/D08Z01S01.json)。
+- 目标：`platform-solid-brotherhood-1`，id `lg-anchor-x-only`，候选位置 `(-100, 13, 0)`，`both`；仅另写 `left_anchor_x=-1.25` 与 `right_anchor_x=2.5`，size/offset/anchor_y 均默认。
+- 起始：候选场景 `D08Z01S01` 的 S0；可达点及显式正/负 x 挂点的可观察位置待确认。
+- 动作（待确认）：先 S，再左右分别 A，挂上后分别 C；可对同一侧重复一次确认挂点稳定，不把一次软件截图当作阈值。
+- 预期可见结果（待实机核实）：两侧各以自己的显式 x 与自动 y 计划：左侧锚点 `(-1.25, -2.09375)`、右侧 `(2.5, -2.09375)`（附录 A），默认 size/offset 不变。目标是看到两个 x 使用各自声明值（与默认左右自动 x 的方向/大小不同），y 仍按自动规则计算；实际对应到角色手/身体哪一可见点在执行前确认。尤其右侧显式 x 为正与常规镜像预期相反，是检查每侧独立显式锚点是否被采用的有意输入，不预设必然通过。
+- 回传证据：每侧 A/C 截图与挂点、吸附和最终站稳情况；日志（离线 `Planned`、无抓边拒绝行；运行安装问题另报）。
+
+### 7. P07 只显式 anchor_y，并让自动 x 跟各自尺寸改变（`positive-anchor-y-only`）
+
+- 夹具：[positive-anchor-y-only](../../test/ledge-grab-fixtures/positive-anchor-y-only/D08Z01S01.json)。
+- 目标：`platform-solid-brotherhood-1`，id `lg-anchor-y-only`，候选位置 `(-100, 13, 0)`，`both`；左侧 `size_x=2, offset_x=0.5, anchor_y=1.25`；右侧 `size_x=4, offset_x=-0.5, anchor_y=-3`；两侧均未写 anchor_x，size_y/offset_y 默认。
+- 起始：候选场景 `D08Z01S01` 的 S0；顶面可达、两个不同的显式 y 位置是否可观察待确认。
+- 动作（待确认）：先 S；两侧分别 A；挂上时分别 C，并观察探测区左右范围是否随各侧 size_x/offset_x 不同；每侧走两步时保持同站位方法。
+- 预期可见结果（待实机核实）：两侧 y 固定为声明的 `1.25` 与 `-3`，x 不由镜像默认值代替，而是分别自动得到约 `0.8125` 与 `-1.125`（附录 A）；左右尺寸和水平偏移明显不同。目标是看到显式 y 保留、自动 x 随有效 size_x/offset_x 改变，且 C 的顶面受各自尺寸/偏移影响；探测范围只是待测现象，不预设具体可达距离。两个显式 y 位于常规默认值的上方/下方，可见性、能否挂上及是否能触及顶端待实机确认。
+- 回传证据：左右 A/C 挂点及顶部落点录屏；如执行 D，附用户预定档位与每档结果；日志（离线 `Planned`、无抓边拒绝行；安装问题原文回报）。
+
+### 8. P08 两侧完整显式锚点（`positive-explicit-anchors`）
+
+- 夹具：[positive-explicit-anchors](../../test/ledge-grab-fixtures/positive-explicit-anchors/D08Z01S01.json)。
+- 目标：`platform-solid-santos`，id `lg-both-anchors-explicit`，候选位置 `(-100, 13, 0)`，`both`。左侧 `size_x=3, size_y=2, offset_x=1, offset_y=-1.5, anchor_x=-1.25, anchor_y=4.5`；右侧 `size_x=2, size_y=5, offset_x=-1, offset_y=-2, anchor_x=3.25, anchor_y=-6.5`。
+- 起始：候选场景 `D08Z01S01` 的 S0；显式挂点位置的可观察性、可达顶面与安全站回路线待确认。
+- 动作（待确认）：先 S；分别 A-left、A-right，看到悬挂后分别 C-left、C-right；同一侧保持单一变量，观察实际挂点、探测和顶面，不根据公式预判一定出现。
+- 预期可见结果（待实机核实）：左右各按完整声明安装：左几何 `(3,2)`/`(1,-1.5)`/锚点 `(-1.25,4.5)`，右几何 `(2,5)`/`(-1,-2)`/锚点 `(3.25,-6.5)`。目标是两侧的挂点 x、y 都是显式最终本地坐标，不被自动公式覆盖；同时 size/offset 仍独立作用于探测范围和抓到碰撞盒后的上攀顶部。显式点明显偏离默认自动值，尤其显式正值/负值方向可能超出一眼可见区或常规动作；是否实际可挂、挂点和爬上表现只能由本项实机证据回答，失败不改夹具记为通过。
+- 回传证据：两侧 A/C 录屏逐帧挂点与最终顶部位置、是否站稳；任何部分安装/失败诊断；日志（离线 `Planned`、无抓边拒绝行；运行安装错误如出现必须原文回报）。
+
+### 9. P09 仅改尺寸、观察自动锚点/探测区/上攀顶部（`positive-size-only`）
+
+- 夹具：[positive-size-only](../../test/ledge-grab-fixtures/positive-size-only/D08Z01S01.json)。
+- 目标：`platform-solid-brotherhood-1`，id `lg-size-only`，候选位置 `(-100, 13, 0)`，`both`；只写 `left_size_x=4, left_size_y=2, right_size_x=2, right_size_y=3`，offset 与所有 anchor 均未写。
+- 起始：候选场景 `D08Z01S01` 的 S0；平台顶面、周围可供不同距离试抓的空间、逐档复位方法待确认。
+- 动作（待确认）：先 S；左右分别做 A，再在用户确认安全位置做 D-left、D-right，记录可触发范围的差异；两侧抓上后分别做 C-left、C-right，逐帧比较顶部相对平台与各自尺寸变化。D 的站位序列与 C 的读数基准必须先确认，不能临时选择有利阈值。
+- 预期可见结果（待实机核实）：默认 offset `(0,-0.5)` 保持；左侧计划 size `(4,2)`、自动锚点 `(0.625,-3.6875)`，右侧计划 size `(2,3)`、自动锚点 `(-0.3125,-5.28125)`。目标现象是：左右探测区随不同宽高分开变化；悬挂位置随自动锚点因尺寸而移动；上攀时碰到的顶部随被抓住的碰撞盒尺寸而变高（左侧 y=2，右侧 y=3），默认自动锚点不应“抵消”该顶部差异。这里只给待核实的设计预期，不给可抓距离/顶部高度通过阈值；实际未变、相反或不可观察都照实回报。
+- 回传证据：S；两侧 A、C 及 D 全部档位表与录屏；实际顶部/悬挂位置读数；日志（离线 `Planned`、无抓边拒绝行；安装失败等 Error 原文回报）。
+
+### 10. P10 仅改偏移、观察自动锚点/探测区/上攀顶部（`positive-offset-only`）
+
+- 夹具：[positive-offset-only](../../test/ledge-grab-fixtures/positive-offset-only/D08Z01S01.json)。
+- 目标：`platform-solid-santos`，id `lg-offset-only`，候选位置 `(-100, 13, 0)`，`both`；只写 `left_offset_x=0.5, left_offset_y=1.25, right_offset_x=-1, right_offset_y=0.25`，两侧 size 与所有 anchor 均未写。
+- 起始：候选场景 `D08Z01S01` 的 S0；可达面、偏移后探测区域是否在实机可观察位置以及 D/C 的站位/读数方法待确认。
+- 动作（待确认）：先 S；两侧分别 A；在用户确认的接近路线逐档做 D-left/D-right，记录偏移不同导致的触发位置变化；两侧抓上后分别做 C-left/C-right，比较最终顶部相对原平台的坐标/画面位置。
+- 预期可见结果（待实机核实）：两侧保持默认 size `(1,1)`；左侧计划的 offset 为 `(0.5,1.25)`、自动锚点 `(0.65625,-0.34375)`；右侧 offset `(-1,0.25)`、自动锚点 `(-1.15625,-1.34375)`。目标现象是：仅偏移也独立移动左右探测区；自动锚点随有效偏移变化；攀到顶部的参考坐标随整个被抓碰撞盒偏移而改变，即使 size_y 同为默认 1，也不能把顶部当成固定在默认高度。两侧自动锚点 y 均为负；右侧 `+0.25` 是 `offset_y`，不是自动锚点 y（左侧 `offset_y=1.25` 对应自动锚点 y `-0.34375`，右侧 `offset_y=0.25` 对应自动锚点 y `-1.34375`）。这些自动锚点只是离线计划值，实际可见性、可抓阈值与上攀可用性待实机；不要为得到期望读数调整偏移或比较基准。
+- 回传证据：S；左右 A/C 及 D 各档的完整录屏/表格；吸附、悬挂、顶部相对位置的实际记录；日志（离线 `Planned`、无抓边拒绝行；运行错误原文回报）。
+
+### 11. P11 同时改尺寸与偏移、锚点全自动（`positive-combined-geometry`）
+
+- 夹具：[positive-combined-geometry](../../test/ledge-grab-fixtures/positive-combined-geometry/D08Z01S01.json)。
+- 目标：`platform-solid-brotherhood-1`，id `lg-combined-geometry`，候选位置 `(-100, 13, 0)`，`both`。左侧 `size_x=2, size_y=4, offset_x=1, offset_y=-2`；右侧 `size_x=4, size_y=2, offset_x=-3, offset_y=1.5`；不写任何 anchor。
+- 起始：候选场景 `D08Z01S01` 的 S0；右侧偏移较远时顶面/探测区是否可达可观察、左右 D 的站位、C 的参考基准均待确认。
+- 动作（待确认）：先 S；左右 A；在获批路线做 D-left/D-right 并记录各档触发边界；各启用侧抓上后做 C-left/C-right，分别比较自动锚点位置、吸附区/探测区和最终顶部，观察组合输入是否共同生效。
+- 预期可见结果（待实机核实）：左侧 size `(2,4)`、offset `(1,-2)`，右侧 size `(4,2)`、offset `(-3,1.5)`；锚点全自动，离线值左侧 `(1.3125,-8.375)`、右侧 `(-3.625,-1.6875)`。目标现象是两侧的宽高与偏移都独立参与探测区、自动锚点和被抓碰撞盒顶部的定位，不能只看到自动锚点变了就忽略探测与上攀观察。右侧 x 偏移 -3 及两侧较低/不同的自动 y 是合理配置输入，不保证在实机显示位置一定可抓、可站回；未出现的现象和安装失败均为需要回报的结果，不能以静态算术补成成功。
+- 回传证据：S；左右 A/C 逐帧与 D 各档完整结果；记录实际可见挂点/顶部相对平台落点及是否有 z 或方向偏差；日志（离线 `Planned`、无抓边拒绝行；安装失败 Error 原文回报）。
+
+### 12. P12 无关格式错误行旁边仍计划抓边（`positive-unrelated-malformed-row`）
+
+- 夹具：[positive-unrelated-malformed-row](../../test/ledge-grab-fixtures/positive-unrelated-malformed-row/D08Z01S01.json)。
+- 目标：`platform-solid-brotherhood-1`，id `lg-unrelated-malformed-row`，候选位置 `(-100, 13, 0)`；`properties` 同时含 `ledge_grab = left` 与完全无关、无 `=` 的行 `unrelated malformed row`。
+- 起始：候选场景 `D08Z01S01` 的 S0；场景可达性、可用原版站立面待确认。
+- 动作（待确认）：先 S；做 A-left 并尝试 C-left；再回稳做 A-right 作为阴性侧。不要因启动看到一条错误就跳过抓边观察，也不要删除那条错误行。
+- 预期可见结果（待实机核实）：离线的生产决定为 `Planned` 左默认，无关行的共享解析错误不取消抓边。启动应看到该 id 的一条无关共享错误，核心文本为 `properties[1]: element 'unrelated malformed row' has no '=' separator`（离线预期恰好这一条 Error，不是抓边拒绝）；玩家可见左侧仍出现抓边/悬挂，右侧不抓。即“日志有原共享错误”与“左侧抓边可用”应同时成立才是本项目的；若实机左侧不可用或还出现别的拒绝行，原文记录为异常，不能把共享错误当作预期拒绝而记通过。
+- 回传证据：该 id 完整启动日志（逐字对照上述一条 Error、报告额外行）；两侧 A 与左 C 的录屏/截图，明确左侧是否安装并可见；S 的原平台站立情况。
+
+### 13. P13 格式正确的未知键只保留原警告（`positive-unknown-key-warning`）
+
+- 夹具：[positive-unknown-key-warning](../../test/ledge-grab-fixtures/positive-unknown-key-warning/D08Z01S01.json)。
+- 目标：`platform-solid-brotherhood-1`，id `lg-unknown-key-warning`，候选位置 `(-100, 13, 0)`；`properties` 为 `ledge_grab = left` 与格式正确的未知键 `ledge_grab_typo = 2`。
+- 起始：候选场景 `D08Z01S01` 的 S0；可达顶面与操作位待确认。
+- 动作（待确认）：先 S；做 A-left、挂上后 C-left；回稳做 A-right。不要为了“消掉警告”改写 typo 或增加真实调优键。
+- 预期可见结果（待实机核实）：离线为 `Planned` 左默认几何，未知拼写按原平台绑定规则只警告并忽略，不改变几何也不拒绝整实例。启动应看到该 id 一条原 `UnknownKey` 警告，正文 `Unknown property 'ledge_grab_typo'; it was ignored.`；没有抓边拒绝 Error。玩家可见左侧仍按默认几何抓边/悬挂，右侧不抓；记录实际挂点/顶部只是默认候选观察，不把警告视为安装失败。
+- 回传证据：该 id 全部日志原文（离线预期恰好一条 Warning、无 Error）；左右 A 及左 C 的录屏/截图与 S；若运行安装失败产生 Error，与这条无关警告分开回报。
+
+### 14. R01 空值拒绝（`reject-empty-values`）
+
+- 夹具：[reject-empty-values](../../test/ledge-grab-fixtures/reject-empty-values/D08Z01S01.json)。
+- 目标（均由 `platform-solid-santos` 承载，三个独立拒绝实例）：`lg-empty-selector` 候选位置 `(-100,13,0)`，仅 `ledge_grab =`（空选择器）；`lg-empty-size` `(-90,13,0)`，`ledge_grab = left` 加空 `ledge_grab_left_size_x =`；`lg-empty-anchor` `(-80,13,0)`，`ledge_grab = both` 加空 `ledge_grab_right_anchor_y =`。
+- 起始：候选场景 `D08Z01S01` 的 S0 隔离测试槽；各目标可达顶面与逐个观察顺序待确认，不让三个同类型对象的残影混淆。
+- 动作（待确认）：每个实例先做 S，再分别做 A-left、A-right；对 `lg-empty-size`（写了 left）与 `lg-empty-anchor`（写了 both）尤其要试预期“看似启用”的那一侧，验证整实例拒绝而不是只丢坏值后仍装另一侧。
+- 预期可见结果（待实机核实）：三者均整体拒绝，原平台仍可站立/使用且两侧均无抓边/悬挂残留，原平台未因空值丢失默认可用状态。离线状态均 `Rejected`、无计划；各 id 预期各一条抓边 Error，而非原平台通用空值 Warning：`EmptySelector`（核心 `the ledge-grab selector 'ledge_grab' has an empty value`）；`EmptyGeometryValue`（`the ledge-grab geometry key 'ledge_grab_left_size_x' has an empty value`）；`EmptyAnchorValue`（`the ledge-grab anchor key 'ledge_grab_right_anchor_y' has an empty value`）。
+- 回传证据：三 id S 与左右 A 的各自录屏/截图（明确原平台依旧站得住且无抓边）；每 id 过滤原始日志逐字文本及总 Error 数（离线预期各 1、Warning 0）；任何部分侧被装上即为失败证据，不改记为通过。
+
+### 15. R02 畸形数值拒绝（`reject-malformed-numbers`）
+
+- 夹具：[reject-malformed-numbers](../../test/ledge-grab-fixtures/reject-malformed-numbers/D08Z01S01.json)。
+- 目标（均由 `platform-solid-brotherhood-1` 承载）：`lg-number-text` `(-100,13,0)`，选择 `left`、`ledge_grab_left_size_x = not-a-number`；`lg-number-zero-size` `(-92,13,0)`，选择 `right`、`ledge_grab_right_size_y = 0`；`lg-number-offset-nan` `(-84,13,0)`，选择 `left`、`ledge_grab_left_offset_y = NaN`；`lg-number-anchor-infinity` `(-76,13,0)`，选择 `right`、`ledge_grab_right_anchor_x = Infinity`。
+- 起始：候选场景 `D08Z01S01` 的 S0；四个候选位置的顶面、可达性及安全逐目标观察路线待确认。
+- 动作（待确认）：每个 id 先 S；各做 A-left 与 A-right。对写了有效 `left`/`right` 的三个实例仍要观察另一侧，尤其确认没有“只忽略坏数字、仍装其余有效侧”。
+- 预期可见结果（待实机核实）：四个实例全部整体拒绝，原实心平台保持原版可站立/可用，左右两侧均没有抓边/悬挂。离线为四条 `Rejected`、无计划；各 id 预期一条抓边 Error：`InvalidGeometryValue` 分别指出 `has invalid value 'not-a-number'; it must be a finite number greater than zero`、`has invalid value '0'; it must be a finite number greater than zero`、`has invalid value 'NaN'; it must be a finite number`（offset NaN 非有限）；以及 `InvalidAnchorValue` 指出 `has invalid value 'Infinity'; it must be a finite number`。不把拒绝或 Error 本身当失败，验收的是拒绝后无抓边残留且原平台不受损。
+- 回传证据：四个 id 各自 S/左右 A 的录屏/截图与原平台可用情况；各 id 日志原文与计数（离线预期各一条 Error、无抓边安装）；报告是否有异常堆栈、场景中止或只装一侧。
+
+### 16. R03 无效枚举选择器拒绝（`reject-invalid-enums`）
+
+- 夹具：[reject-invalid-enums](../../test/ledge-grab-fixtures/reject-invalid-enums/D08Z01S01.json)。
+- 目标：两个 `platform-solid-santos` 实例 `lg-enum-off` `(-100,13,0)`，`ledge_grab = off`；`lg-enum-none` `(-90,13,0)`，`ledge_grab = none`。
+- 起始：候选场景 `D08Z01S01` 的 S0；两个目标的可达顶面与逐项站位待确认。
+- 动作（待确认）：每个 id 先 S，再做 A-left 与 A-right。不要将 `off`/`none` 预当合法的禁用开关而省略错误观察。
+- 预期可见结果（待实机核实）：两者都是不支持的选择器值而整体拒绝，不是静默关闭或忽略：原平台仍配置/可站立使用，两侧均无抓边残留。离线均 `Rejected`、无计划，各 id 预期一条 `UnsupportedSelector` Error，含对应 `unsupported value 'off'` / `unsupported value 'none'` 及 `supported values are 'left', 'right' and 'both'`；无解析 Warning。
+- 回传证据：每 id 的 S 与左右 A 录屏/截图；各自原始 Error 全文、无 Warning 的核对；若任一值没报错、只装部分侧或损坏原平台，保留现场并回报。
+
+### 17. R04 重复键拒绝（`reject-duplicate-keys`）
+
+- 夹具：[reject-duplicate-keys](../../test/ledge-grab-fixtures/reject-duplicate-keys/D08Z01S01.json)。
+- 目标（`platform-solid-brotherhood-1`）：`lg-duplicate-selector` `(-100,13,0)`，先 `ledge_grab = left` 后 `ledge_grab = right`；`lg-duplicate-geometry` `(-92,13,0)`，`ledge_grab = left`、`ledge_grab_left_size_x = 2` 后又 `ledge_grab_left_size_x = 3`；`lg-duplicate-anchor-case` `(-84,13,0)`，`ledge_grab = right`、`ledge_grab_right_anchor_y = -2` 后又有大写拼写 `LEDGE_GRAB_RIGHT_ANCHOR_Y = -3`。
+- 起始：候选场景 `D08Z01S01` 的 S0；三者顶面可达与逐 id 观察位置待确认。
+- 动作（待确认）：每个 id 先 S，再分别 A-left、A-right；对重复选择器的最后 `right`、几何最后值 3、大小写锚点最后值 -3 所指向的侧也照常尝试，确认错误不会退化为“后者覆盖仍安装”。
+- 预期可见结果（待实机核实）：三个实例均整体拒绝，原平台可站立/使用，左右无抓边残留；最后一个看似有效的值不能留下安装计划。离线均 `Rejected`、无计划，各 id 预期一条抓边 Error：`DuplicateSelector`（`selector 'ledge_grab' was declared more than once`，带后一行 `ledge_grab = right`）；`DuplicateGeometryKey`（`geometry key 'ledge_grab_left_size_x' was declared more than once`，后值 3）；`DuplicateAnchorKey`（`anchor key 'LEDGE_GRAB_RIGHT_ANCHOR_Y' was declared more than once`，保留声明拼写并识别大小写不敏感重复）。
+- 回传证据：三 id 各自 S 与左右 A 视频/截图；日志原文、幂等一条 Error 计数；原平台无外观/站立回归；将任何最后值被误安装的侧列为失败证据。
+
+### 18. R05 保留 ledge_grab 命名空间缺 `=` 行拒绝（`reject-reserved-missing-separator`）
+
+- 夹具：[reject-reserved-missing-separator](../../test/ledge-grab-fixtures/reject-reserved-missing-separator/D08Z01S01.json)。
+- 目标：两个 `platform-solid-santos` 实例。`lg-reserved-geometry-missing-equals` `(-100,13,0)`：`ledge_grab = left` 旁有格式错误原文 `ledge_grab_left_size_x 2`（没有 `=`）；`lg-reserved-anchor-missing-equals` `(-90,13,0)`：`ledge_grab = right` 旁有 `ledge_grab_right_anchor_x -2`（没有 `=`）。
+- 起始：候选场景 `D08Z01S01` 的 S0；两目标顶面可达与原版功能待确认。
+- 动作（待确认）：每 id 先 S，再分别做 A-left 与 A-right；对有效选择器指向的 left/right 侧重点试着抓边，确认保留命名空间的坏行不会被当普通未知行后照常安装。
+- 预期可见结果（待实机核实）：两个实例均整体拒绝，原平台保留可站立/可用，左右无抓边/悬挂残留。离线均 `Rejected`、无计划；各 id 预期恰好一条抓边 `MalformedGrabRow` Error（由抓边消费者认领，不应另报一条通用解析 Error），分别含 `starts with the ledge-grab key 'ledge_grab_left_size_x' but has no '=' separator` 与 `starts with the ledge-grab key 'ledge_grab_right_anchor_x' but has no '=' separator`。
+- 回传证据：每 id 的 S 与左右 A 视频/截图；日志完整原文并数清错误条数（离线各一条抓边 Error、无重复通用诊断）；记录原平台是否原样可用及是否出现堆栈/部分安装。
+
+### 19. R06 调优键指向未选择侧拒绝（`reject-tuning-unselected-side`）
+
+- 夹具：[reject-tuning-unselected-side](../../test/ledge-grab-fixtures/reject-tuning-unselected-side/D08Z01S01.json)。
+- 目标（`platform-solid-brotherhood-1`）：`lg-tuning-other-side-both-kinds` `(-100,13,0)`，选择 `right`，却写 `left_size_x = 2` 与 `left_anchor_y = 4`；`lg-tuning-other-side-offset` `(-90,13,0)`，选择 `left`，却写 `right_offset_y = 1.5`。
+- 起始：候选场景 `D08Z01S01` 的 S0；两个实例的顶面可达、逐侧试抓点待确认。
+- 动作（待确认）：每 id 先 S，再分别 A-left、A-right。务必试声明选择器所选的 `right`（第一实例）与 `left`（第二实例），并试被调优但未选的相反侧；观察两侧都不存在抓边。
+- 预期可见结果（待实机核实）：跨侧调优是整体拒绝，不是“安装已选侧并忽略另一侧调优键”。原平台仍可站立/使用，左右均无抓边残留。离线均 `Rejected`、无计划；第一实例预期两条 Error，依次为 `GeometryForUnselectedSide` 对 `ledge_grab_left_size_x`（`targets a side that the selector does not enable`）及 `AnchorForUnselectedSide` 对 `ledge_grab_left_anchor_y`；第二实例预期一条 `GeometryForUnselectedSide` 对 `ledge_grab_right_offset_y`（offset 属几何调优，同理指向未启用侧）。
+- 回传证据：两 id 的 S/左右 A 视频截图，特别注明已选侧也未装；日志逐行原文与条数（离线 2 条与 1 条 Error）；原平台可用性。
+
+### 20. R07 没有任何 selector 的调优键拒绝，并保留原平台属性（`reject-tuning-without-selector`）
+
+- 夹具：[reject-tuning-without-selector](../../test/ledge-grab-fixtures/reject-tuning-without-selector/D08Z01S01.json)。
+- 目标（`platform-solid-santos`）：`lg-geometry-without-selector` `(-100,13,0)`，无 selector，只有 `left_size_x = 2` 和原平台键 `object_method = single`；`lg-anchor-without-selector` `(-90,13,0)`，无 selector，含原平台键 `object_method = single, x_boundary = outer` 与抓边调优 `right_anchor_x = -1.5`。
+- 起始：候选场景 `D08Z01S01` 的 S0；两目标可达顶面、单平台原版表现待确认。
+- 动作（待确认）：每 id 先 S；做 A-left、A-right，不能因为没写 `ledge_grab` 就把它们当作与 P01 相同的未配置对照而跳过验证。
+- 预期可见结果（待实机核实）：虽无 selector，只要提供了抓边调优键就拒绝整个实例，不安装任何侧；原平台配置仍应用，`object_method = single` 与第二实例的 `x_boundary = outer` 不被剥离或改写，平台可站立/使用，无抓边残留。离线均 `Rejected`、无计划，`PlatformProperties` 保留这些原平台键，绑定到原平台属性；第一 id 预期一条 `GeometryWithoutSelector` Error，说明 `ledge_grab_left_size_x` 是在没有 `ledge_grab` 选择器时提供；第二 id 预期一条 `AnchorWithoutSelector` Error，说明 `ledge_grab_right_anchor_x` 是在没有选择器时提供。它们不是未知键 Warning，也不是静默禁用。
+- 回传证据：两 id 的 S/左右 A 录屏；启动日志原文及 Error/Warning 数（离线各一条抓边 Error、无未知键 Warning）；可观察的原平台行为说明；若第二实例 x 边界在 single 下没有直接可见变化，不臆造可见差异，离线保留绑定证据只证明保留配置，原平台可靠站立仍由实机观察。
+
+### 21. R08 抓边与 effective Fill 冲突：拒绝抓边、保留原 Fill（`reject-grab-with-fill`）
+
+- 夹具：[reject-grab-with-fill](../../test/ledge-grab-fixtures/reject-grab-with-fill/D08Z01S01.json)。
+- 目标：`platform-solid-brotherhood-1`，id `lg-grab-with-fill`，候选位置 `(-100, 13, 0)`；`ledge_grab = both`，原平台属性 `object_method = fill, x_boundary = inner, x_adjust = left, left = -63, right = -57`。不添加 `y_boundary`，不给抓边添加任何 geometry 调优。
+- 起始：候选场景 `D08Z01S01` 的 S0；起点、镜头能否看清生成段、周围地形是否遮挡以及安全逐段站立路线待确认。记录真实原版基线中该 id 是否存在（Fill 通常会替换原对象）。
+- 动作（待确认）：先完成加载并观察该 id 的原 Fill 结果；按用户确认路线逐段做 S，确认连续段可站立/通过。对生成结果的**最左外侧边、最右外侧边**分别做 A-left、A-right；若中间有可接近的段间边，也记录那里是否出现抓边。尝试抓边不得改变 Fill 段数量或位置。若原版 Fill 没生成可站段，先如实记录，再将抓边可见结论标“无法观察”，不改成对空地的成功。
+- 预期可见结果（待实机核实）：抓边整体拒绝，但原平台 `ColliderModifer` 的 Fill 配置完整保留并先应用；预期不是留存 `(-100,13,0)` 的单个原版平台，而是原 Fill 行为替换为从 x=-63 向 -57 的实心地板段（源码/离线静态预期：默认段宽 2、Inner 表示 floor(6/2)=3 段；仅用于核对所见，绝不是已实机或运行安装证明）。至少能观察这些连续段供站立/通过，整条 Fill 结果任何侧都不得有抓边/悬挂/攀爬残留；原 Fill 的可见段数/范围才是“原平台可用”的判定，不以原对象是否被销毁判失败。离线状态 `Rejected`、无计划；预期一条 `UnsupportedFillCombination` Error（索引 1、键 `object_method`、原文 `object_method = fill`），核心 `ledge-grab cannot be combined with the effective platform configuration object_method=fill; conflicting Fill configuration 'object_method = fill' was kept, and no ledge grab was installed.`，并保留全部 Fill 原属性。
+- 回传证据：加载后与抓边尝试前后的 Fill 全景录屏/截图，实际段数及相对位置（静态预期 3 段在 x≈-62、-60、-58，若实际段数/位置不同原样回报，不按算式改夹具或记通过）；每段可站立/通过的实际观察；两端及可接近段间 A 均无抓边的分侧记录；该 id 日志原文（离线一条抓边拒绝 Error，不应出现通用 Fill 边界错误，也不应见抓边已安装）；若运行安装/原 Fill 异常打印独立 Error，与拒绝诊断分开。
+
+### 22. E01 移动、旋转、非等比缩放的探索性输入（`exploratory-transformed-platforms`）
+
+- 夹具：[exploratory-transformed-platforms](../../test/ledge-grab-fixtures/exploratory-transformed-platforms/D08Z01S01.json)。
+- 目标与起始（均候选场景 `D08Z01S01` 的 S0；变换后的可达点、朝向解释、相机/录屏能见度、观察时点待确认）：`platform-moveable-duskMountains`，id `lg-exploratory-moving`，位置 `(-100,16,0)`，`ledge_grab = both`，由移动平台原路径移动；`platform-solid-brotherhood-1`，id `lg-exploratory-rotated`，位置 `(-90,16,0)`、`rotation = (0,0,15)`，`ledge_grab = right`；`platform-solid-santos`，id `lg-exploratory-nonuniform-scale`，位置 `(-80,16,0)`、`scale = (2,1,1)`，`ledge_grab = both`。
+- 动作（待确认，探索而非保证性流程）：各实例先 S；移动项记录平台运动阶段/周期，在用户确认的观察相位尝试分别 A-left、A-right（挂上时仅记录实际 C，不保证完成）；旋转项确认屏幕哪侧对应平台本地 right、left，在平台本地 right 尝试 A-right、在另一侧尝试是否不抓（由用户确认如何控制朝向）；非等比缩放项确认画面左右与本地侧对应，分别试两侧并记录吸附/悬挂相对位置。每项保持变换原值，可重复几次以区分移动相位或镜头误差，次数与相位由用户指定。
+- 预期可见结果（仅探索）：离线这三件都进入支持名单并被计划（移动/缩放项 `both`、旋转项 `right`，均默认几何，见附录 A），这只是配置输入有效。运行时对移动平台、旋转根节点或非等比缩放组合**没有保证**，不预设一定抓上、挂点/顶部符合默认公式、在哪个相位出现或消失，及是否随平台运动；结果可以是可抓、部分可抓、偏移/抖动/穿过、或不出现，全部只作研究记录，不计为通过/失败门槛，也不得外推为普通未变换正例已通过。原版行为是否受安装影响也如实记录；若出现运行安装失败或异常日志请保留并回报供分析。
+- 回传证据：每件至少 S、两侧触边及所有实际吸附/悬挂/掉落尝试的带时码录屏；移动项标出运动相位与相对平台位置的可见变化，旋转/缩放项标出根变换与实际本地侧对应；各 id 原始日志含任何 Error/异常/堆栈；明确写“探索性观察，不要求达到某种成功结果”，不得把本项写入保证性实机通过声明。
+
+## 附录 A：离线生产计划基线（配置结果，不是实机证据）
+
+下表由自动测试读取真实夹具、调用生产决定逻辑后断言；仅说明输入被解析/保留/计划成什么，供执行者理解目标和核对异常。**它不证明 Unity 安装器、原生 `CliffLede` 触发、角色动作、碰撞查询或任何玩家可见结果。** 有抓边计划的正例及探索项离线状态均为 `Planned`（P01 未配置对照为 `Disabled`、无计划；P02 不受支持对照为 `OutOfSupport`、无抓边计划）；R01–R08 全部对象为 `Rejected`、无计划。每侧值为 `size (x,y)`、`offset (x,y)`、最终本地 `anchor (x,y)`。未出现的侧必须不在计划内，测试已检查左右顺序、默认填充与显式覆盖。
+
+| 对象 id | 左计划（size / offset / anchor） | 右计划（size / offset / anchor） |
+| --- | --- | --- |
+| `lg-default-left` | `(1,1) / (0,-0.5) / (0.15625,-2.09375)` | 不启用 |
+| `lg-default-right` | 不启用 | `(1,1) / (0,-0.5) / (-0.15625,-2.09375)` |
+| `lg-default-both` | `(1,1) / (0,-0.5) / (0.15625,-2.09375)` | `(1,1) / (0,-0.5) / (-0.15625,-2.09375)` |
+| `lg-swapped-right-wide` | 不启用 | `(4,2) / (0.5,1.5) / (-3.5,-1.6875)` |
+| `lg-swapped-left-tall` | `(2,4) / (-1,-2) / (-0.6875,-8.375)` | 不启用 |
+| `lg-per-side-mixed-anchors` | `(2,1) / (1,-0.5) / (1.3125,7.5)` | `(1,4) / (0,-2) / (-6.25,-8.375)` |
+| `lg-anchor-x-only` | `(1,1) / (0,-0.5) / (-1.25,-2.09375)` | `(1,1) / (0,-0.5) / (2.5,-2.09375)` |
+| `lg-anchor-y-only` | `(2,1) / (0.5,-0.5) / (0.8125,1.25)` | `(4,1) / (-0.5,-0.5) / (-1.125,-3)` |
+| `lg-both-anchors-explicit` | `(3,2) / (1,-1.5) / (-1.25,4.5)` | `(2,5) / (-1,-2) / (3.25,-6.5)` |
+| `lg-size-only` | `(4,2) / (0,-0.5) / (0.625,-3.6875)` | `(2,3) / (0,-0.5) / (-0.3125,-5.28125)` |
+| `lg-offset-only` | `(1,1) / (0.5,1.25) / (0.65625,-0.34375)` | `(1,1) / (-1,0.25) / (-1.15625,-1.34375)` |
+| `lg-combined-geometry` | `(2,4) / (1,-2) / (1.3125,-8.375)` | `(4,2) / (-3,1.5) / (-3.625,-1.6875)` |
+| `lg-unrelated-malformed-row` | `(1,1) / (0,-0.5) / (0.15625,-2.09375)` | 不启用 |
+| `lg-unknown-key-warning` | `(1,1) / (0,-0.5) / (0.15625,-2.09375)` | 不启用 |
+| `lg-exploratory-moving`（仅探索） | `(1,1) / (0,-0.5) / (0.15625,-2.09375)` | `(1,1) / (0,-0.5) / (-0.15625,-2.09375)` |
+| `lg-exploratory-rotated`（仅探索） | 不启用 | `(1,1) / (0,-0.5) / (-0.15625,-2.09375)` |
+| `lg-exploratory-nonuniform-scale`（仅探索） | `(1,1) / (0,-0.5) / (0.15625,-2.09375)` | `(1,1) / (0,-0.5) / (-0.15625,-2.09375)` |
+
+P01 离线 `Disabled`，无计划/侧；P02 离线 `OutOfSupport`，无抓边计划；R01–R08 全部对象离线 `Rejected`、无计划/侧。R08 原平台 `FillableProperties` 的 `Method=Fill, XBoundary=Inner, XAdjust=Left, Left=-63, Right=-57` 在决定后保留；R07 的 `object_method=single` 与相应 `x_boundary=outer` 也在 `PlatformProperties` 中保留。离线测试只断言这些数据与替身调用顺序，不测试真实平台碰撞体生成/原生攀爬。公式、完整诊断文本/索引/严重性、共享警告归属和发布排除由自动矩阵核对；现场若与预期不同，记录实际而不是修改本页掩饰。
