@@ -13,7 +13,7 @@ internal enum LedgeGrabDiagnosticKind
     /// <summary>The selector was declared more than once, possibly with different casing or values.</summary>
     DuplicateSelector,
 
-    /// <summary>A non-empty selector value is not supported by this slice.</summary>
+    /// <summary>A non-empty selector value is not one of the supported side selections.</summary>
     UnsupportedSelector,
 
     /// <summary>A row attributable to the grab namespace is missing its equals separator.</summary>
@@ -82,7 +82,7 @@ internal sealed class LedgeGrabDiagnostic
             index,
             key,
             rawRow,
-            $"properties[{index}]: the ledge-grab selector '{key}' has an empty value; expected 'left', so no ledge grab was installed.");
+            $"properties[{index}]: the ledge-grab selector '{key}' has an empty value; expected 'left', 'right' or 'both', so no ledge grab was installed.");
     }
 
     internal static LedgeGrabDiagnostic DuplicateSelector(int index, string key, string rawRow)
@@ -102,7 +102,7 @@ internal sealed class LedgeGrabDiagnostic
             index,
             key,
             rawRow,
-            $"properties[{index}]: the ledge-grab selector '{key}' has unsupported value '{value}'; this version supports only 'left', so no ledge grab was installed.");
+            $"properties[{index}]: the ledge-grab selector '{key}' has unsupported value '{value}'; supported values are 'left', 'right' and 'both', so no ledge grab was installed.");
     }
 
     internal static LedgeGrabDiagnostic MalformedGrabRow(int index, string token, string rawRow)

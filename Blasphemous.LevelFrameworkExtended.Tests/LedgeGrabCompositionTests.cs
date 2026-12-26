@@ -54,16 +54,23 @@ public class LedgeGrabCompositionTests
         public int Calls { get; private set; }
         public string? ObjectId { get; private set; }
         public LedgeGrabPlan? Plan { get; private set; }
+        public List<(string ObjectId, LedgeGrabPlan Plan)> Installations { get; } = [];
+        public List<SuccessfulResources> AttemptResources { get; } = [];
 
         public LedgeGrabInstallResult Install(GameObject platformObject, string objectId, LedgeGrabPlan plan)
         {
             Calls++;
             ObjectId = objectId;
             Plan = plan;
+            Installations.Add((objectId, plan));
             _events.Add("install");
-            return _resources == null
-                ? LedgeGrabInstaller.Install(plan, new SuccessfulResources(_events))
-                : LedgeGrabInstaller.Install(plan, _resources);
+            if (_resources != null)
+            {
+                return LedgeGrabInstaller.Install(plan, _resources);
+            }
+            SuccessfulResources attemptResources = new(_events);
+            AttemptResources.Add(attemptResources);
+            return LedgeGrabInstaller.Install(plan, attemptResources);
         }
     }
 
@@ -83,28 +90,37 @@ public class LedgeGrabCompositionTests
         public bool RolledBack { get; protected set; }
         public bool CleanupFailed { get; protected set; }
         public bool Committed { get; protected set; }
+        public List<FakeSide> CreatedSides { get; } = [];
+        public List<LedgeGrabSidePlan> BoundSides { get; } = [];
+        public List<LedgeGrabSidePlan> RolledBackSides { get; } = [];
+        public List<FakeSide>? CommittedSides { get; private set; }
 
         public virtual FakeSide CreateSide(LedgeGrabSidePlan side)
         {
             Events.Add("create");
-            return new FakeSide();
+            FakeSide resource = new();
+            CreatedSides.Add(resource);
+            return resource;
         }
 
         public virtual void BindSide(LedgeGrabSidePlan side, FakeSide resource)
         {
             Events.Add("bind");
+            BoundSides.Add(side);
             resource.PartialChange = true;
         }
 
         public virtual void Commit(IList<FakeSide> sideResources)
         {
             Events.Add("commit");
+            CommittedSides = new List<FakeSide>(sideResources);
             Committed = true;
         }
 
         public virtual void RollbackSide(LedgeGrabSidePlan side, FakeSide resource)
         {
             Events.Add("rollback");
+            RolledBackSides.Add(side);
             resource.CleanupAttempted = true;
             resource.PartialChange = false;
             RolledBack = true;
@@ -119,6 +135,20 @@ public class LedgeGrabCompositionTests
         {
             base.BindSide(side, resource);
             throw new InvalidOperationException("bind failed in fake");
+        }
+    }
+
+    private sealed class SecondSideBindFailResources : SuccessfulResources
+    {
+        public SecondSideBindFailResources(List<string> events) : base(events) { }
+
+        public override void BindSide(LedgeGrabSidePlan side, FakeSide resource)
+        {
+            base.BindSide(side, resource);
+            if (side.Side == LedgeGrabSide.Right)
+            {
+                throw new InvalidOperationException("right bind failed in fake");
+            }
         }
     }
 
@@ -204,6 +234,20 @@ public class LedgeGrabCompositionTests
         };
     }
 
+    private static void AssertDefaultSide(
+        LedgeGrabSidePlan side,
+        LedgeGrabSide expectedSide,
+        float expectedAnchorX)
+    {
+        Assert.Equal(expectedSide, side.Side);
+        Assert.Equal(1f, side.SizeX);
+        Assert.Equal(1f, side.SizeY);
+        Assert.Equal(0f, side.OffsetX);
+        Assert.Equal(-0.5f, side.OffsetY);
+        Assert.Equal(expectedAnchorX, side.AnchorX);
+        Assert.Equal(-2.09375f, side.AnchorY);
+    }
+
     [Fact]
     public void AbsentSelectorRunsOnlyTheOriginalModifierOnTheOriginalParsedResult()
     {
@@ -262,8 +306,101 @@ public class LedgeGrabCompositionTests
         Assert.Empty(reported);
     }
 
+    [Fact]
+    public void ValidRightConfiguresOriginalFirstWithNonGrabRowsThenInstallsOnlyOneDefaultRightSide()
+    {
+        List<string> events = [];
+        RecordingPlatform platform = new(events);
+        RecordingInstaller installer = new(events);
+        List<LedgeGrabDiagnostic> reported = [];
+        LedgeGrabPlatformModifier composition = new(platform, installer, (_, d) => reported.Add(d));
+        ObjectData data = CreateData(
+            "platform-solid-santos",
+            "object_method = single",
+            "ledge_grab = RiGhT",
+            "x_boundary = outer");
+        PropertiesParseResult parsed = PropertiesParser.Parse(data.properties);
+
+        composition.Apply(null!, data, parsed);
+
+        Assert.Equal(new[] { "platform", "install", "create", "bind", "commit" }, events);
+        Assert.Equal(1, platform.Calls);
+        Assert.True(platform.Configured);
+        Assert.NotNull(platform.LastParsed);
+        Assert.NotSame(parsed, platform.LastParsed);
+        Assert.Equal(new[] { "object_method", "x_boundary" }, platform.LastParsed!.Entries.Select(e => e.Name));
+        Assert.Equal(new[] { "single", "outer" }, platform.LastParsed.Entries.Select(e => e.Value));
+        Assert.Equal(new[] { 0, 2 }, platform.LastParsed.Entries.Select(e => e.Index));
+        Assert.Equal(1, installer.Calls);
+        Assert.Equal("platform-solid-santos", installer.ObjectId);
+        LedgeGrabPlan plan = Assert.IsType<LedgeGrabPlan>(installer.Plan);
+        LedgeGrabSidePlan side = Assert.Single(plan.Sides);
+        AssertDefaultSide(side, LedgeGrabSide.Right, -0.15625f);
+        Assert.DoesNotContain(plan.Sides, candidate => candidate.Side == LedgeGrabSide.Left);
+        SuccessfulResources attempt = Assert.Single(installer.AttemptResources);
+        FakeSide created = Assert.Single(attempt.CreatedSides);
+        Assert.Equal(new[] { LedgeGrabSide.Right }, attempt.BoundSides.Select(candidate => candidate.Side));
+        Assert.NotNull(attempt.CommittedSides);
+        Assert.Same(created, Assert.Single(attempt.CommittedSides!));
+        Assert.True(attempt.Committed);
+        Assert.False(attempt.RolledBack);
+        Assert.Empty(attempt.RolledBackSides);
+        Assert.Empty(reported);
+    }
+
+    [Fact]
+    public void ValidBothConfiguresOriginalFirstThenInstallsTwoIndependentDefaultSides()
+    {
+        List<string> events = [];
+        RecordingPlatform platform = new(events);
+        RecordingInstaller installer = new(events);
+        List<LedgeGrabDiagnostic> reported = [];
+        LedgeGrabPlatformModifier composition = new(platform, installer, (_, d) => reported.Add(d));
+        ObjectData data = CreateData(
+            "platform-solid-santos",
+            "object_method = single",
+            "  LeDgE_gRaB = BoTh  ",
+            "x_boundary = outer");
+        PropertiesParseResult parsed = PropertiesParser.Parse(data.properties);
+
+        composition.Apply(null!, data, parsed);
+
+        Assert.Equal(new[] { "platform", "install", "create", "bind", "create", "bind", "commit" }, events);
+        Assert.Equal(1, platform.Calls);
+        Assert.True(platform.Configured);
+        Assert.NotNull(platform.LastParsed);
+        Assert.Equal(new[] { "object_method", "x_boundary" }, platform.LastParsed!.Entries.Select(e => e.Name));
+        Assert.Equal(new[] { "single", "outer" }, platform.LastParsed.Entries.Select(e => e.Value));
+        Assert.Equal(new[] { 0, 2 }, platform.LastParsed.Entries.Select(e => e.Index));
+        Assert.Equal(1, installer.Calls);
+        Assert.Equal("platform-solid-santos", installer.ObjectId);
+        LedgeGrabPlan plan = Assert.IsType<LedgeGrabPlan>(installer.Plan);
+        Assert.Equal(2, plan.Sides.Count);
+        LedgeGrabSidePlan left = plan.Sides[0];
+        LedgeGrabSidePlan right = plan.Sides[1];
+        Assert.NotSame(left, right);
+        AssertDefaultSide(left, LedgeGrabSide.Left, 0.15625f);
+        AssertDefaultSide(right, LedgeGrabSide.Right, -0.15625f);
+        SuccessfulResources attempt = Assert.Single(installer.AttemptResources);
+        Assert.Equal(2, attempt.CreatedSides.Count);
+        FakeSide leftResource = attempt.CreatedSides[0];
+        FakeSide rightResource = attempt.CreatedSides[1];
+        Assert.NotSame(leftResource, rightResource);
+        Assert.True(leftResource.PartialChange);
+        Assert.True(rightResource.PartialChange);
+        Assert.NotNull(attempt.CommittedSides);
+        Assert.Equal(2, attempt.CommittedSides!.Count);
+        Assert.Same(leftResource, attempt.CommittedSides[0]);
+        Assert.Same(rightResource, attempt.CommittedSides[1]);
+        Assert.Equal(new[] { LedgeGrabSide.Left, LedgeGrabSide.Right }, attempt.BoundSides.Select(candidate => candidate.Side));
+        Assert.True(attempt.Committed);
+        Assert.False(attempt.RolledBack);
+        Assert.Empty(attempt.RolledBackSides);
+        Assert.Empty(reported);
+    }
+
     [Theory]
-    [InlineData("ledge_grab = right", (int)LedgeGrabDiagnosticKind.UnsupportedSelector, 1)]
+    [InlineData("ledge_grab = off", (int)LedgeGrabDiagnosticKind.UnsupportedSelector, 1)]
     [InlineData("ledge_grab =", (int)LedgeGrabDiagnosticKind.EmptySelector, 1)]
     [InlineData("ledge_grab = left|LEDGE_GRAB = left", (int)LedgeGrabDiagnosticKind.DuplicateSelector, 2)]
     public void RejectedPlanStillConfiguresOriginalButCreatesNoGrabAndReportsOnlyItsOwnError(
@@ -320,6 +457,139 @@ public class LedgeGrabCompositionTests
         Assert.Equal(LedgeGrabSide.Left, failure.Side);
         Assert.Equal("bind failed in fake", failure.Exception!.Message);
         Assert.Null(failure.RawRow);
+    }
+
+    [Fact]
+    public void SecondSideBindFailureRollsBackBothSidesAndLeavesOriginalConfigurationInPlace()
+    {
+        List<string> events = [];
+        SecondSideBindFailResources resources = new(events);
+        (LedgeGrabPlatformModifier composition, RecordingPlatform platform, _, List<LedgeGrabDiagnostic> reported,
+            List<string> reportedIds, _) = Create(resources, events);
+        ObjectData data = CreateData(
+            "platform-solid-santos",
+            "object_method = single",
+            "ledge_grab = both",
+            "x_boundary = outer");
+        PropertiesParseResult parsed = PropertiesParser.Parse(data.properties);
+
+        composition.Apply(null!, data, parsed);
+
+        Assert.Equal(new[] { "platform", "install", "create", "bind", "create", "bind", "rollback", "rollback" }, events);
+        Assert.True(platform.Configured);
+        Assert.NotNull(platform.LastParsed);
+        Assert.Equal(new[] { "object_method", "x_boundary" }, platform.LastParsed!.Entries.Select(e => e.Name));
+        Assert.Equal(new[] { "single", "outer" }, platform.LastParsed.Entries.Select(e => e.Value));
+        Assert.Equal(2, resources.CreatedSides.Count);
+        Assert.NotSame(resources.CreatedSides[0], resources.CreatedSides[1]);
+        Assert.Equal(new[] { LedgeGrabSide.Left, LedgeGrabSide.Right }, resources.BoundSides.Select(side => side.Side));
+        Assert.Equal(new[] { LedgeGrabSide.Right, LedgeGrabSide.Left }, resources.RolledBackSides.Select(side => side.Side));
+        Assert.True(resources.RolledBack);
+        Assert.False(resources.Committed);
+        Assert.Null(resources.CommittedSides);
+        Assert.All(resources.CreatedSides, side => Assert.True(side.CleanupAttempted));
+        Assert.All(resources.CreatedSides, side => Assert.False(side.PartialChange));
+        LedgeGrabDiagnostic failure = Assert.Single(reported);
+        Assert.Equal(new[] { "platform-solid-santos" }, reportedIds);
+        Assert.Equal(LedgeGrabDiagnosticKind.InstallFailed, failure.Kind);
+        Assert.Equal(LedgeGrabInstallStage.BindSide, failure.Stage);
+        Assert.Equal(LedgeGrabSide.Right, failure.Side);
+        Assert.Equal("right bind failed in fake", failure.Exception!.Message);
+        Assert.Contains("Right side", failure.Message, StringComparison.Ordinal);
+        Assert.Null(failure.RawRow);
+    }
+
+    [Fact]
+    public void SameTypeInstancesWithDifferentSelectionsDoNotSharePlansTransformStateOrResources()
+    {
+        List<string> events = [];
+        RecordingPlatform platform = new(events);
+        RecordingInstaller installer = new(events);
+        List<LedgeGrabDiagnostic> reported = [];
+        LedgeGrabPlatformModifier composition = new(platform, installer, (_, d) => reported.Add(d));
+        ObjectData leftInstance = CreateData(
+            "platform-solid-santos-left",
+            "object_method = single",
+            "ledge_grab = left");
+        ObjectData rightInstance = CreateData(
+            "platform-solid-santos-right",
+            "object_method = single",
+            "ledge_grab = right");
+        ObjectData bothInstance = CreateData(
+            "platform-solid-santos-both",
+            "object_method = single",
+            "ledge_grab = both");
+
+        composition.Apply(null!, leftInstance, PropertiesParser.Parse(leftInstance.properties));
+        composition.Apply(null!, rightInstance, PropertiesParser.Parse(rightInstance.properties));
+        composition.Apply(null!, bothInstance, PropertiesParser.Parse(bothInstance.properties));
+
+        Assert.Equal(3, platform.Calls);
+        Assert.True(platform.Configured);
+        Assert.Equal(3, installer.Calls);
+        Assert.Equal(
+            new[]
+            {
+                "platform", "install", "create", "bind", "commit",
+                "platform", "install", "create", "bind", "commit",
+                "platform", "install", "create", "bind", "create", "bind", "commit",
+            },
+            events);
+        Assert.Equal(
+            new[] { "platform-solid-santos-left", "platform-solid-santos-right", "platform-solid-santos-both" },
+            installer.Installations.Select(call => call.ObjectId));
+        LedgeGrabPlan leftPlan = installer.Installations[0].Plan;
+        LedgeGrabPlan rightPlan = installer.Installations[1].Plan;
+        LedgeGrabPlan bothPlan = installer.Installations[2].Plan;
+        Assert.NotSame(leftPlan, rightPlan);
+        Assert.NotSame(leftPlan, bothPlan);
+        Assert.NotSame(rightPlan, bothPlan);
+        LedgeGrabSidePlan leftSide = Assert.Single(leftPlan.Sides);
+        LedgeGrabSidePlan rightSide = Assert.Single(rightPlan.Sides);
+        AssertDefaultSide(leftSide, LedgeGrabSide.Left, 0.15625f);
+        AssertDefaultSide(rightSide, LedgeGrabSide.Right, -0.15625f);
+        Assert.Equal(2, bothPlan.Sides.Count);
+        AssertDefaultSide(bothPlan.Sides[0], LedgeGrabSide.Left, 0.15625f);
+        AssertDefaultSide(bothPlan.Sides[1], LedgeGrabSide.Right, -0.15625f);
+        LedgeGrabSidePlan[] allSides =
+        [
+            leftSide,
+            rightSide,
+            bothPlan.Sides[0],
+            bothPlan.Sides[1],
+        ];
+        Assert.Equal(allSides.Length, allSides.Distinct().Count());
+        Assert.Equal(3, installer.AttemptResources.Count);
+        SuccessfulResources leftAttempt = installer.AttemptResources[0];
+        SuccessfulResources rightAttempt = installer.AttemptResources[1];
+        SuccessfulResources bothAttempt = installer.AttemptResources[2];
+        Assert.Single(leftAttempt.CreatedSides);
+        Assert.Single(rightAttempt.CreatedSides);
+        Assert.Equal(2, bothAttempt.CreatedSides.Count);
+        FakeSide[] allResources = leftAttempt.CreatedSides
+            .Concat(rightAttempt.CreatedSides)
+            .Concat(bothAttempt.CreatedSides)
+            .ToArray();
+        Assert.Equal(4, allResources.Length);
+        Assert.Equal(allResources.Length, allResources.Distinct().Count());
+        Assert.All(allResources, resource => Assert.True(resource.PartialChange));
+        Assert.All(allResources, resource => Assert.False(resource.CleanupAttempted));
+        Assert.Same(leftAttempt.CreatedSides[0], Assert.Single(leftAttempt.CommittedSides!));
+        Assert.Same(rightAttempt.CreatedSides[0], Assert.Single(rightAttempt.CommittedSides!));
+        Assert.Equal(2, bothAttempt.CommittedSides!.Count);
+        Assert.Same(bothAttempt.CreatedSides[0], bothAttempt.CommittedSides[0]);
+        Assert.Same(bothAttempt.CreatedSides[1], bothAttempt.CommittedSides[1]);
+        Assert.All(installer.AttemptResources, attempt => Assert.True(attempt.Committed));
+        Assert.All(installer.AttemptResources, attempt => Assert.False(attempt.RolledBack));
+        Assert.Empty(reported);
+
+        // Earlier instances keep their own plans after later instances are configured.
+        Assert.Same(leftPlan, installer.Installations[0].Plan);
+        Assert.Single(leftPlan.Sides);
+        AssertDefaultSide(leftPlan.Sides[0], LedgeGrabSide.Left, 0.15625f);
+        Assert.Same(rightPlan, installer.Installations[1].Plan);
+        Assert.Single(rightPlan.Sides);
+        AssertDefaultSide(rightPlan.Sides[0], LedgeGrabSide.Right, -0.15625f);
     }
 
     [Fact]
@@ -436,6 +706,100 @@ public class LedgeGrabCompositionTests
         Assert.Equal(new[] { "platform" }, events);
         Assert.True(platform.Configured);
         Assert.Equal(0, installer.Calls);
+    }
+
+    [Theory]
+    [InlineData("right")]
+    [InlineData("both")]
+    public void DecoratorReportsAnAttributedMalformedReservedRowOnceForRightAndBoth(string selectorValue)
+    {
+        List<string> events = [];
+        (LedgeGrabPlatformModifier composition, RecordingPlatform platform, RecordingInstaller installer,
+            List<LedgeGrabDiagnostic> reported, _, _) = Create(null, events);
+        List<(string Id, PropertiesDiagnosticSeverity Severity, string Message)> sharedLogs = [];
+        IModifier decorated = new PropertiesContractDecorator(composition, CaptureSharedLogs(sharedLogs));
+        ObjectData data = CreateData(
+            "platform-solid-santos",
+            "object_method = single",
+            "ledge_grab = " + selectorValue,
+            "  LEDGE_GRAB_EXTRA 3 ");
+
+        decorated.Apply(null!, data);
+
+        Assert.Empty(sharedLogs);
+        LedgeGrabDiagnostic diagnostic = Assert.Single(reported);
+        Assert.Equal(LedgeGrabDiagnosticKind.MalformedGrabRow, diagnostic.Kind);
+        Assert.Equal(PropertiesDiagnosticSeverity.Error, diagnostic.Severity);
+        Assert.Equal(2, diagnostic.PropertyIndex);
+        Assert.Equal("LEDGE_GRAB_EXTRA", diagnostic.Key);
+        Assert.Equal("  LEDGE_GRAB_EXTRA 3 ", diagnostic.RawRow);
+        Assert.Contains("properties[2]", diagnostic.Message, StringComparison.Ordinal);
+        Assert.Equal(new[] { "platform" }, events);
+        Assert.True(platform.Configured);
+        Assert.Equal(0, installer.Calls);
+    }
+
+    [Theory]
+    [InlineData("left")]
+    [InlineData("right")]
+    [InlineData("both")]
+    public void DecoratorKeepsUnrelatedDiagnosticsAtOriginalSeverityAndInstallsTheSelectedSides(
+        string selectorValue)
+    {
+        List<string> events = [];
+        (LedgeGrabPlatformModifier composition, RecordingPlatform platform, RecordingInstaller installer,
+            List<LedgeGrabDiagnostic> reported, _, _) = Create(null, events);
+        List<(string Id, PropertiesDiagnosticSeverity Severity, string Message)> sharedLogs = [];
+        IModifier decorated = new PropertiesContractDecorator(composition, CaptureSharedLogs(sharedLogs));
+        ObjectData data = CreateData(
+            "platform-solid-santos",
+            "object_method = single",
+            "ledge_grab = " + selectorValue,
+            "unrelated_gap",
+            "ordinary_empty =",
+            "x_boundary = outer",
+            "X_BOUNDARY = outer",
+            null!);
+
+        decorated.Apply(null!, data);
+
+        Assert.Empty(reported);
+        Assert.Equal(4, sharedLogs.Count);
+        Assert.All(sharedLogs, log => Assert.Equal("platform-solid-santos", log.Id));
+        Assert.Equal(
+            new[]
+            {
+                PropertiesDiagnosticSeverity.Error,
+                PropertiesDiagnosticSeverity.Warning,
+                PropertiesDiagnosticSeverity.Error,
+                PropertiesDiagnosticSeverity.Error,
+            },
+            sharedLogs.Select(log => log.Severity));
+        Assert.Contains("properties[2]", sharedLogs[0].Message, StringComparison.Ordinal);
+        Assert.Contains("'ordinary_empty'", sharedLogs[1].Message, StringComparison.Ordinal);
+        Assert.Contains("properties[5]", sharedLogs[2].Message, StringComparison.Ordinal);
+        Assert.Contains("properties[6]", sharedLogs[3].Message, StringComparison.Ordinal);
+        LedgeGrabSide[] expectedSides = selectorValue == "both"
+            ? new[] { LedgeGrabSide.Left, LedgeGrabSide.Right }
+            : new[] { selectorValue == "left" ? LedgeGrabSide.Left : LedgeGrabSide.Right };
+        string[] expectedEvents = new[] { "platform", "install" }
+            .Concat(expectedSides.Length == 1
+                ? new[] { "create", "bind", "commit" }
+                : new[] { "create", "bind", "create", "bind", "commit" })
+            .ToArray();
+        Assert.Equal(expectedEvents, events);
+        Assert.True(platform.Configured);
+        Assert.Equal(1, installer.Calls);
+        LedgeGrabPlan plan = Assert.IsType<LedgeGrabPlan>(installer.Plan);
+        Assert.Equal(expectedSides, plan.Sides.Select(side => side.Side));
+        Assert.DoesNotContain(platform.LastParsed!.Entries,
+            entry => entry.Name.IndexOf("ledge_grab", StringComparison.OrdinalIgnoreCase) >= 0);
+        SuccessfulResources attempt = Assert.Single(installer.AttemptResources);
+        Assert.Equal(expectedSides.Length, attempt.CreatedSides.Count);
+        Assert.True(attempt.Committed);
+        Assert.False(attempt.RolledBack);
+        Assert.NotNull(attempt.CommittedSides);
+        Assert.Equal(attempt.CreatedSides, attempt.CommittedSides!);
     }
 
     [Fact]

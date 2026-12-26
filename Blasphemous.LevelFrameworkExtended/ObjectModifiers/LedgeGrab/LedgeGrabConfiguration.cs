@@ -60,14 +60,13 @@ internal sealed class LedgeGrabDecision
 }
 
 /// <summary>
-/// First-slice selector validation and partitioning. Only <c>ledge_grab = left</c> is accepted,
-/// with ASCII case folding for the key and value. No other side, geometry override, anchor
-/// override or Fill policy is implemented in the #221 slice.
+/// Selector validation and partitioning. The selector accepts <c>left</c>, <c>right</c> or
+/// <c>both</c>, with ASCII case folding for the key and value. Geometry overrides, anchor
+/// overrides and Fill policy are outside this slice; those rows stay unknown to the grab consumer.
 /// </summary>
 internal static class LedgeGrabConfiguration
 {
     private const string Selector = "ledge_grab";
-    private const string SupportedValue = "left";
 
     /// <summary>Decides whether to disable, plan or reject the grab for one parsed document.</summary>
     /// <param name="raw">The original rows, used to locate attributable malformed input.</param>
@@ -94,10 +93,10 @@ internal static class LedgeGrabConfiguration
             }
         }
 
-        bool validLeft = selector != null && AsciiEquals(selector.Value, SupportedValue);
+        bool validSelection = selector != null && IsSupportedValue(selector.Value);
         foreach (PropertiesDiagnostic diagnostic in parsed.Diagnostics)
         {
-            if (!ClaimsDiagnostic(diagnostic, validLeft, raw))
+            if (!ClaimsDiagnostic(diagnostic, validSelection, raw))
             {
                 continue;
             }
@@ -126,7 +125,7 @@ internal static class LedgeGrabConfiguration
             }
         }
 
-        if (selector != null && !validLeft)
+        if (selector != null && !validSelection)
         {
             issues.Add(LedgeGrabDiagnostic.UnsupportedSelector(
                 selector.Index,
@@ -145,9 +144,9 @@ internal static class LedgeGrabConfiguration
         {
             return LedgeGrabDecision.Rejected(platformProperties, issues);
         }
-        if (validLeft)
+        if (validSelection)
         {
-            return LedgeGrabDecision.Planned(platformProperties, LedgeGrabPlan.CreateDefaultLeft());
+            return LedgeGrabDecision.Planned(platformProperties, CreateDefaultPlan(selector!.Value));
         }
         return LedgeGrabDecision.Disabled(platformProperties);
     }
@@ -169,13 +168,13 @@ internal static class LedgeGrabConfiguration
         PropertiesParseResult parsed,
         string?[]? raw)
     {
-        bool validLeft = HasSupportedLeftSelector(parsed.Entries);
-        return ClaimsDiagnostic(diagnostic, validLeft, raw);
+        bool validSelection = HasSupportedSelector(parsed.Entries);
+        return ClaimsDiagnostic(diagnostic, validSelection, raw);
     }
 
     private static bool ClaimsDiagnostic(
         PropertiesDiagnostic diagnostic,
-        bool validLeft,
+        bool validSelection,
         string?[]? raw)
     {
         if (IsSelectorName(diagnostic.Name))
@@ -183,7 +182,7 @@ internal static class LedgeGrabConfiguration
             return diagnostic.Kind == PropertiesDiagnosticKind.EmptyValue
                 || diagnostic.Kind == PropertiesDiagnosticKind.DuplicateName;
         }
-        if (diagnostic.Kind != PropertiesDiagnosticKind.MissingSeparator || !validLeft)
+        if (diagnostic.Kind != PropertiesDiagnosticKind.MissingSeparator || !validSelection)
         {
             return false;
         }
@@ -196,16 +195,40 @@ internal static class LedgeGrabConfiguration
         return element != null && IsReservedGrabToken(FirstToken(element));
     }
 
-    private static bool HasSupportedLeftSelector(IList<PropertiesEntry> entries)
+    private static bool HasSupportedSelector(IList<PropertiesEntry> entries)
     {
         foreach (PropertiesEntry entry in entries)
         {
-            if (IsSelectorName(entry.Name) && AsciiEquals(entry.Value, SupportedValue))
+            if (IsSelectorName(entry.Name) && IsSupportedValue(entry.Value))
             {
                 return true;
             }
         }
         return false;
+    }
+
+    private static bool IsSupportedValue(string? value)
+    {
+        return AsciiEquals(value, "left")
+            || AsciiEquals(value, "right")
+            || AsciiEquals(value, "both");
+    }
+
+    private static LedgeGrabPlan CreateDefaultPlan(string? value)
+    {
+        if (AsciiEquals(value, "left"))
+        {
+            return LedgeGrabPlan.CreateDefaultLeft();
+        }
+        if (AsciiEquals(value, "right"))
+        {
+            return LedgeGrabPlan.CreateDefaultRight();
+        }
+        if (AsciiEquals(value, "both"))
+        {
+            return LedgeGrabPlan.CreateDefaultBoth();
+        }
+        throw new ArgumentOutOfRangeException(nameof(value), value, "Unsupported ledge-grab selector value.");
     }
 
     private static string RawAt(string?[]? raw, int index)

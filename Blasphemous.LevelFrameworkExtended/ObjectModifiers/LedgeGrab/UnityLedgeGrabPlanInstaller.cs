@@ -14,8 +14,8 @@ internal interface ILedgeGrabPlanInstaller
 }
 
 /// <summary>
-/// Production adapter that turns the planned native grab side into a child of the platform root.
-/// The transaction core owns rollback; this adapter supplies the Unity resource operations.
+/// Production adapter that turns each planned native grab side into its own child subtree of the
+/// platform root. The transaction core owns rollback; this adapter supplies the Unity resource operations.
 /// </summary>
 internal sealed class UnityLedgeGrabPlanInstaller : ILedgeGrabPlanInstaller
 {
@@ -46,6 +46,7 @@ internal sealed class UnityLedgeGrabResources : ILedgeGrabResourceOperations<Gam
     private const string ClimbingLayerName = "Climbing";
     private readonly GameObject _platformObject;
     private readonly string _objectId;
+    private readonly HashSet<GameObject> _rolledBack = [];
 
     internal UnityLedgeGrabResources(GameObject platformObject, string objectId)
     {
@@ -53,14 +54,51 @@ internal sealed class UnityLedgeGrabResources : ILedgeGrabResourceOperations<Gam
         _objectId = objectId ?? throw new ArgumentNullException(nameof(objectId));
     }
 
+    /// <summary>Maps a planned side onto the native CliffLede side enum, never guessing by name or index.</summary>
+    internal static CliffLede.CliffLedeSide MapNativeSide(LedgeGrabSide side)
+    {
+        switch (side)
+        {
+            case LedgeGrabSide.Left:
+                return CliffLede.CliffLedeSide.Left;
+            case LedgeGrabSide.Right:
+                return CliffLede.CliffLedeSide.Right;
+            default:
+                throw new NotSupportedException($"No native CliffLede side mapping exists for {side}.");
+        }
+    }
+
+    /// <summary>Returns the distinct child root name for one side of one platform object.</summary>
+    internal static string SideRootName(string objectId, LedgeGrabSide side)
+    {
+        if (objectId == null)
+        {
+            throw new ArgumentNullException(nameof(objectId));
+        }
+        switch (side)
+        {
+            case LedgeGrabSide.Left:
+                return objectId + "_LedgeGrab_Left";
+            case LedgeGrabSide.Right:
+                return objectId + "_LedgeGrab_Right";
+            default:
+                throw new NotSupportedException($"No native grab resource mapping exists for side {side}.");
+        }
+    }
+
+    /// <summary>Returns the anchor child name belonging to one side root.</summary>
+    internal static string RootTargetName(string sideRootName)
+    {
+        if (sideRootName == null)
+        {
+            throw new ArgumentNullException(nameof(sideRootName));
+        }
+        return sideRootName + "_RootTarget";
+    }
+
     public GameObject CreateSide(LedgeGrabSidePlan side)
     {
-        if (side.Side != LedgeGrabSide.Left)
-        {
-            throw new NotSupportedException($"No native grab resource mapping exists for side {side.Side}.");
-        }
-
-        GameObject root = new($"{_objectId}_LedgeGrab_Left");
+        GameObject root = new(SideRootName(_objectId, side.Side));
         try
         {
             root.SetActive(false);
@@ -93,12 +131,10 @@ internal sealed class UnityLedgeGrabResources : ILedgeGrabResourceOperations<Gam
         trigger.offset = new Vector2(side.OffsetX, side.OffsetY);
 
         CliffLede ledge = resource.AddComponent<CliffLede>();
-        ledge.cliffLedeSide = side.Side == LedgeGrabSide.Left
-            ? CliffLede.CliffLedeSide.Left
-            : throw new NotSupportedException($"No native CliffLede side mapping exists for {side.Side}.");
+        ledge.cliffLedeSide = MapNativeSide(side.Side);
         ledge.isClimbable = true;
 
-        GameObject rootTarget = new($"{resource.name}_RootTarget");
+        GameObject rootTarget = new(RootTargetName(resource.name));
         bool parented = false;
         try
         {
@@ -137,7 +173,7 @@ internal sealed class UnityLedgeGrabResources : ILedgeGrabResourceOperations<Gam
 
     public void RollbackSide(LedgeGrabSidePlan side, GameObject resource)
     {
-        if (resource == null)
+        if (resource == null || !_rolledBack.Add(resource))
         {
             return;
         }
