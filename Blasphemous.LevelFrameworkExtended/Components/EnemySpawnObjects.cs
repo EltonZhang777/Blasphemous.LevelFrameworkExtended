@@ -63,7 +63,7 @@ internal static class EnemySpawnObjects
         new LevelObject("enemy-wheelCarrier", new SceneLoader("D01Z01S01_LOGIC", "ENEMIES/SPAWN (15)"), new EnemySpawnModifier("WheelCarrier", 0.11f)),
         new LevelObject("enemy-fool", new SceneLoader("D01Z01S01_LOGIC", "ENEMIES/SPAWN"), new EnemySpawnModifier("Fool", 0.12f)),
         new LevelObject("enemy-sewerCrawler", new SceneLoader("D01Z05S03_LOGIC", "CHARACTERS/ENEMIES/SPAWN (5)"), new EnemySpawnModifier("SewerCrawler", 0.10f)),
-        new LevelObject("enemy-brassRinger", new SceneLoader("D03Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (1)"), new EnemySpawnModifier("Brass Ringer", 0.10f)),
+        new LevelObject("enemy-brassRinger", new SceneLoader("D03Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN (1)"), new ChimeRingerSpawnModifier("Brass Ringer", 0.10f)),
         new LevelObject("enemy-cauldronNun", new SceneLoader("D02Z03S02_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("Cauldron Nun", 0.10f)),
         new LevelObject("enemy-wallEnemySnow", new SceneLoader("D02Z02S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN"), new EnemySpawnModifier("WallEnemySnow", 0.70f)),
         new LevelObject("enemy-patrollingFlyingEnemy", new SceneLoader("D03Z01S01_LOGIC", "CHARACTERS/ENEMIES/SPAWN_PATROLLING (3)"), new EnemySpawnModifier("PatrollingFlyingEnemy", 0.10f)),
@@ -152,6 +152,17 @@ internal sealed class EnemySpawnMarker : MonoBehaviour
     /// so anything they depend on has to be in place before <c>SetActive(true)</c>.
     /// </remarks>
     internal System.Action<Enemy> OnEnemyReady { get; set; }
+
+    /// <summary>
+    /// Gets or sets an optional creator-owned preparation that decides whether this placement may
+    /// be activated. It runs after <see cref="OnEnemyReady"/> and while the enemy is still inactive.
+    /// </summary>
+    /// <remarks>
+    /// This is the opt-in pre-activation boundary. Generic enemies leave it unset and keep the
+    /// default activation path. A creator that sets it returns a plan describing either normal
+    /// activation or a terminal skip whose cleanup the activator must honour.
+    /// </remarks>
+    internal System.Func<Enemy, EnemyActivationPlan> PrepareActivation { get; set; }
 }
 
 /// <summary>
@@ -189,6 +200,30 @@ internal sealed class EnemySpawnActivator : MonoBehaviour
             // Runs while the enemy is still disabled. Anything a behaviour looks up on
             // Start has to exist by now, because it only gets that one look.
             markers[i].OnEnemyReady?.Invoke(point.SpawnedEnemy);
+
+            // Creators that need a guarded activation opt in here. The shared pipeline only
+            // honours their plan and performs generic ordering and cleanup; it owns no
+            // knowledge of what the guard protects or why a placement was discarded.
+            EnemyActivationPlan plan = markers[i].PrepareActivation != null
+                ? markers[i].PrepareActivation(point.SpawnedEnemy)
+                : EnemyActivationPlan.Activate;
+            if (plan.Decision != EnemyActivationDecision.Activate)
+            {
+                try
+                {
+                    plan.EnsureCleanedUp();
+                }
+                finally
+                {
+                    // A discarded placement must leave no activation marker or callback behind.
+                    // This is generic terminal hygiene; only opting-in creators return this plan.
+                    markers[i].OnEnemyReady = null;
+                    markers[i].PrepareActivation = null;
+                    DestroyImmediate(markers[i]);
+                }
+
+                continue;
+            }
 
             point.SpawnedEnemy.gameObject.SetActive(true);
             WakeLateSpawn(point.SpawnedEnemy);
