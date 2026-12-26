@@ -2,9 +2,12 @@
 using Blasphemous.LevelFrameworkExtended.Components;
 using Blasphemous.ModdingAPI;
 using Framework.Managers;
+using Gameplay.GameControllers.AnimationBehaviours.Enemies.ChimeRinger;
 using Gameplay.GameControllers.Enemies.ChimeRinger;
 using Gameplay.GameControllers.Enemies.ChimeRinger.AI;
+using Gameplay.GameControllers.Enemies.ChimeRinger.Animator;
 using Gameplay.GameControllers.Entities;
+using Gameplay.GameControllers.Entities.Animations;
 using HarmonyLib;
 using System;
 using System.Collections.Generic;
@@ -16,7 +19,96 @@ using UnityEngine.SceneManagement;
 namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers;
 
 /// <summary>
-/// Formats the core's structured decisions for the existing mod log. No game exception text or
+/// Channel and bounded message produced from one structured Chime diagnostic. This is plain
+/// managed formatting and can be asserted without executing ModLog or any Unity API.
+/// </summary>
+internal sealed class ChimeFormattedDiagnostic
+{
+    internal ChimeFormattedDiagnostic(ChimeDiagnosticSeverity severity, string message)
+    {
+        Severity = severity;
+        Message = message;
+    }
+
+    internal ChimeDiagnosticSeverity Severity { get; }
+    internal string Message { get; }
+}
+
+/// <summary>
+/// Formats the core's structured decisions without reading game exception text or Unity logs.
+/// Only a confirmed missing capability is labelled missing; an unknown probe outcome and a
+/// generic preparation/guard failure keep their own failure category.
+/// </summary>
+internal static class ChimeDiagnosticFormatter
+{
+    internal static ChimeFormattedDiagnostic Format(ChimeDiagnostic diagnostic)
+    {
+        if (diagnostic == null)
+            throw new ArgumentNullException(nameof(diagnostic));
+
+        if (diagnostic.Severity == ChimeDiagnosticSeverity.Error)
+        {
+            string outcome = IsMissingCapability(diagnostic.Category)
+                ? $"missingCapability={diagnostic.Category}{DetailSuffix(diagnostic)}"
+                : $"failure={diagnostic.Category}";
+            return new ChimeFormattedDiagnostic(
+                ChimeDiagnosticSeverity.Error,
+                $"[{diagnostic.TypeId}] mode={diagnostic.Mode} edit='{diagnostic.Identity}' " +
+                $"scene='{diagnostic.ActiveScene}' {outcome}; " +
+                "activation was denied; terminal cleanup was attempted.");
+        }
+
+        if (diagnostic.Mode == ChimeDiagnosticMode.LimitedCombat)
+        {
+            return new ChimeFormattedDiagnostic(
+                ChimeDiagnosticSeverity.Warning,
+                $"[{diagnostic.TypeId}] mode={diagnostic.Mode} edit='{diagnostic.Identity}' " +
+                $"scene='{diagnostic.ActiveScene}' missingCapability={diagnostic.Category}{DetailSuffix(diagnostic)}; " +
+                "limited combat was activated without this required animator capability.");
+        }
+
+        string repetitions = diagnostic.IsRepeatSummary
+            ? $" repeated={diagnostic.Count} (further bells in this state are counted silently)"
+            : string.Empty;
+        return new ChimeFormattedDiagnostic(
+            ChimeDiagnosticSeverity.Warning,
+            $"[{diagnostic.TypeId}] mode={diagnostic.Mode} edit='{diagnostic.Identity}' " +
+            $"scene='{diagnostic.ActiveScene}' linkage={diagnostic.Category} " +
+            $"providerReadiness={diagnostic.ProviderState}{repetitions}; " +
+            "only this Chime's trap dispatch was skipped.");
+    }
+
+    private static string DetailSuffix(ChimeDiagnostic diagnostic)
+    {
+        return string.IsNullOrEmpty(diagnostic.CapabilityDetail)
+            ? string.Empty
+            : $" capability='{diagnostic.CapabilityDetail}'";
+    }
+
+    private static bool IsMissingCapability(ChimeDiagnosticCategory category)
+    {
+        switch (category)
+        {
+            case ChimeDiagnosticCategory.MissingAnimator:
+            case ChimeDiagnosticCategory.AnimatorDisabled:
+            case ChimeDiagnosticCategory.MissingAnimatorInyector:
+            case ChimeDiagnosticCategory.MissingAnimatorInyectorOwner:
+            case ChimeDiagnosticCategory.AnimatorInyectorDisabled:
+            case ChimeDiagnosticCategory.AnimatorInyectorUnreachable:
+            case ChimeDiagnosticCategory.MissingController:
+            case ChimeDiagnosticCategory.MissingLayer:
+            case ChimeDiagnosticCategory.MissingTrigger:
+            case ChimeDiagnosticCategory.MissingState:
+            case ChimeDiagnosticCategory.MissingDeathBehaviourType:
+                return true;
+            default:
+                return false;
+        }
+    }
+}
+
+/// <summary>
+/// Sends the formatter's bounded decisions to the existing mod log. No game exception text or
 /// Unity log is captured, rewritten, or forwarded through this sink.
 /// </summary>
 internal sealed class ChimeModLogSink : IChimeDiagnosticSink
@@ -24,23 +116,11 @@ internal sealed class ChimeModLogSink : IChimeDiagnosticSink
     /// <inheritdoc/>
     public void Report(ChimeDiagnostic diagnostic)
     {
-        if (diagnostic.Severity == ChimeDiagnosticSeverity.Error)
-        {
-            ModLog.Error(
-                $"[{diagnostic.TypeId}] mode={diagnostic.Mode} edit='{diagnostic.Identity}' " +
-                $"scene='{diagnostic.ActiveScene}' failure={diagnostic.Category}; " +
-                "activation was denied; terminal cleanup was attempted.");
-            return;
-        }
-
-        string repetitions = diagnostic.IsRepeatSummary
-            ? $" repeated={diagnostic.Count} (further bells in this state are counted silently)"
-            : string.Empty;
-        ModLog.Warn(
-            $"[{diagnostic.TypeId}] mode={diagnostic.Mode} edit='{diagnostic.Identity}' " +
-            $"scene='{diagnostic.ActiveScene}' linkage={diagnostic.Category} " +
-            $"providerReadiness={diagnostic.ProviderState}{repetitions}; " +
-            "only this Chime's trap dispatch was skipped.");
+        ChimeFormattedDiagnostic formatted = ChimeDiagnosticFormatter.Format(diagnostic);
+        if (formatted.Severity == ChimeDiagnosticSeverity.Error)
+            ModLog.Error(formatted.Message);
+        else
+            ModLog.Warn(formatted.Message);
     }
 }
 
@@ -69,6 +149,10 @@ internal sealed class ChimeRingerActivationPort : IChimeActivationPort
 
     private static readonly FieldInfo? PoolDictionaryField = typeof(PoolManager).GetField(
         "poolDictionary",
+        BindingFlags.Instance | BindingFlags.NonPublic);
+
+    private static readonly FieldInfo? InjectorOwnerField = typeof(EnemyAnimatorInyector).GetField(
+        "OwnerEntity",
         BindingFlags.Instance | BindingFlags.NonPublic);
 
     private readonly Enemy _enemy;
@@ -109,6 +193,128 @@ internal sealed class ChimeRingerActivationPort : IChimeActivationPort
             HasLiveManager = manager != null,
             ActiveScene = activeScene,
         };
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// Reads only the animator already cached by Entity.Awake and the injector cached by the
+    /// authentic Chime. EnemyAnimatorInyector.Start assigns that owner's Animator to the injector
+    /// used by the behaviour, so the probe reads whether the injector is enabled and whether its
+    /// path would become active when this clone's root is enabled. It checks the injector's
+    /// serialized OwnerEntity still names this Chime as well. It never writes a
+    /// parameter/trigger, evaluates a transition, changes a controller, or creates another
+    /// Animator. Layer names are enumerated using only indices below layerCount; GetLayerIndex is
+    /// deliberately not called, so no "-1" is ever passed to a native query. State existence is
+    /// checked only when layer zero is Base Layer. The cleanup behaviour lookup records only
+    /// whether the authentic type is present on the Animator; it does not observe which state owns
+    /// an instance or its engine-side enabled flag. Under the accepted trusted-authentic-asset
+    /// assumption, T1's serialized evidence of the original prefab/controller (the enabled cleanup
+    /// behaviour on Death) supplements that observable type-presence fact for the supported path.
+    /// This is not direct runtime proof and cannot exclude a runtime-modified controller which
+    /// preserves the observed shape while disabling or relocating the behaviour. That residual risk
+    /// and native query behavior remain for separately authorized #217 runtime validation.
+    /// Fresh plain-data copies are returned for every preparation. The native semantics of these
+    /// queries on a never-started clone remain Real-profile evidence, not net48 test coverage.
+    /// </remarks>
+    public ChimeAnimatorObservation? ObserveAnimator()
+    {
+        ChimeAnimatorObservation observation = new ChimeAnimatorObservation();
+        Enemy enemy = _enemy;
+        ChimeRinger? chime = enemy != null ? enemy as ChimeRinger : null;
+        if (chime == null)
+            return observation;
+
+        // EnemyAnimatorInyector.Start assigns EntityAnimator from OwnerEntity.Animator, which
+        // Entity.Awake populated from the child Animator. Probe that same owned reference only.
+        Animator? animator = chime.Animator;
+        if (animator == null)
+            return observation;
+
+        observation.AnimatorPresent = true;
+        observation.AnimatorRunnable = animator.enabled
+            && WouldBeActiveUnderReusedRoot(animator.transform, chime.transform);
+        ChimeRingerAnimatorInyector? injector = chime.AnimatorInyector;
+        observation.InjectorPresent = injector != null;
+        if (injector != null)
+        {
+            observation.InjectorOwnerLinked = IsInyectorOwnedBy(injector, chime);
+            observation.InjectorEnabled = injector.enabled;
+            observation.InjectorReachableAfterRootEnabled =
+                WouldBeActiveUnderReusedRoot(injector.transform, chime.transform);
+        }
+        if (!observation.AnimatorRunnable)
+            return observation;
+
+        RuntimeAnimatorController? controller = animator.runtimeAnimatorController;
+        if (controller == null)
+            return observation;
+        observation.ControllerPresent = true;
+
+        int layerCount = animator.layerCount;
+        string?[] layers = new string?[layerCount > 0 ? layerCount : 0];
+        for (int i = 0; i < layerCount; i++)
+        {
+            string layerName = animator.GetLayerName(i) ?? string.Empty;
+            layers[i] = layerName;
+        }
+
+        observation.Layers = layers;
+        int baseLayerIndex = layers.Length > 0
+            && string.Equals(
+                layers[0],
+                ChimeRingerAnimationProfile.BaseLayer,
+                StringComparison.Ordinal)
+            ? 0
+            : -1;
+
+        AnimatorControllerParameter[] parameters = animator.parameters;
+        int parameterCount = parameters != null ? parameters.Length : 0;
+        ChimeAnimatorParameterObservation?[] parameterCopies =
+            new ChimeAnimatorParameterObservation?[parameterCount];
+        for (int i = 0; i < parameterCount; i++)
+        {
+            AnimatorControllerParameter parameter = parameters![i];
+            if (parameter == null)
+                continue;
+            parameterCopies[i] = new ChimeAnimatorParameterObservation
+            {
+                Name = parameter.name,
+                Kind = ParameterKind(parameter.type),
+            };
+        }
+
+        observation.Parameters = parameterCopies;
+
+        // State ids are meaningful only on a layer that actually exists. The core infers the
+        // missing layer from this bounded-name snapshot; this adapter never mints or uses -1.
+        if (baseLayerIndex < 0)
+            return observation;
+
+        string[] requiredStates = ChimeRingerAnimationProfile.RequiredStates;
+        ChimeAnimatorStateObservation?[] states =
+            new ChimeAnimatorStateObservation?[requiredStates.Length];
+        for (int i = 0; i < requiredStates.Length; i++)
+        {
+            string stateName = requiredStates[i];
+            bool exists = animator.HasState(
+                    baseLayerIndex,
+                    Animator.StringToHash(ChimeRingerAnimationProfile.BaseLayer + "." + stateName))
+                || animator.HasState(
+                    baseLayerIndex,
+                    Animator.StringToHash(stateName));
+            states[i] = new ChimeAnimatorStateObservation
+            {
+                Name = stateName,
+                Exists = exists,
+            };
+        }
+
+        observation.States = states;
+        // Public type-presence observation only; no claim about runtime binding or enabled state.
+        // The policy combines this with T1's static authentic-asset evidence as its trust anchor.
+        observation.DeathBehaviourTypePresent =
+            animator.GetBehaviour<ChimeRingerDeathBehaviour>() != null;
+        return observation;
     }
 
     /// <inheritdoc/>
@@ -276,6 +482,32 @@ internal sealed class ChimeRingerActivationPort : IChimeActivationPort
     {
         string? name = gameObject.scene.name;
         return name ?? string.Empty;
+    }
+
+    private static ChimeAnimatorParameterKind ParameterKind(AnimatorControllerParameterType type)
+    {
+        switch (type)
+        {
+            case AnimatorControllerParameterType.Float: return ChimeAnimatorParameterKind.Float;
+            case AnimatorControllerParameterType.Int: return ChimeAnimatorParameterKind.Int;
+            case AnimatorControllerParameterType.Bool: return ChimeAnimatorParameterKind.Bool;
+            case AnimatorControllerParameterType.Trigger: return ChimeAnimatorParameterKind.Trigger;
+            default: return ChimeAnimatorParameterKind.Unknown;
+        }
+    }
+
+    private static bool IsInyectorOwnedBy(ChimeRingerAnimatorInyector injector, ChimeRinger owner)
+    {
+        FieldInfo? ownerField = InjectorOwnerField;
+        if (ownerField == null)
+        {
+            // A missing reflected contract is a probe failure, never evidence of a healthy link.
+            throw new MissingFieldException(
+                typeof(EnemyAnimatorInyector).FullName,
+                "OwnerEntity");
+        }
+
+        return ReferenceEquals(ownerField.GetValue(injector) as ChimeRinger, owner);
     }
 
     /// <summary>

@@ -2,6 +2,7 @@ using Blasphemous.LevelFrameworkExtended.Components;
 using Blasphemous.LevelFrameworkExtended.ObjectModifiers;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Xunit;
 
 namespace Blasphemous.LevelFrameworkExtended.ChimeRingerPolicyTests;
@@ -24,6 +25,7 @@ public class ChimeRingerPolicyTests
         Assert.Equal(EnemyActivationDecision.Activate, plan.Decision);
         Assert.Equal(new[] { "install", "verify", "activate" }, port.Events);
         Assert.NotNull(port.ActiveGuard);
+        Assert.Equal(1, port.AnimatorObservationCount);
         Assert.Empty(port.Diagnostics);
 
         Ring(port);
@@ -774,9 +776,982 @@ public class ChimeRingerPolicyTests
         Assert.Equal(cleanupEvents, port.Events);
     }
 
+    [Fact]
+    public void MissingAnimatorIsTerminallySkippedBeforeAnyGuardInstallation()
+    {
+        RecordingChimePort port = new();
+        port.Animator.AnimatorPresent = false;
+        port.Animator.AnimatorRunnable = false;
+        port.Animator.InjectorPresent = false;
+        port.Animator.ControllerPresent = false;
+        port.Animator.Layers = null;
+        port.Animator.Parameters = null;
+        port.Animator.States = null;
+        port.Animator.DeathBehaviourTypePresent = false;
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        Assert.Empty(port.RegisteredGuards);
+        Assert.Null(port.ActiveGuard);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticSeverity.Error, error.Severity);
+        Assert.Equal(ChimeDiagnosticMode.TerminalSkip, error.Mode);
+        Assert.Equal(ChimeDiagnosticCategory.MissingAnimator, error.Category);
+        Assert.Equal("Animator", error.CapabilityDetail);
+        Assert.Equal("bell-1", error.Identity);
+        Assert.Equal("enemy-brassRinger", error.TypeId);
+        Assert.Equal(Scene, error.ActiveScene);
+    }
+
+    [Fact]
+    public void DisabledOrUnreachableAnimatorIsNotMistakenForAHealthyController()
+    {
+        RecordingChimePort port = new();
+        port.Animator.AnimatorRunnable = false;
+        port.Animator.InjectorEnabled = false;
+        port.Animator.InjectorReachableAfterRootEnabled = false;
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        Assert.Empty(port.RegisteredGuards);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticSeverity.Error, error.Severity);
+        Assert.Equal(ChimeDiagnosticCategory.AnimatorDisabled, error.Category);
+        Assert.Equal("Animator", error.CapabilityDetail);
+        Assert.Equal(ChimeDiagnosticMode.TerminalSkip, error.Mode);
+    }
+
+    [Fact]
+    public void MissingAnimatorInyectorIsItsOwnRequiredStartupCapability()
+    {
+        RecordingChimePort port = new();
+        port.Animator.InjectorPresent = false;
+        port.Animator.InjectorOwnerLinked = false;
+        port.Animator.InjectorEnabled = false;
+        port.Animator.InjectorReachableAfterRootEnabled = false;
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticSeverity.Error, error.Severity);
+        Assert.Equal(ChimeDiagnosticMode.TerminalSkip, error.Mode);
+        Assert.Equal(ChimeDiagnosticCategory.MissingAnimatorInyector, error.Category);
+        Assert.Equal("ChimeRingerAnimatorInyector", error.CapabilityDetail);
+    }
+
+    [Fact]
+    public void DisabledInyectorCannotInitializeItsAnimatorDriverAndIsTerminallySkipped()
+    {
+        RecordingChimePort port = new();
+        port.Animator.InjectorEnabled = false;
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        Assert.Empty(port.RegisteredGuards);
+        Assert.Null(port.ActiveGuard);
+        Assert.Equal(0, port.DispatchCount);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticSeverity.Error, error.Severity);
+        Assert.Equal(ChimeDiagnosticMode.TerminalSkip, error.Mode);
+        Assert.Equal(ChimeDiagnosticCategory.AnimatorInyectorDisabled, error.Category);
+        Assert.Equal("ChimeRingerAnimatorInyector", error.CapabilityDetail);
+        Assert.Equal("bell-1", error.Identity);
+        Assert.Equal("enemy-brassRinger", error.TypeId);
+        Assert.Equal(Scene, error.ActiveScene);
+        Assert.Equal(1, error.Count);
+        Assert.False(error.IsRepeatSummary);
+    }
+
+    [Fact]
+    public void UnreachableInyectorCannotInitializeItsAnimatorDriverAndIsTerminallySkipped()
+    {
+        RecordingChimePort port = new();
+        port.Animator.InjectorReachableAfterRootEnabled = false;
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        Assert.Empty(port.RegisteredGuards);
+        Assert.Null(port.ActiveGuard);
+        Assert.Equal(0, port.DispatchCount);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticSeverity.Error, error.Severity);
+        Assert.Equal(ChimeDiagnosticMode.TerminalSkip, error.Mode);
+        Assert.Equal(ChimeDiagnosticCategory.AnimatorInyectorUnreachable, error.Category);
+        Assert.Equal("ChimeRingerAnimatorInyector", error.CapabilityDetail);
+        Assert.Equal("bell-1", error.Identity);
+        Assert.Equal("enemy-brassRinger", error.TypeId);
+        Assert.Equal(Scene, error.ActiveScene);
+        Assert.Equal(1, error.Count);
+        Assert.False(error.IsRepeatSummary);
+    }
+
+    [Fact]
+    public void PresentInyectorWithoutItsOwnerLinkCannotSupplyTheChimeAnimator()
+    {
+        RecordingChimePort port = new();
+        port.Animator.InjectorOwnerLinked = false;
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        Assert.Empty(port.RegisteredGuards);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticSeverity.Error, error.Severity);
+        Assert.Equal(ChimeDiagnosticMode.TerminalSkip, error.Mode);
+        Assert.Equal(ChimeDiagnosticCategory.MissingAnimatorInyectorOwner, error.Category);
+        Assert.Equal("OwnerEntity", error.CapabilityDetail);
+        Assert.Equal("enemy-brassRinger", error.TypeId);
+    }
+
+    [Fact]
+    public void CoherentProofReportsDisconnectedInyectorWithoutRepeatingItOnBell()
+    {
+        RecordingChimePort port = new();
+        port.Animator.InjectorOwnerLinked = false;
+
+        EnemyActivationPlan plan = Activate(port, ChimeAnimationProofOutcome.LimitedCombatCoherent);
+
+        Assert.Equal(EnemyActivationDecision.Activate, plan.Decision);
+        Assert.Equal(new[] { "install", "verify", "warn", "activate" }, port.Events);
+        Assert.NotNull(port.ActiveGuard);
+        Assert.True(port.ActiveGuard!.IsActive);
+        ChimeDiagnostic warning = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticSeverity.Warning, warning.Severity);
+        Assert.Equal(ChimeDiagnosticMode.LimitedCombat, warning.Mode);
+        Assert.Equal(ChimeDiagnosticCategory.MissingAnimatorInyectorOwner, warning.Category);
+        Assert.Equal("OwnerEntity", warning.CapabilityDetail);
+
+        Ring(port);
+
+        Assert.Equal(1, port.DispatchCount);
+        Assert.Single(port.Diagnostics);
+        Assert.Equal(0, port.DeactivateCount);
+        Assert.Equal(0, port.DestroyCount);
+    }
+
+    [Fact]
+    public void MissingControllerIsOneTerminalCapabilityWithoutDerivedUnknownWarnings()
+    {
+        RecordingChimePort port = new();
+        port.Animator.ControllerPresent = false;
+        port.Animator.Layers = null;
+        port.Animator.Parameters = null;
+        port.Animator.States = null;
+        port.Animator.DeathBehaviourTypePresent = false;
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticSeverity.Error, error.Severity);
+        Assert.Equal(ChimeDiagnosticMode.TerminalSkip, error.Mode);
+        Assert.Equal(ChimeDiagnosticCategory.MissingController, error.Category);
+        Assert.Equal("RuntimeAnimatorController", error.CapabilityDetail);
+    }
+
+    [Fact]
+    public void MissingBaseLayerIsRejectedWithoutQueryingDerivedStatesAsSeparateRootCauses()
+    {
+        RecordingChimePort port = new();
+        port.Animator.Layers = new string?[] { "Unrelated Layer" };
+        port.Animator.States = null;
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticCategory.MissingLayer, error.Category);
+        Assert.Equal("Base Layer", error.CapabilityDetail);
+    }
+
+    [Fact]
+    public void BaseLayerAtAnotherIndexDoesNotReplaceTheRequiredFirstLayer()
+    {
+        RecordingChimePort port = new();
+        port.Animator.Layers = new string?[] { "Unrelated Layer", "Base Layer" };
+        port.Animator.States = null;
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        Assert.Empty(port.RegisteredGuards);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticSeverity.Error, error.Severity);
+        Assert.Equal(ChimeDiagnosticMode.TerminalSkip, error.Mode);
+        Assert.Equal(ChimeDiagnosticCategory.MissingLayer, error.Category);
+        Assert.Equal("Base Layer", error.CapabilityDetail);
+    }
+
+    [Theory]
+    [InlineData("CAST")]
+    [InlineData("DEATH")]
+    [InlineData("HURT")]
+    public void MissingRequiredTriggerIsATerminalCapability(string triggerName)
+    {
+        RecordingChimePort port = new();
+        RemoveParameter(port.Animator, triggerName);
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticSeverity.Error, error.Severity);
+        Assert.Equal(ChimeDiagnosticCategory.MissingTrigger, error.Category);
+        Assert.Equal(triggerName, error.CapabilityDetail);
+    }
+
+    [Fact]
+    public void WrongParameterKindCannotSatisfyARequiredTrigger()
+    {
+        RecordingChimePort port = new();
+        SetParameterKind(port.Animator, "CAST", ChimeAnimatorParameterKind.Bool);
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticCategory.MissingTrigger, error.Category);
+        Assert.Equal("CAST", error.CapabilityDetail);
+    }
+
+    [Theory]
+    [InlineData("Idle")]
+    [InlineData("Cast")]
+    [InlineData("Hurt")]
+    [InlineData("Death")]
+    public void MissingRequiredControllerStateIsATerminalCapability(string stateName)
+    {
+        RecordingChimePort port = new();
+        SetStateExists(port.Animator, stateName, false);
+        // A cleanup behaviour type observable somewhere cannot make a missing Death state usable.
+        port.Animator.DeathBehaviourTypePresent = true;
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticSeverity.Error, error.Severity);
+        Assert.Equal(ChimeDiagnosticCategory.MissingState, error.Category);
+        Assert.Equal(stateName, error.CapabilityDetail);
+    }
+
+    [Fact]
+    public void AbsentCleanupBehaviourTypeIsNotConsideredSupported()
+    {
+        RecordingChimePort port = new();
+        port.Animator.DeathBehaviourTypePresent = false;
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        Assert.Empty(port.RegisteredGuards);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticSeverity.Error, error.Severity);
+        Assert.Equal(ChimeDiagnosticMode.TerminalSkip, error.Mode);
+        Assert.Equal(ChimeDiagnosticCategory.MissingDeathBehaviourType, error.Category);
+        Assert.Equal("ChimeRingerDeathBehaviour", error.CapabilityDetail);
+    }
+
+    [Fact]
+    public void RecordedProofTerminalisesPartialProfileWithOnlyOneErrorAndNoWarnings()
+    {
+        RecordingChimePort port = new();
+        ApplyPartialAnimatorFaults(port.Animator);
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        Assert.Empty(port.RegisteredGuards);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticSeverity.Error, error.Severity);
+        Assert.Equal(ChimeDiagnosticMode.TerminalSkip, error.Mode);
+        Assert.Equal(ChimeDiagnosticCategory.MissingTrigger, error.Category);
+        Assert.Equal("HURT", error.CapabilityDetail);
+    }
+
+    [Fact]
+    public void CoherentLimitedProofActivatesWithGuardAndOneWarningPerMissingCapability()
+    {
+        RecordingChimePort port = new();
+        ApplyPartialAnimatorFaults(port.Animator);
+
+        EnemyActivationPlan plan = Activate(port, ChimeAnimationProofOutcome.LimitedCombatCoherent);
+
+        Assert.Equal(EnemyActivationDecision.Activate, plan.Decision);
+        Assert.Equal(new[] { "install", "verify", "warn", "warn", "warn", "warn", "activate" }, port.Events);
+        Assert.NotNull(port.ActiveGuard);
+        Assert.True(port.ActiveGuard!.IsActive);
+        Assert.Empty(port.Registry.Where(guard => !ReferenceEquals(guard, port.ActiveGuard)));
+        Assert.Equal(4, port.Diagnostics.Count);
+        Assert.All(port.Diagnostics, diagnostic =>
+        {
+            Assert.Equal(ChimeDiagnosticSeverity.Warning, diagnostic.Severity);
+            Assert.Equal(ChimeDiagnosticMode.LimitedCombat, diagnostic.Mode);
+            Assert.Equal("bell-1", diagnostic.Identity);
+            Assert.Equal("enemy-brassRinger", diagnostic.TypeId);
+            Assert.Equal(Scene, diagnostic.ActiveScene);
+            Assert.Equal(1, diagnostic.Count);
+            Assert.False(diagnostic.IsRepeatSummary);
+        });
+        Assert.Equal(
+            new[]
+            {
+                "MissingTrigger:HURT",
+                "MissingState:Cast",
+                "MissingState:Hurt",
+                "MissingDeathBehaviourType:ChimeRingerDeathBehaviour",
+            },
+            port.Diagnostics.Select(diagnostic => diagnostic.Category + ":" + diagnostic.CapabilityDetail));
+
+        Ring(port);
+        Ring(port);
+
+        Assert.Equal(2, port.DispatchCount);
+        Assert.Equal(4, port.Diagnostics.Count);
+        Assert.Equal(0, port.DeactivateCount);
+        Assert.Equal(0, port.DestroyCount);
+    }
+
+    [Theory]
+    [InlineData((int)ChimeAnimationProofOutcome.LimitedCombatNotCoherent)]
+    [InlineData((int)ChimeAnimationProofOutcome.LimitedCombatCoherent)]
+    public void ThrowingAnimatorProbeCannotAuthorizeEitherOutcomeAndCleansUpOnce(int proofValue)
+    {
+        RecordingChimePort port = new() { ThrowsWhileProbingAnimator = true };
+
+        EnemyActivationPlan plan = Activate(port, (ChimeAnimationProofOutcome)proofValue);
+        string[] afterFirst = port.Events.ToArray();
+
+        plan.EnsureCleanedUp();
+        port.ReconsiderWakeOrReenable(plan);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        Assert.Equal(afterFirst, port.Events);
+        Assert.Empty(port.RegisteredGuards);
+        Assert.Equal(1, port.AnimatorObservationCount);
+        Assert.Equal(1, port.DeactivateCount);
+        Assert.Equal(1, port.DestroyCount);
+        Assert.Equal(1, port.ActiveAndGoneCount);
+        Assert.Single(port.Diagnostics);
+        ChimeDiagnostic error = port.Diagnostics[0];
+        Assert.Equal(ChimeDiagnosticSeverity.Error, error.Severity);
+        Assert.Equal(ChimeDiagnosticMode.TerminalSkip, error.Mode);
+        Assert.Equal(ChimeDiagnosticCategory.AnimatorProbeFailed, error.Category);
+        Assert.Equal("bell-1", error.Identity);
+        Assert.Equal("enemy-brassRinger", error.TypeId);
+        Assert.Equal(Scene, error.ActiveScene);
+    }
+
+    [Fact]
+    public void NullAnimatorObservationFailsClosedAsProbeFailure()
+    {
+        RecordingChimePort port = new() { AnimatorObservationIsNull = true };
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        Assert.Empty(port.RegisteredGuards);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticCategory.AnimatorProbeFailed, error.Category);
+        Assert.Equal(ChimeDiagnosticSeverity.Error, error.Severity);
+        Assert.Equal(ChimeDiagnosticMode.TerminalSkip, error.Mode);
+    }
+
+    [Fact]
+    public void IncompleteControllerObservationFailsClosedInsteadOfBeingTrustedAsSupported()
+    {
+        RecordingChimePort port = new();
+        port.Animator.Layers = null;
+        port.Animator.Parameters = null;
+        port.Animator.States = null;
+
+        EnemyActivationPlan plan = Activate(port, ChimeAnimationProofOutcome.LimitedCombatCoherent);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        Assert.Empty(port.RegisteredGuards);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticCategory.AnimatorProbeFailed, error.Category);
+        Assert.Equal(ChimeDiagnosticMode.TerminalSkip, error.Mode);
+    }
+
+    [Fact]
+    public void CoherentProofStillRequiresVerifiedTrapGuardBeforeDegradedActivation()
+    {
+        RecordingChimePort port = new() { VerificationSucceeds = false };
+        RemoveParameter(port.Animator, "CAST");
+
+        EnemyActivationPlan plan = Activate(port, ChimeAnimationProofOutcome.LimitedCombatCoherent);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(
+            new[] { "install", "verify", "rollback", "deactivate", "destroy", "error" },
+            port.Events);
+        ChimeTrapGuard attempted = Assert.Single(port.RegisteredGuards);
+        Assert.False(attempted.IsActive);
+        Assert.False(attempted.ShouldDispatch());
+        Assert.Empty(port.Registry);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticSeverity.Error, error.Severity);
+        Assert.Equal(ChimeDiagnosticMode.TerminalSkip, error.Mode);
+        Assert.Equal(ChimeDiagnosticCategory.GuardVerificationFailed, error.Category);
+        Assert.Equal(1, port.AnimatorObservationCount);
+    }
+
+    [Fact]
+    public void LimitedCombatWithUnavailableTrapLinkageKeepsGuardSuppressingOnlyDispatch()
+    {
+        RecordingChimePort port = new();
+        RemoveParameter(port.Animator, "CAST");
+        ChimeTrapTargetObservation[] traps = port.Linkage.Traps!;
+        traps[0].IsUsable = false;
+
+        EnemyActivationPlan plan = Activate(port, ChimeAnimationProofOutcome.LimitedCombatCoherent);
+
+        Assert.Equal(EnemyActivationDecision.Activate, plan.Decision);
+        Assert.Equal(new[] { "install", "verify", "warn", "activate" }, port.Events);
+        Assert.NotNull(port.ActiveGuard);
+        Assert.True(port.ActiveGuard!.IsActive);
+        ChimeDiagnostic activationWarning = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticSeverity.Warning, activationWarning.Severity);
+        Assert.Equal(ChimeDiagnosticMode.LimitedCombat, activationWarning.Mode);
+        Assert.Equal(ChimeDiagnosticCategory.MissingTrigger, activationWarning.Category);
+        Assert.Equal("CAST", activationWarning.CapabilityDetail);
+
+        Ring(port);
+
+        Assert.Equal(0, port.DispatchCount);
+        Assert.Equal(new[] { "call-audio" }, port.BellEvents);
+        Assert.Equal(2, port.Diagnostics.Count);
+        ChimeDiagnostic trapWarning = port.Diagnostics[1];
+        Assert.Equal(ChimeDiagnosticSeverity.Warning, trapWarning.Severity);
+        Assert.Equal(ChimeDiagnosticMode.TrapDispatchSkipped, trapWarning.Mode);
+        Assert.Equal(ChimeDiagnosticCategory.TrapTargetUnavailable, trapWarning.Category);
+        Assert.Equal("bell-1", trapWarning.Identity);
+        Assert.Equal("enemy-brassRinger", trapWarning.TypeId);
+        Assert.Equal(Scene, trapWarning.ActiveScene);
+        Assert.Equal(1, trapWarning.Count);
+
+        traps[0].IsUsable = true;
+        Ring(port);
+
+        Assert.Equal(1, port.DispatchCount);
+        Assert.Equal(new[] { "call-audio", "dispatch:SHOCK:instance-1", "call-audio" }, port.BellEvents);
+        Assert.Equal(2, port.Diagnostics.Count);
+
+        traps[0].IsUsable = false;
+        Ring(port);
+
+        Assert.Equal(1, port.DispatchCount);
+        Assert.Equal(3, port.Diagnostics.Count);
+        Assert.Equal(ChimeDiagnosticMode.TrapDispatchSkipped, port.Diagnostics[2].Mode);
+        Assert.Equal(ChimeDiagnosticCategory.TrapTargetUnavailable, port.Diagnostics[2].Category);
+        Assert.Equal(1, port.Diagnostics.Count(diagnostic => diagnostic.Mode == ChimeDiagnosticMode.LimitedCombat));
+    }
+
+    [Fact]
+    public void BothCapabilitiesUnavailableUnderRecordedProofTerminalSkipsWithoutGuardOrBellCallback()
+    {
+        RecordingChimePort port = new();
+        port.Animator.ControllerPresent = false;
+        port.Animator.Layers = null;
+        port.Animator.Parameters = null;
+        port.Animator.States = null;
+        port.Animator.DeathBehaviourTypePresent = false;
+        ChimeTrapTargetObservation[] traps = port.Linkage.Traps!;
+        traps[0].IsUsable = false;
+        traps[0].FacilitiesUsable = false;
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        Assert.Empty(port.RegisteredGuards);
+        Assert.Null(port.ActiveGuard);
+        Assert.Equal(0, port.ObservationCount);
+        Assert.Equal(0, port.DispatchCount);
+        Assert.Empty(port.BellEvents);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticSeverity.Error, error.Severity);
+        Assert.Equal(ChimeDiagnosticMode.TerminalSkip, error.Mode);
+        Assert.Equal(ChimeDiagnosticCategory.MissingController, error.Category);
+
+        plan.EnsureCleanedUp();
+        port.ReconsiderWakeOrReenable(plan);
+
+        Assert.Equal(1, port.DeactivateCount);
+        Assert.Equal(1, port.DestroyCount);
+        Assert.Equal(1, port.ActiveAndGoneCount);
+        Assert.Single(port.Diagnostics);
+        Assert.Equal(0, port.DispatchCount);
+        Assert.Empty(port.BellEvents);
+    }
+
+    [Fact]
+    public void AnimationTerminalOutcomeIsIdempotentAndLaterWakeOrReenableCannotUndoIt()
+    {
+        RecordingChimePort port = new();
+        RemoveParameter(port.Animator, "HURT");
+
+        EnemyActivationPlan plan = Activate(port);
+        string[] afterFirst = port.Events.ToArray();
+
+        plan.EnsureCleanedUp();
+        plan.EnsureCleanedUp();
+        port.ReconsiderWakeOrReenable(plan);
+        port.Startup.HasLiveManager = true;
+        port.Startup.IsInactive = true;
+        port.Animator = SupportedAnimator();
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(afterFirst, port.Events);
+        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        Assert.Equal(1, port.DeactivateCount);
+        Assert.Equal(1, port.DestroyCount);
+        Assert.Equal(1, port.ActiveAndGoneCount);
+        Assert.Equal(1, port.AnimatorObservationCount);
+        Assert.Empty(port.RegisteredGuards);
+        Assert.Null(port.ActiveGuard);
+        Assert.Equal(0, port.DispatchCount);
+        Assert.Empty(port.BellEvents);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticSeverity.Error, error.Severity);
+        Assert.Equal(ChimeDiagnosticMode.TerminalSkip, error.Mode);
+        Assert.Equal(ChimeDiagnosticCategory.MissingTrigger, error.Category);
+        Assert.Equal("HURT", error.CapabilityDetail);
+    }
+
+    [Fact]
+    public void CapabilityEvaluationIsFreshForEachPlacementWithTheSameIdentity()
+    {
+        RecordingChimePort first = new();
+        RemoveParameter(first.Animator, "DEATH");
+        EnemyActivationPlan firstPlan = Activate(first);
+
+        RecordingChimePort second = new();
+        EnemyActivationPlan secondPlan = Activate(second);
+
+        RecordingChimePort third = new();
+        SetStateExists(third.Animator, "Death", false);
+        EnemyActivationPlan thirdPlan = Activate(third);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, firstPlan.Decision);
+        Assert.Equal(ChimeDiagnosticCategory.MissingTrigger, first.Diagnostics[0].Category);
+        Assert.Equal(EnemyActivationDecision.Activate, secondPlan.Decision);
+        Assert.Empty(second.Diagnostics);
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, thirdPlan.Decision);
+        Assert.Equal(ChimeDiagnosticCategory.MissingState, third.Diagnostics[0].Category);
+        Assert.Equal("Death", third.Diagnostics[0].CapabilityDetail);
+        Assert.Equal(1, first.AnimatorObservationCount);
+        Assert.Equal(1, second.AnimatorObservationCount);
+        Assert.Equal(1, third.AnimatorObservationCount);
+    }
+
+    [Fact]
+    public void ChangedAnimatorIsNotMaskedByAnEarlierSupportedDecisionForTheSamePort()
+    {
+        RecordingChimePort port = new();
+        EnemyActivationPlan first = ChimeRingerPolicy.PrepareActivation(port.Identity, port);
+        port.AuthorizeActivation();
+
+        port.Animator = SupportedAnimator();
+        RemoveParameter(port.Animator, "HURT");
+        EnemyActivationPlan second = ChimeRingerPolicy.PrepareActivation(port.Identity, port);
+
+        Assert.Equal(EnemyActivationDecision.Activate, first.Decision);
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, second.Decision);
+        Assert.Equal(2, port.AnimatorObservationCount);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticSeverity.Error, error.Severity);
+        Assert.Equal(ChimeDiagnosticMode.TerminalSkip, error.Mode);
+        Assert.Equal(ChimeDiagnosticCategory.MissingTrigger, error.Category);
+        Assert.Equal("HURT", error.CapabilityDetail);
+        Assert.Equal(1, port.DeactivateCount);
+        Assert.Equal(1, port.DestroyCount);
+        Assert.Empty(port.Registry);
+    }
+
+    [Fact]
+    public void CoherentProofDoesNotDowngradeAnAlreadySupportedAnimator()
+    {
+        RecordingChimePort port = new();
+
+        EnemyActivationPlan plan = Activate(port, ChimeAnimationProofOutcome.LimitedCombatCoherent);
+
+        Assert.Equal(EnemyActivationDecision.Activate, plan.Decision);
+        Assert.Equal(new[] { "install", "verify", "activate" }, port.Events);
+        Assert.Empty(port.Diagnostics);
+        Assert.Equal(1, port.AnimatorObservationCount);
+    }
+
+    [Theory]
+    [InlineData(false, false, false, false)]
+    [InlineData(true, true, false, true)]
+    [InlineData(true, true, true, false)]
+    public void CoherentProofReportsEachUnavailableInyectorOnceWithoutRepeatingOnBells(
+        bool injectorPresent,
+        bool ownerLinked,
+        bool injectorEnabled,
+        bool injectorReachable)
+    {
+        ChimeDiagnosticCategory expected = !injectorPresent
+            ? ChimeDiagnosticCategory.MissingAnimatorInyector
+            : !injectorEnabled
+                ? ChimeDiagnosticCategory.AnimatorInyectorDisabled
+                : ChimeDiagnosticCategory.AnimatorInyectorUnreachable;
+        RecordingChimePort port = new();
+        port.Animator.InjectorPresent = injectorPresent;
+        port.Animator.InjectorOwnerLinked = ownerLinked;
+        port.Animator.InjectorEnabled = injectorEnabled;
+        port.Animator.InjectorReachableAfterRootEnabled = injectorReachable;
+
+        EnemyActivationPlan plan = Activate(port, ChimeAnimationProofOutcome.LimitedCombatCoherent);
+
+        Assert.Equal(EnemyActivationDecision.Activate, plan.Decision);
+        Assert.Equal(new[] { "install", "verify", "warn", "activate" }, port.Events);
+        Assert.NotNull(port.ActiveGuard);
+        Assert.True(port.ActiveGuard!.IsActive);
+        ChimeDiagnostic warning = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticSeverity.Warning, warning.Severity);
+        Assert.Equal(ChimeDiagnosticMode.LimitedCombat, warning.Mode);
+        Assert.Equal(expected, warning.Category);
+        Assert.Equal("ChimeRingerAnimatorInyector", warning.CapabilityDetail);
+        Assert.Equal("bell-1", warning.Identity);
+        Assert.Equal("enemy-brassRinger", warning.TypeId);
+        Assert.Equal(Scene, warning.ActiveScene);
+        Assert.Equal(1, warning.Count);
+        Assert.False(warning.IsRepeatSummary);
+
+        Ring(port);
+        Ring(port);
+
+        Assert.Equal(2, port.DispatchCount);
+        Assert.Single(port.Diagnostics);
+        Assert.Equal(0, port.DeactivateCount);
+        Assert.Equal(0, port.DestroyCount);
+    }
+
+    [Fact]
+    public void CoherentProofReportsDisabledAndUnreachableInyectorAsIndependentCapabilities()
+    {
+        RecordingChimePort port = new();
+        port.Animator.InjectorEnabled = false;
+        port.Animator.InjectorReachableAfterRootEnabled = false;
+
+        EnemyActivationPlan plan = Activate(port, ChimeAnimationProofOutcome.LimitedCombatCoherent);
+
+        Assert.Equal(EnemyActivationDecision.Activate, plan.Decision);
+        Assert.Equal(new[] { "install", "verify", "warn", "warn", "activate" }, port.Events);
+        Assert.NotNull(port.ActiveGuard);
+        Assert.Equal(2, port.Diagnostics.Count);
+        Assert.All(port.Diagnostics, diagnostic =>
+        {
+            Assert.Equal(ChimeDiagnosticSeverity.Warning, diagnostic.Severity);
+            Assert.Equal(ChimeDiagnosticMode.LimitedCombat, diagnostic.Mode);
+            Assert.Equal("ChimeRingerAnimatorInyector", diagnostic.CapabilityDetail);
+            Assert.Equal(1, diagnostic.Count);
+            Assert.False(diagnostic.IsRepeatSummary);
+        });
+        Assert.Equal(
+            new[]
+            {
+                ChimeDiagnosticCategory.AnimatorInyectorDisabled,
+                ChimeDiagnosticCategory.AnimatorInyectorUnreachable,
+            },
+            port.Diagnostics.Select(diagnostic => diagnostic.Category));
+
+        Ring(port);
+
+        Assert.Equal(1, port.DispatchCount);
+        Assert.Equal(2, port.Diagnostics.Count);
+    }
+
+    [Fact]
+    public void CoherentProofReportsAnimatorAndInyectorFaultsSeparatelyBeforeGuardedActivation()
+    {
+        RecordingChimePort port = new();
+        port.Animator.AnimatorRunnable = false;
+        port.Animator.InjectorEnabled = false;
+        port.Animator.InjectorReachableAfterRootEnabled = false;
+
+        EnemyActivationPlan plan = Activate(port, ChimeAnimationProofOutcome.LimitedCombatCoherent);
+
+        Assert.Equal(EnemyActivationDecision.Activate, plan.Decision);
+        Assert.Equal(new[] { "install", "verify", "warn", "warn", "warn", "activate" }, port.Events);
+        Assert.NotNull(port.ActiveGuard);
+        Assert.True(port.ActiveGuard!.IsActive);
+        Assert.Equal(
+            new[]
+            {
+                "AnimatorDisabled:Animator",
+                "AnimatorInyectorDisabled:ChimeRingerAnimatorInyector",
+                "AnimatorInyectorUnreachable:ChimeRingerAnimatorInyector",
+            },
+            port.Diagnostics.Select(diagnostic => diagnostic.Category + ":" + diagnostic.CapabilityDetail));
+        Assert.All(port.Diagnostics, diagnostic =>
+        {
+            Assert.Equal(ChimeDiagnosticSeverity.Warning, diagnostic.Severity);
+            Assert.Equal(ChimeDiagnosticMode.LimitedCombat, diagnostic.Mode);
+            Assert.Equal("bell-1", diagnostic.Identity);
+            Assert.Equal("enemy-brassRinger", diagnostic.TypeId);
+            Assert.Equal(Scene, diagnostic.ActiveScene);
+            Assert.Equal(1, diagnostic.Count);
+            Assert.False(diagnostic.IsRepeatSummary);
+        });
+
+        Ring(port);
+        Ring(port);
+
+        Assert.Equal(2, port.DispatchCount);
+        Assert.Equal(3, port.Diagnostics.Count);
+    }
+
+    [Fact]
+    public void TerminalDiagnosticFormatLabelsConfirmedMissingAnimatorCapabilitySeparately()
+    {
+        ChimeDiagnostic diagnostic = TerminalDiagnostic(
+            ChimeDiagnosticCategory.MissingController,
+            "RuntimeAnimatorController");
+
+        ChimeFormattedDiagnostic formatted = ChimeDiagnosticFormatter.Format(diagnostic);
+
+        Assert.Equal(ChimeDiagnosticSeverity.Error, formatted.Severity);
+        Assert.Contains("[enemy-brassRinger]", formatted.Message);
+        Assert.Contains("mode=TerminalSkip", formatted.Message);
+        Assert.Contains("edit='bell-format'", formatted.Message);
+        Assert.Contains($"scene='{Scene}'", formatted.Message);
+        Assert.Contains(
+            "missingCapability=MissingController capability='RuntimeAnimatorController'",
+            formatted.Message);
+        Assert.DoesNotContain("failure=", formatted.Message);
+    }
+
+    [Fact]
+    public void TerminalDiagnosticFormatLabelsAbsentCleanupBehaviourTypeAsAMissingType()
+    {
+        ChimeDiagnostic diagnostic = TerminalDiagnostic(
+            ChimeDiagnosticCategory.MissingDeathBehaviourType,
+            "ChimeRingerDeathBehaviour");
+
+        ChimeFormattedDiagnostic formatted = ChimeDiagnosticFormatter.Format(diagnostic);
+
+        Assert.Equal(ChimeDiagnosticSeverity.Error, formatted.Severity);
+        Assert.Contains("[enemy-brassRinger]", formatted.Message);
+        Assert.Contains("mode=TerminalSkip", formatted.Message);
+        Assert.Contains("edit='bell-format'", formatted.Message);
+        Assert.Contains($"scene='{Scene}'", formatted.Message);
+        Assert.Contains(
+            "missingCapability=MissingDeathBehaviourType capability='ChimeRingerDeathBehaviour'",
+            formatted.Message);
+        Assert.DoesNotContain("failure=", formatted.Message);
+    }
+
+    [Fact]
+    public void TerminalDiagnosticFormatDoesNotCallAnUnknownAnimatorProbeFailureMissing()
+    {
+        ChimeDiagnostic diagnostic = TerminalDiagnostic(
+            ChimeDiagnosticCategory.AnimatorProbeFailed,
+            capabilityDetail: null);
+
+        ChimeFormattedDiagnostic formatted = ChimeDiagnosticFormatter.Format(diagnostic);
+
+        Assert.Equal(ChimeDiagnosticSeverity.Error, formatted.Severity);
+        Assert.Contains("[enemy-brassRinger]", formatted.Message);
+        Assert.Contains("mode=TerminalSkip", formatted.Message);
+        Assert.Contains("edit='bell-format'", formatted.Message);
+        Assert.Contains($"scene='{Scene}'", formatted.Message);
+        Assert.Contains("failure=AnimatorProbeFailed", formatted.Message);
+        Assert.DoesNotContain("missingCapability", formatted.Message);
+        Assert.DoesNotContain("capability='", formatted.Message);
+    }
+
+    [Fact]
+    public void TerminalDiagnosticFormatKeepsGenericGuardFailureOutOfAnimatorCapabilities()
+    {
+        ChimeDiagnostic diagnostic = TerminalDiagnostic(
+            ChimeDiagnosticCategory.GuardInstallFailed,
+            capabilityDetail: null);
+
+        ChimeFormattedDiagnostic formatted = ChimeDiagnosticFormatter.Format(diagnostic);
+
+        Assert.Equal(ChimeDiagnosticSeverity.Error, formatted.Severity);
+        Assert.Contains("[enemy-brassRinger]", formatted.Message);
+        Assert.Contains("mode=TerminalSkip", formatted.Message);
+        Assert.Contains("edit='bell-format'", formatted.Message);
+        Assert.Contains($"scene='{Scene}'", formatted.Message);
+        Assert.Contains("failure=GuardInstallFailed", formatted.Message);
+        Assert.DoesNotContain("missingCapability", formatted.Message);
+        Assert.DoesNotContain("capability='", formatted.Message);
+    }
+
+    [Theory]
+    [InlineData((int)ChimeDiagnosticCategory.AnimatorInyectorDisabled)]
+    [InlineData((int)ChimeDiagnosticCategory.AnimatorInyectorUnreachable)]
+    public void LimitedProofWarningFormatKeepsUnrunnableInyectorAsAMissingCapability(
+        int categoryValue)
+    {
+        ChimeDiagnosticCategory category = (ChimeDiagnosticCategory)categoryValue;
+        ChimeDiagnostic diagnostic = new ChimeDiagnostic(
+            ChimeDiagnosticSeverity.Warning,
+            ChimeDiagnosticMode.LimitedCombat,
+            category,
+            TrapProviderState.Unknown,
+            "bell-format",
+            ChimeRingerPolicy.TypeId,
+            Scene,
+            1,
+            false,
+            "ChimeRingerAnimatorInyector");
+
+        ChimeFormattedDiagnostic formatted = ChimeDiagnosticFormatter.Format(diagnostic);
+
+        Assert.Equal(ChimeDiagnosticSeverity.Warning, formatted.Severity);
+        Assert.Contains("[enemy-brassRinger]", formatted.Message);
+        Assert.Contains("mode=LimitedCombat", formatted.Message);
+        Assert.Contains("edit='bell-format'", formatted.Message);
+        Assert.Contains($"scene='{Scene}'", formatted.Message);
+        Assert.Contains(
+            $"missingCapability={category} capability='ChimeRingerAnimatorInyector'",
+            formatted.Message);
+        Assert.DoesNotContain("failure=", formatted.Message);
+        Assert.DoesNotContain("linkage=", formatted.Message);
+    }
+
+    private static ChimeDiagnostic TerminalDiagnostic(
+        ChimeDiagnosticCategory category,
+        string? capabilityDetail)
+    {
+        return new ChimeDiagnostic(
+            ChimeDiagnosticSeverity.Error,
+            ChimeDiagnosticMode.TerminalSkip,
+            category,
+            TrapProviderState.Unknown,
+            "bell-format",
+            ChimeRingerPolicy.TypeId,
+            Scene,
+            1,
+            false,
+            capabilityDetail);
+    }
+
+    private static ChimeAnimatorObservation SupportedAnimator()
+    {
+        return new ChimeAnimatorObservation
+        {
+            AnimatorPresent = true,
+            AnimatorRunnable = true,
+            InjectorPresent = true,
+            InjectorOwnerLinked = true,
+            InjectorEnabled = true,
+            InjectorReachableAfterRootEnabled = true,
+            ControllerPresent = true,
+            Layers = new string?[] { ChimeRingerAnimationProfile.BaseLayer, "Unused Extra Layer" },
+            Parameters = new[]
+            {
+                Parameter(ChimeRingerAnimationProfile.CastTrigger, ChimeAnimatorParameterKind.Trigger),
+                Parameter(ChimeRingerAnimationProfile.DeathTrigger, ChimeAnimatorParameterKind.Trigger),
+                Parameter(ChimeRingerAnimationProfile.HurtTrigger, ChimeAnimatorParameterKind.Trigger),
+                Parameter("UnrelatedBool", ChimeAnimatorParameterKind.Bool),
+            },
+            States = new[]
+            {
+                State(ChimeRingerAnimationProfile.IdleState, true),
+                State(ChimeRingerAnimationProfile.CastState, true),
+                State(ChimeRingerAnimationProfile.HurtState, true),
+                State(ChimeRingerAnimationProfile.DeathState, true),
+            },
+            DeathBehaviourTypePresent = true,
+        };
+    }
+
+    private static ChimeAnimatorParameterObservation Parameter(string name, ChimeAnimatorParameterKind kind)
+    {
+        return new ChimeAnimatorParameterObservation { Name = name, Kind = kind };
+    }
+
+    private static ChimeAnimatorStateObservation State(string name, bool exists)
+    {
+        return new ChimeAnimatorStateObservation { Name = name, Exists = exists };
+    }
+
+    private static void RemoveParameter(ChimeAnimatorObservation observation, string name)
+    {
+        List<ChimeAnimatorParameterObservation?> kept = new();
+        foreach (ChimeAnimatorParameterObservation? parameter in observation.Parameters!)
+        {
+            if (parameter != null && !string.Equals(parameter.Name, name, StringComparison.Ordinal))
+                kept.Add(parameter);
+        }
+
+        observation.Parameters = kept.ToArray();
+    }
+
+    private static void SetParameterKind(
+        ChimeAnimatorObservation observation,
+        string name,
+        ChimeAnimatorParameterKind kind)
+    {
+        foreach (ChimeAnimatorParameterObservation? parameter in observation.Parameters!)
+        {
+            if (parameter != null && string.Equals(parameter.Name, name, StringComparison.Ordinal))
+                parameter.Kind = kind;
+        }
+    }
+
+    private static void SetStateExists(ChimeAnimatorObservation observation, string name, bool exists)
+    {
+        foreach (ChimeAnimatorStateObservation? state in observation.States!)
+        {
+            if (state != null && string.Equals(state.Name, name, StringComparison.Ordinal))
+                state.Exists = exists;
+        }
+    }
+
+    private static void ApplyPartialAnimatorFaults(ChimeAnimatorObservation observation)
+    {
+        RemoveParameter(observation, "HURT");
+        // Duplicate unusable parameter/state entries must not multiply warnings for one capability.
+        List<ChimeAnimatorParameterObservation?> parameters = new(observation.Parameters!);
+        parameters.Add(Parameter("HURT", ChimeAnimatorParameterKind.Bool));
+        parameters.Add(Parameter("HURT", ChimeAnimatorParameterKind.Bool));
+        observation.Parameters = parameters.ToArray();
+        SetStateExists(observation, "Cast", false);
+        SetStateExists(observation, "Hurt", false);
+        List<ChimeAnimatorStateObservation?> states = new(observation.States!);
+        states.Add(State("Cast", false));
+        states.Add(State("Hurt", false));
+        observation.States = states.ToArray();
+        observation.DeathBehaviourTypePresent = false;
+    }
+
     private static EnemyActivationPlan Activate(RecordingChimePort port)
     {
-        EnemyActivationPlan plan = ChimeRingerPolicy.PrepareActivation(port.Identity, port);
+        return Activate(port, ChimeAnimationProofOutcome.LimitedCombatNotCoherent);
+    }
+
+    private static EnemyActivationPlan Activate(RecordingChimePort port, ChimeAnimationProofOutcome proof)
+    {
+        EnemyActivationPlan plan = ChimeRingerPolicy.PrepareActivation(port.Identity, port, proof);
         if (plan.Decision == EnemyActivationDecision.Activate)
         {
             port.AuthorizeActivation();
@@ -909,11 +1884,13 @@ public class ChimeRingerPolicyTests
                 TriggerId = "SHOCK",
                 ActiveScene = Scene,
             };
+            Animator = SupportedAnimator();
         }
 
         internal string Identity { get; }
         internal ChimeStartupObservation Startup { get; }
         internal ChimeTrapObservation Linkage { get; }
+        internal ChimeAnimatorObservation Animator { get; set; }
         public IChimeDiagnosticSink DiagnosticSink => this;
         internal List<string> Events { get; } = new();
         internal List<string> BellEvents { get; } = new();
@@ -924,6 +1901,7 @@ public class ChimeRingerPolicyTests
         internal ChimeTrapGuard? ActiveGuard { get; private set; }
         internal int DispatchCount { get; private set; }
         internal int ObservationCount { get; private set; }
+        internal int AnimatorObservationCount { get; private set; }
         internal int DeactivateCount { get; private set; }
         internal int DestroyCount { get; private set; }
         internal int ActiveAndGoneCount { get; private set; }
@@ -933,6 +1911,8 @@ public class ChimeRingerPolicyTests
         internal bool ThrowsWhileObserving { get; set; }
         internal bool ObservationIsNull { get; set; }
         internal bool ThrowsWhilePreparingStartup { get; set; }
+        internal bool ThrowsWhileProbingAnimator { get; set; }
+        internal bool AnimatorObservationIsNull { get; set; }
         internal bool InstallThrows { get; set; }
         internal bool VerificationThrows { get; set; }
         internal bool RollbackThrows { get; set; }
@@ -977,6 +1957,16 @@ public class ChimeRingerPolicyTests
             if (ThrowsWhilePreparingStartup)
                 throw new InvalidOperationException("startup probe failed before installation");
             return Startup;
+        }
+
+        public ChimeAnimatorObservation? ObserveAnimator()
+        {
+            AnimatorObservationCount++;
+            if (ThrowsWhileProbingAnimator)
+                throw new InvalidOperationException("animator capability probe failed before installation");
+            if (AnimatorObservationIsNull)
+                return null;
+            return Animator;
         }
 
         public ChimeTrapObservation ObserveTrapLinkage()

@@ -44,6 +44,7 @@ internal enum ChimeDiagnosticSeverity
 internal enum ChimeDiagnosticMode
 {
     TrapDispatchSkipped,
+    LimitedCombat,
     TerminalSkip,
 }
 
@@ -66,6 +67,18 @@ internal enum ChimeDiagnosticCategory
     PlacementProbeFailed,
     GuardInstallFailed,
     GuardVerificationFailed,
+    MissingAnimator,
+    AnimatorDisabled,
+    MissingAnimatorInyector,
+    MissingAnimatorInyectorOwner,
+    AnimatorInyectorDisabled,
+    AnimatorInyectorUnreachable,
+    MissingController,
+    MissingLayer,
+    MissingTrigger,
+    MissingState,
+    MissingDeathBehaviourType,
+    AnimatorProbeFailed,
 }
 
 /// <summary>Structured diagnostic emitted by the Chime core for the adapter to log.</summary>
@@ -80,7 +93,8 @@ internal sealed class ChimeDiagnostic
         string typeId,
         string activeScene,
         int count,
-        bool isRepeatSummary)
+        bool isRepeatSummary,
+        string? capabilityDetail = null)
     {
         Severity = severity;
         Mode = mode;
@@ -91,6 +105,7 @@ internal sealed class ChimeDiagnostic
         ActiveScene = activeScene;
         Count = count;
         IsRepeatSummary = isRepeatSummary;
+        CapabilityDetail = capabilityDetail;
     }
 
     internal ChimeDiagnosticSeverity Severity { get; }
@@ -102,6 +117,7 @@ internal sealed class ChimeDiagnostic
     internal string ActiveScene { get; }
     internal int Count { get; }
     internal bool IsRepeatSummary { get; }
+    internal string? CapabilityDetail { get; }
 }
 
 /// <summary>Facts read once before activation. No operation here invokes a game callback.</summary>
@@ -124,6 +140,103 @@ internal sealed class ChimeStartupObservation
 
     /// <summary>Gets or sets the scene containing the clone, for terminal diagnostics.</summary>
     internal string ActiveScene { get; set; } = string.Empty;
+}
+
+/// <summary>Unity-free copy of the animator parameter kinds needed by the Chime profile.</summary>
+internal enum ChimeAnimatorParameterKind
+{
+    Unknown,
+    Float,
+    Int,
+    Bool,
+    Trigger,
+}
+
+/// <summary>One already-read controller parameter; the adapter never writes through this copy.</summary>
+internal sealed class ChimeAnimatorParameterObservation
+{
+    internal string? Name { get; set; }
+    internal ChimeAnimatorParameterKind Kind { get; set; }
+}
+
+/// <summary>Whether one required state was found on the required layer.</summary>
+internal sealed class ChimeAnimatorStateObservation
+{
+    internal string? Name { get; set; }
+    internal bool Exists { get; set; }
+}
+
+/// <summary>
+/// Fresh read-only snapshot of the owned clone's animator capability. Null collections mean the
+/// probe could not read that part of a controller which was present, never "missing"; a missing
+/// prerequisite short-circuits downstream facts so one root cause is not reported as several.
+/// </summary>
+internal sealed class ChimeAnimatorObservation
+{
+    internal bool AnimatorPresent { get; set; }
+    internal bool AnimatorRunnable { get; set; }
+    internal bool InjectorPresent { get; set; }
+    internal bool InjectorOwnerLinked { get; set; }
+    /// <summary>Whether the injector component itself is enabled to receive its first Start.</summary>
+    internal bool InjectorEnabled { get; set; }
+    /// <summary>
+    /// Whether enabling this clone's root makes the injector's own path active (its strict
+    /// ancestors are already active). This predicts MonoBehaviour.Start eligibility; it does not
+    /// claim that the native activation has already happened.
+    /// </summary>
+    internal bool InjectorReachableAfterRootEnabled { get; set; }
+    internal bool ControllerPresent { get; set; }
+    internal string?[]? Layers { get; set; }
+    internal ChimeAnimatorParameterObservation?[]? Parameters { get; set; }
+    internal ChimeAnimatorStateObservation?[]? States { get; set; }
+    /// <summary>
+    /// Whether the public animation query found an instance of the authentic
+    /// <c>ChimeRingerDeathBehaviour</c> type. This is observable type presence only, not direct
+    /// evidence that an instance is bound to <c>Death</c> or has its engine-side enabled flag set.
+    /// The supported path accepts this fact together with T1's authentic-asset serialization
+    /// evidence as a trusted-authentic-asset assumption; it cannot detect a runtime-modified
+    /// controller which keeps this observable shape while disabling or relocating the behaviour.
+    /// </summary>
+    internal bool DeathBehaviourTypePresent { get; set; }
+}
+
+/// <summary>
+/// The observable capability shape this creator's Chime needs before it may be enabled. T1's
+/// static serialized evidence of the authentic prefab/controller, including its enabled cleanup
+/// behaviour on Death, is the accepted trust anchor for the unobservable binding/enabled facts.
+/// The public-probe shape is not itself runtime proof of those facts; see the implementation
+/// record for the trusted-authentic-asset assumption and its residual risk.
+/// </summary>
+internal static class ChimeRingerAnimationProfile
+{
+    internal const string BaseLayer = "Base Layer";
+    internal const string CastTrigger = "CAST";
+    internal const string DeathTrigger = "DEATH";
+    internal const string HurtTrigger = "HURT";
+    internal const string IdleState = "Idle";
+    internal const string CastState = "Cast";
+    internal const string HurtState = "Hurt";
+    internal const string DeathState = "Death";
+
+    internal static readonly string[] RequiredTriggers = { CastTrigger, DeathTrigger, HurtTrigger };
+    internal static readonly string[] RequiredStates = { IdleState, CastState, HurtState, DeathState };
+}
+
+/// <summary>
+/// Evidence supplied by the caller of the policy's degraded-combat gate. The production adapter
+/// always supplies <see cref="LimitedCombatNotCoherent"/>: T1 found no coherent limited combatant
+/// without Chime's animation capability. That value rules out degraded activation when an
+/// observable capability is missing or unreadable; it does not reject a fresh observation which
+/// supplies the complete required shape. That shape takes the supported, quiet path under the
+/// accepted T1 authentic-asset trust anchor. <see cref="LimitedCombatCoherent"/> is only an
+/// explicit general policy input for testing degraded decisions and how they compose with T2's
+/// guard; it is not an alternative production configuration or a claim that runtime degradation
+/// was implemented.
+/// </summary>
+internal enum ChimeAnimationProofOutcome
+{
+    LimitedCombatNotCoherent,
+    LimitedCombatCoherent,
 }
 
 /// <summary>A provider trap snapshot. Facilities are only consulted for matching trigger ids.</summary>
@@ -184,6 +297,7 @@ internal interface IChimeDiagnosticSink
 internal interface IChimeActivationPort : IChimeTrapLinkageProbe
 {
     ChimeStartupObservation? ObserveStartup();
+    ChimeAnimatorObservation? ObserveAnimator();
     bool TryInstallGuard(ChimeTrapGuard guard);
     bool VerifyGuardInstalled(ChimeTrapGuard guard);
     void RollBackGuard(ChimeTrapGuard guard);
@@ -388,6 +502,40 @@ internal sealed class ChimeTrapGuard
     }
 }
 
+/// <summary>One source-backed animator capability which the fresh observation could not supply.</summary>
+internal sealed class ChimeMissingAnimatorCapability
+{
+    internal ChimeMissingAnimatorCapability(ChimeDiagnosticCategory category, string capabilityDetail)
+    {
+        Category = category;
+        CapabilityDetail = capabilityDetail;
+    }
+
+    internal ChimeDiagnosticCategory Category { get; }
+    internal string CapabilityDetail { get; }
+}
+
+/// <summary>
+/// Result of evaluating one fresh snapshot; no observation is cached or mutated here. Complete
+/// observable shape is the public-probe half of the supported-path decision. It is not direct
+/// proof of runtime binding or enabled state; that decision also relies on T1's static evidence
+/// of the authentic asset as the accepted trust anchor.
+/// </summary>
+internal sealed class ChimeAnimatorCapabilityAssessment
+{
+    internal ChimeAnimatorCapabilityAssessment(
+        ChimeMissingAnimatorCapability[] missing,
+        bool probeFailed)
+    {
+        Missing = missing;
+        ProbeFailed = probeFailed;
+    }
+
+    internal ChimeMissingAnimatorCapability[] Missing { get; }
+    internal bool ProbeFailed { get; }
+    internal bool HasRequiredObservableShape => !ProbeFailed && Missing.Length == 0;
+}
+
 /// <summary>
 /// The single Unity-free Chime Ringer activation and combat policy core. Activation decides
 /// whether the owned clone may be enabled with a verified Chime-local protection lease.
@@ -397,6 +545,196 @@ internal static class ChimeRingerPolicy
 {
     /// <summary>The corrected canonical public type id for the authentic Chime Ringer creator.</summary>
     internal const string TypeId = "enemy-brassRinger";
+
+    /// <summary>
+    /// Compares a fresh read-only animator snapshot with the observable shape T1 and the authentic
+    /// Chime source identify as necessary. A complete shape is sufficient for the supported,
+    /// quiet path only together with T1's static serialized evidence of the authentic prefab and
+    /// controller as the accepted trusted-authentic-asset assumption. Type presence is not direct
+    /// proof that a runtime instance is bound to Death or enabled, and a modified controller which
+    /// preserves this shape while disabling or relocating the behaviour is not detected here.
+    /// Missing or unreadable facts fail closed. Missing prerequisites stop downstream evaluation:
+    /// an absent animator is not also reported as a missing controller, and an absent layer is
+    /// not reported as four missing states. Independent known defects (for example a missing
+    /// trigger and a missing layer) remain separate capabilities. There is no process-wide or
+    /// per-identity cache. No native API is called from this method.
+    /// </summary>
+    internal static ChimeAnimatorCapabilityAssessment EvaluateAnimatorCapability(
+        ChimeAnimatorObservation? observation)
+    {
+        List<ChimeMissingAnimatorCapability> missing = new List<ChimeMissingAnimatorCapability>();
+        if (observation == null)
+            return new ChimeAnimatorCapabilityAssessment(missing.ToArray(), true);
+
+        if (!observation.AnimatorPresent)
+        {
+            missing.Add(new ChimeMissingAnimatorCapability(
+                ChimeDiagnosticCategory.MissingAnimator,
+                "Animator"));
+            return new ChimeAnimatorCapabilityAssessment(missing.ToArray(), false);
+        }
+
+        if (!observation.AnimatorRunnable)
+        {
+            missing.Add(new ChimeMissingAnimatorCapability(
+                ChimeDiagnosticCategory.AnimatorDisabled,
+                "Animator"));
+        }
+
+        if (!observation.InjectorPresent)
+        {
+            missing.Add(new ChimeMissingAnimatorCapability(
+                ChimeDiagnosticCategory.MissingAnimatorInyector,
+                "ChimeRingerAnimatorInyector"));
+        }
+        else
+        {
+            if (!observation.InjectorOwnerLinked)
+            {
+                // EnemyAnimatorInyector.Start copies its serialized OwnerEntity.Animator into the
+                // injector used by every Chime animation call. An injector wired to anything else
+                // (or to nothing) never drives the Animator inspected above.
+                missing.Add(new ChimeMissingAnimatorCapability(
+                    ChimeDiagnosticCategory.MissingAnimatorInyectorOwner,
+                    "OwnerEntity"));
+            }
+
+            if (!observation.InjectorEnabled)
+            {
+                // ChimeRingerBehaviour starts bells, hurt and death through this MonoBehaviour.
+                // A disabled injector never receives its Start callback, so its EntityAnimator
+                // stays null and those animation calls silently return without driving the
+                // otherwise healthy Animator. It is a separate required startup capability.
+                missing.Add(new ChimeMissingAnimatorCapability(
+                    ChimeDiagnosticCategory.AnimatorInyectorDisabled,
+                    "ChimeRingerAnimatorInyector"));
+            }
+
+            if (!observation.InjectorReachableAfterRootEnabled)
+            {
+                // Unity calls Start only once the enabled component is active. Enabling the
+                // reused clone's root cannot reach an inactive injector/descendant path, so its
+                // EntityAnimator would likewise remain null after activation.
+                missing.Add(new ChimeMissingAnimatorCapability(
+                    ChimeDiagnosticCategory.AnimatorInyectorUnreachable,
+                    "ChimeRingerAnimatorInyector"));
+            }
+        }
+
+        // A disabled or unreachable Animator cannot execute its controller. Read no controller
+        // facts in that case, so its own unavailability is the only reported root cause here.
+        if (!observation.AnimatorRunnable)
+            return new ChimeAnimatorCapabilityAssessment(missing.ToArray(), false);
+
+        if (!observation.ControllerPresent)
+        {
+            missing.Add(new ChimeMissingAnimatorCapability(
+                ChimeDiagnosticCategory.MissingController,
+                "RuntimeAnimatorController"));
+            return new ChimeAnimatorCapabilityAssessment(missing.ToArray(), false);
+        }
+
+        if (observation.Layers == null || observation.Parameters == null)
+            return new ChimeAnimatorCapabilityAssessment(missing.ToArray(), true);
+
+        // T1 records Base Layer as the controller's first and only layer. Extra layers are
+        // unrelated, but a same-named layer elsewhere cannot replace index 0 as Chime's layer.
+        bool hasBaseLayer = observation.Layers.Length > 0
+            && string.Equals(
+                observation.Layers[0],
+                ChimeRingerAnimationProfile.BaseLayer,
+                StringComparison.Ordinal);
+
+        if (!hasBaseLayer)
+        {
+            missing.Add(new ChimeMissingAnimatorCapability(
+                ChimeDiagnosticCategory.MissingLayer,
+                ChimeRingerAnimationProfile.BaseLayer));
+        }
+
+        string[] requiredTriggers = ChimeRingerAnimationProfile.RequiredTriggers;
+        for (int i = 0; i < requiredTriggers.Length; i++)
+        {
+            string triggerName = requiredTriggers[i];
+            bool usableTrigger = false;
+            for (int j = 0; j < observation.Parameters.Length; j++)
+            {
+                ChimeAnimatorParameterObservation? parameter = observation.Parameters[j];
+                if (parameter != null
+                    && parameter.Kind == ChimeAnimatorParameterKind.Trigger
+                    && string.Equals(parameter.Name, triggerName, StringComparison.Ordinal))
+                {
+                    usableTrigger = true;
+                    break;
+                }
+            }
+
+            if (!usableTrigger)
+            {
+                missing.Add(new ChimeMissingAnimatorCapability(
+                    ChimeDiagnosticCategory.MissingTrigger,
+                    triggerName));
+            }
+        }
+
+        // State ids on a missing layer cannot be probed. Absence of those derived facts is not
+        // independent evidence of missing states, so only MissingLayer is reported in that case.
+        if (!hasBaseLayer)
+            return new ChimeAnimatorCapabilityAssessment(missing.ToArray(), false);
+        if (observation.States == null)
+            return new ChimeAnimatorCapabilityAssessment(missing.ToArray(), true);
+
+        bool deathStateExists = false;
+        string[] requiredStates = ChimeRingerAnimationProfile.RequiredStates;
+        for (int i = 0; i < requiredStates.Length; i++)
+        {
+            string stateName = requiredStates[i];
+            bool exists = false;
+            for (int j = 0; j < observation.States.Length; j++)
+            {
+                ChimeAnimatorStateObservation? state = observation.States[j];
+                if (state != null
+                    && state.Exists
+                    && string.Equals(state.Name, stateName, StringComparison.Ordinal))
+                {
+                    exists = true;
+                    break;
+                }
+            }
+
+            if (string.Equals(
+                stateName,
+                ChimeRingerAnimationProfile.DeathState,
+                StringComparison.Ordinal))
+            {
+                deathStateExists = exists;
+            }
+
+            if (!exists)
+            {
+                missing.Add(new ChimeMissingAnimatorCapability(
+                    ChimeDiagnosticCategory.MissingState,
+                    stateName));
+            }
+        }
+
+        // Once the required state exists, require the public lookup to find the authentic cleanup
+        // behaviour type somewhere on the Animator. This probe cannot show which state owns the
+        // instance or read its engine-side enabled flag. The supported path accepts this observable
+        // type-presence fact together with T1's serialized authentic-controller evidence (Death
+        // owns the enabled behaviour) as a trusted-authentic-asset assumption, not direct runtime
+        // proof. A runtime-modified controller preserving the shape while disabling or relocating
+        // the behaviour remains outside what this check can exclude. If Death itself is absent,
+        // MissingState already names the root cause and no second finding is derived.
+        if (deathStateExists && !observation.DeathBehaviourTypePresent)
+        {
+            missing.Add(new ChimeMissingAnimatorCapability(
+                ChimeDiagnosticCategory.MissingDeathBehaviourType,
+                "ChimeRingerDeathBehaviour"));
+        }
+
+        return new ChimeAnimatorCapabilityAssessment(missing.ToArray(), false);
+    }
 
     /// <summary>
     /// Evaluates a snapshot without touching the provider. Component source facts make a live
@@ -461,9 +799,25 @@ internal static class ChimeRingerPolicy
     /// A live triggerer and its live cached manager are required for ChimeRingerBehaviour.OnStart
     /// to initialize without a missing-reference failure. Provider enabled state, initialized
     /// trap lists and facilities are deliberately not activation requirements: the installed
-    /// guard suppresses only later trap dispatch while the enemy remains a combat unit.
+    /// guard suppresses only later trap dispatch while the enemy remains a combat unit. This
+    /// production entry always supplies T1's <see cref="ChimeAnimationProofOutcome.LimitedCombatNotCoherent"/>;
+    /// a fresh complete observable shape takes the supported, quiet path under the accepted
+    /// authentic-asset trust anchor, while any missing or unreadable capability is terminal.
     /// </summary>
     internal static EnemyActivationPlan PrepareActivation(string identity, IChimeActivationPort port)
+    {
+        return PrepareActivation(identity, port, ChimeAnimationProofOutcome.LimitedCombatNotCoherent);
+    }
+
+    /// <summary>
+    /// Policy entry with an explicit degraded-combat proof input. Production never supplies a
+    /// positive proof; this overload is the Unity-free seam for the policy contract and its
+    /// composition with the shared trap guard.
+    /// </summary>
+    internal static EnemyActivationPlan PrepareActivation(
+        string identity,
+        IChimeActivationPort port,
+        ChimeAnimationProofOutcome animationProof)
     {
         if (port == null)
             throw new ArgumentNullException(nameof(port));
@@ -494,6 +848,53 @@ internal static class ChimeRingerPolicy
         if (!startup.HasLiveManager)
             return DiscardBeforeInstallation(ownerIdentity, sink, activeScene, ChimeDiagnosticCategory.MissingManager, port);
 
+        // Probe capability only after the owned inactive placement and its live startup
+        // references are established. This is a read-only snapshot on every preparation; it is
+        // never derived from a previous clone, a type-wide flag, or a cached decision.
+        ChimeAnimatorObservation? animatorObservation;
+        try
+        {
+            animatorObservation = port.ObserveAnimator();
+        }
+        catch (Exception)
+        {
+            return DiscardBeforeInstallation(
+                ownerIdentity,
+                sink,
+                activeScene,
+                ChimeDiagnosticCategory.AnimatorProbeFailed,
+                port);
+        }
+
+        ChimeAnimatorCapabilityAssessment animator = EvaluateAnimatorCapability(animatorObservation);
+        if (animator.ProbeFailed)
+        {
+            return DiscardBeforeInstallation(
+                ownerIdentity,
+                sink,
+                activeScene,
+                ChimeDiagnosticCategory.AnimatorProbeFailed,
+                port);
+        }
+
+        bool limitedCombatProven = animationProof == ChimeAnimationProofOutcome.LimitedCombatCoherent;
+        if (!animator.HasRequiredObservableShape && !limitedCombatProven)
+        {
+            ChimeMissingAnimatorCapability primary = animator.Missing[0];
+            return DiscardBeforeInstallation(
+                ownerIdentity,
+                sink,
+                activeScene,
+                primary.Category,
+                port,
+                primary.CapabilityDetail);
+        }
+
+        // Under production's recorded T1 proof every missing capability has already returned
+        // terminal above; a complete observable shape reaches here as the supported, quiet path
+        // under the accepted authentic-asset trust anchor. Only an explicit positive
+        // limited-combat policy input can reach the shared guard preparation with a degraded
+        // profile. Even then the guard must install and verify first.
         ChimeTrapGuard guard = new ChimeTrapGuard(ownerIdentity, port, sink);
         bool installed;
         try
@@ -549,6 +950,25 @@ internal static class ChimeRingerPolicy
                 guard);
         }
 
+        if (!animator.HasRequiredObservableShape)
+        {
+            for (int i = 0; i < animator.Missing.Length; i++)
+            {
+                ChimeMissingAnimatorCapability missing = animator.Missing[i];
+                sink.Report(new ChimeDiagnostic(
+                    ChimeDiagnosticSeverity.Warning,
+                    ChimeDiagnosticMode.LimitedCombat,
+                    missing.Category,
+                    TrapProviderState.Unknown,
+                    ownerIdentity,
+                    TypeId,
+                    activeScene,
+                    1,
+                    false,
+                    missing.CapabilityDetail));
+            }
+        }
+
         return EnemyActivationPlan.Activate;
     }
 
@@ -557,9 +977,10 @@ internal static class ChimeRingerPolicy
         IChimeDiagnosticSink sink,
         string activeScene,
         ChimeDiagnosticCategory failure,
-        IChimeActivationPort port)
+        IChimeActivationPort port,
+        string? capabilityDetail = null)
     {
-        return TerminalPlan(identity, sink, activeScene, failure, port, null);
+        return TerminalPlan(identity, sink, activeScene, failure, port, null, capabilityDetail);
     }
 
     /// <summary>
@@ -575,7 +996,8 @@ internal static class ChimeRingerPolicy
         string activeScene,
         ChimeDiagnosticCategory failure,
         IChimeActivationPort port,
-        ChimeTrapGuard? guard)
+        ChimeTrapGuard? guard,
+        string? capabilityDetail = null)
     {
         bool cleaned = false;
         Action cleanup = () =>
@@ -601,7 +1023,8 @@ internal static class ChimeRingerPolicy
                 TypeId,
                 activeScene,
                 1,
-                false)));
+                false,
+                capabilityDetail)));
         };
 
         cleanup();
