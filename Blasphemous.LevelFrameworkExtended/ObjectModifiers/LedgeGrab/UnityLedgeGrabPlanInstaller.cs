@@ -1,0 +1,154 @@
+#nullable enable
+using Gameplay.GameControllers.Environment;
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers.LedgeGrab;
+
+/// <summary>Installs or rejects a final grab plan for one already-configured platform object.</summary>
+internal interface ILedgeGrabPlanInstaller
+{
+    /// <summary>Attempts to install all sides of the plan as one ownership transaction.</summary>
+    LedgeGrabInstallResult Install(GameObject platformObject, string objectId, LedgeGrabPlan plan);
+}
+
+/// <summary>
+/// Production adapter that turns the planned native grab side into a child of the platform root.
+/// The transaction core owns rollback; this adapter supplies the Unity resource operations.
+/// </summary>
+internal sealed class UnityLedgeGrabPlanInstaller : ILedgeGrabPlanInstaller
+{
+    public LedgeGrabInstallResult Install(GameObject platformObject, string objectId, LedgeGrabPlan plan)
+    {
+        if (platformObject == null)
+        {
+            throw new ArgumentNullException(nameof(platformObject));
+        }
+        if (objectId == null)
+        {
+            throw new ArgumentNullException(nameof(objectId));
+        }
+
+        return LedgeGrabInstaller.Install(plan, new UnityLedgeGrabResources(platformObject, objectId));
+    }
+}
+
+/// <summary>
+/// Native resource operations for one attempt. Every created object lives under the grab side's
+/// own root, which stays inactive while its components are bound and is parented as a separate
+/// child of the already-configured platform. Rollback destroys only that owned subtree. The
+/// original platform's components, artwork, layer, name and any original rotated child are never
+/// changed here.
+/// </summary>
+internal sealed class UnityLedgeGrabResources : ILedgeGrabResourceOperations<GameObject>
+{
+    private const string ClimbingLayerName = "Climbing";
+    private readonly GameObject _platformObject;
+    private readonly string _objectId;
+
+    internal UnityLedgeGrabResources(GameObject platformObject, string objectId)
+    {
+        _platformObject = platformObject ?? throw new ArgumentNullException(nameof(platformObject));
+        _objectId = objectId ?? throw new ArgumentNullException(nameof(objectId));
+    }
+
+    public GameObject CreateSide(LedgeGrabSidePlan side)
+    {
+        if (side.Side != LedgeGrabSide.Left)
+        {
+            throw new NotSupportedException($"No native grab resource mapping exists for side {side.Side}.");
+        }
+
+        GameObject root = new($"{_objectId}_LedgeGrab_Left");
+        try
+        {
+            root.SetActive(false);
+            int layer = LayerMask.NameToLayer(ClimbingLayerName);
+            if (layer < 0)
+            {
+                throw new InvalidOperationException($"The Unity layer '{ClimbingLayerName}' does not exist.");
+            }
+            root.layer = layer;
+            root.transform.SetParent(_platformObject.transform, false);
+            return root;
+        }
+        catch
+        {
+            UnityEngine.Object.Destroy(root);
+            throw;
+        }
+    }
+
+    public void BindSide(LedgeGrabSidePlan side, GameObject resource)
+    {
+        if (resource == null)
+        {
+            throw new ArgumentNullException(nameof(resource));
+        }
+
+        BoxCollider2D trigger = resource.AddComponent<BoxCollider2D>();
+        trigger.isTrigger = true;
+        trigger.size = new Vector2(side.SizeX, side.SizeY);
+        trigger.offset = new Vector2(side.OffsetX, side.OffsetY);
+
+        CliffLede ledge = resource.AddComponent<CliffLede>();
+        ledge.cliffLedeSide = side.Side == LedgeGrabSide.Left
+            ? CliffLede.CliffLedeSide.Left
+            : throw new NotSupportedException($"No native CliffLede side mapping exists for {side.Side}.");
+        ledge.isClimbable = true;
+
+        GameObject rootTarget = new($"{resource.name}_RootTarget");
+        bool parented = false;
+        try
+        {
+            // Keep the anchor activeSelf=true. Its parent root is still inactive while binding,
+            // so the anchor is not active in the hierarchy yet and cannot run Awake or Start
+            // early. Commit activates the root, which also makes this child active for
+            // CliffLede.Start's GetComponentInChildren<CliffLedeRootTarget>() lookup.
+            rootTarget.layer = resource.layer;
+            rootTarget.transform.SetParent(resource.transform, false);
+            parented = true;
+            rootTarget.transform.localPosition = new Vector3(side.AnchorX, side.AnchorY, 0f);
+            rootTarget.AddComponent<CliffLedeRootTarget>();
+        }
+        catch
+        {
+            // Once parented, rollback of the owning side root also destroys this child. Before
+            // that point it is not reachable from the owned root and must clean itself up.
+            if (!parented)
+            {
+                UnityEngine.Object.Destroy(rootTarget);
+            }
+            throw;
+        }
+    }
+
+    public void Commit(IList<GameObject> sideResources)
+    {
+        foreach (GameObject resource in sideResources)
+        {
+            if (resource != null)
+            {
+                resource.SetActive(true);
+            }
+        }
+    }
+
+    public void RollbackSide(LedgeGrabSidePlan side, GameObject resource)
+    {
+        if (resource == null)
+        {
+            return;
+        }
+
+        try
+        {
+            resource.SetActive(false);
+        }
+        finally
+        {
+            UnityEngine.Object.Destroy(resource);
+        }
+    }
+}

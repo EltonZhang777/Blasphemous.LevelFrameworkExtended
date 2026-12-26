@@ -1,0 +1,276 @@
+#nullable enable
+using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Properties;
+using System;
+using System.Collections.Generic;
+
+namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers.LedgeGrab;
+
+/// <summary>The outcome of deciding what one platform's ledge-grab properties request.</summary>
+internal enum LedgeGrabDecisionStatus
+{
+    /// <summary>No selector was supplied; the original platform modifier runs alone.</summary>
+    Disabled,
+
+    /// <summary>A valid supported selector produced a plan.</summary>
+    Planned,
+
+    /// <summary>The grab namespace was used but rejected; no grab resource may be installed.</summary>
+    Rejected,
+}
+
+/// <summary>
+/// A pure decision over one already-parsed property document. The platform properties are still
+/// meant for the existing platform binder; grab diagnostics belong only to the new consumer.
+/// </summary>
+internal sealed class LedgeGrabDecision
+{
+    private LedgeGrabDecision(
+        LedgeGrabDecisionStatus status,
+        LedgeGrabPlan? plan,
+        PropertiesParseResult platformProperties,
+        IList<LedgeGrabDiagnostic> diagnostics)
+    {
+        Status = status;
+        Plan = plan;
+        PlatformProperties = platformProperties;
+        Diagnostics = diagnostics;
+    }
+
+    internal LedgeGrabDecisionStatus Status { get; }
+    internal LedgeGrabPlan? Plan { get; }
+    internal PropertiesParseResult PlatformProperties { get; }
+    internal IList<LedgeGrabDiagnostic> Diagnostics { get; }
+
+    internal static LedgeGrabDecision Disabled(PropertiesParseResult platformProperties)
+    {
+        return new(LedgeGrabDecisionStatus.Disabled, null, platformProperties, new LedgeGrabDiagnostic[0]);
+    }
+
+    internal static LedgeGrabDecision Planned(PropertiesParseResult platformProperties, LedgeGrabPlan plan)
+    {
+        return new(LedgeGrabDecisionStatus.Planned, plan, platformProperties, new LedgeGrabDiagnostic[0]);
+    }
+
+    internal static LedgeGrabDecision Rejected(
+        PropertiesParseResult platformProperties,
+        IList<LedgeGrabDiagnostic> diagnostics)
+    {
+        return new(LedgeGrabDecisionStatus.Rejected, null, platformProperties, diagnostics);
+    }
+}
+
+/// <summary>
+/// First-slice selector validation and partitioning. Only <c>ledge_grab = left</c> is accepted,
+/// with ASCII case folding for the key and value. No other side, geometry override, anchor
+/// override or Fill policy is implemented in the #221 slice.
+/// </summary>
+internal static class LedgeGrabConfiguration
+{
+    private const string Selector = "ledge_grab";
+    private const string SupportedValue = "left";
+
+    /// <summary>Decides whether to disable, plan or reject the grab for one parsed document.</summary>
+    /// <param name="raw">The original rows, used to locate attributable malformed input.</param>
+    /// <param name="parsed">The single shared stage-one result.</param>
+    internal static LedgeGrabDecision Decide(string?[]? raw, PropertiesParseResult parsed)
+    {
+        if (parsed == null)
+        {
+            throw new ArgumentNullException(nameof(parsed));
+        }
+
+        List<LedgeGrabDiagnostic> issues = [];
+        List<PropertiesEntry> platformEntries = new(parsed.Entries.Count);
+        PropertiesEntry? selector = null;
+        foreach (PropertiesEntry entry in parsed.Entries)
+        {
+            if (IsSelectorName(entry.Name))
+            {
+                selector ??= entry;
+            }
+            else
+            {
+                platformEntries.Add(entry);
+            }
+        }
+
+        bool validLeft = selector != null && AsciiEquals(selector.Value, SupportedValue);
+        foreach (PropertiesDiagnostic diagnostic in parsed.Diagnostics)
+        {
+            if (!ClaimsDiagnostic(diagnostic, validLeft, raw))
+            {
+                continue;
+            }
+
+            switch (diagnostic.Kind)
+            {
+                case PropertiesDiagnosticKind.EmptyValue:
+                    issues.Add(LedgeGrabDiagnostic.EmptySelector(
+                        diagnostic.Index,
+                        diagnostic.Name!,
+                        RawAt(raw, diagnostic.Index)));
+                    break;
+                case PropertiesDiagnosticKind.DuplicateName:
+                    issues.Add(LedgeGrabDiagnostic.DuplicateSelector(
+                        diagnostic.Index,
+                        diagnostic.Name!,
+                        RawAt(raw, diagnostic.Index)));
+                    break;
+                case PropertiesDiagnosticKind.MissingSeparator:
+                    string rawRow = RawAt(raw, diagnostic.Index);
+                    issues.Add(LedgeGrabDiagnostic.MalformedGrabRow(
+                        diagnostic.Index,
+                        FirstToken(rawRow),
+                        rawRow));
+                    break;
+            }
+        }
+
+        if (selector != null && !validLeft)
+        {
+            issues.Add(LedgeGrabDiagnostic.UnsupportedSelector(
+                selector.Index,
+                selector.Name,
+                selector.Value,
+                RawAt(raw, selector.Index)));
+        }
+
+        // The original parser runs once. Disabled input reuses its result; enabled or rejected
+        // input removes only the already-parsed selector entries and keeps every other entry in
+        // order, with the same diagnostic objects and original row indexes.
+        PropertiesParseResult platformProperties = selector == null
+            ? parsed
+            : new PropertiesParseResult(platformEntries, parsed.Diagnostics);
+        if (issues.Count > 0)
+        {
+            return LedgeGrabDecision.Rejected(platformProperties, issues);
+        }
+        if (validLeft)
+        {
+            return LedgeGrabDecision.Planned(platformProperties, LedgeGrabPlan.CreateDefaultLeft());
+        }
+        return LedgeGrabDecision.Disabled(platformProperties);
+    }
+
+    /// <summary>Checks a property name against the reserved selector with ASCII-only folding.</summary>
+    internal static bool IsSelectorName(string? name) => AsciiEquals(name, Selector);
+
+    /// <summary>
+    /// Checks whether this consumer takes ownership of one shared diagnostic. Only diagnostics
+    /// caused by the grab selector or by a reserved malformed row next to a valid enabling
+    /// selector are claimed. Malformed reserved rows without a valid selector stay with the
+    /// original shared report, just like every unrelated diagnostic.
+    /// </summary>
+    /// <param name="diagnostic">The shared stage-one diagnostic under consideration.</param>
+    /// <param name="parsed">The complete already-parsed result; it is inspected, never parsed again.</param>
+    /// <param name="raw">The original rows, used only to identify a reserved malformed token.</param>
+    internal static bool Claims(
+        PropertiesDiagnostic diagnostic,
+        PropertiesParseResult parsed,
+        string?[]? raw)
+    {
+        bool validLeft = HasSupportedLeftSelector(parsed.Entries);
+        return ClaimsDiagnostic(diagnostic, validLeft, raw);
+    }
+
+    private static bool ClaimsDiagnostic(
+        PropertiesDiagnostic diagnostic,
+        bool validLeft,
+        string?[]? raw)
+    {
+        if (IsSelectorName(diagnostic.Name))
+        {
+            return diagnostic.Kind == PropertiesDiagnosticKind.EmptyValue
+                || diagnostic.Kind == PropertiesDiagnosticKind.DuplicateName;
+        }
+        if (diagnostic.Kind != PropertiesDiagnosticKind.MissingSeparator || !validLeft)
+        {
+            return false;
+        }
+        if (raw == null || diagnostic.Index < 0 || diagnostic.Index >= raw.Length)
+        {
+            return false;
+        }
+
+        string? element = raw[diagnostic.Index];
+        return element != null && IsReservedGrabToken(FirstToken(element));
+    }
+
+    private static bool HasSupportedLeftSelector(IList<PropertiesEntry> entries)
+    {
+        foreach (PropertiesEntry entry in entries)
+        {
+            if (IsSelectorName(entry.Name) && AsciiEquals(entry.Value, SupportedValue))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static string RawAt(string?[]? raw, int index)
+    {
+        return raw != null && index >= 0 && index < raw.Length ? raw[index] ?? string.Empty : string.Empty;
+    }
+
+    private static string FirstToken(string row)
+    {
+        int start = 0;
+        while (start < row.Length && char.IsWhiteSpace(row[start]))
+        {
+            start++;
+        }
+        int end = start;
+        while (end < row.Length && !char.IsWhiteSpace(row[end]))
+        {
+            end++;
+        }
+        return row.Substring(start, end - start);
+    }
+
+    private static bool IsReservedGrabToken(string token)
+    {
+        return AsciiEquals(token, Selector) || AsciiStartsWith(token, Selector + "_");
+    }
+
+    private static bool AsciiStartsWith(string value, string prefix)
+    {
+        if (value.Length < prefix.Length)
+        {
+            return false;
+        }
+        for (int i = 0; i < prefix.Length; i++)
+        {
+            if (LowerAscii(value[i]) != LowerAscii(prefix[i]))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static bool AsciiEquals(string? left, string? right)
+    {
+        if (ReferenceEquals(left, right))
+        {
+            return true;
+        }
+        if (left == null || right == null || left.Length != right.Length)
+        {
+            return false;
+        }
+        for (int i = 0; i < left.Length; i++)
+        {
+            if (LowerAscii(left[i]) != LowerAscii(right[i]))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static char LowerAscii(char value)
+    {
+        return value >= 'A' && value <= 'Z' ? (char)(value + ('a' - 'A')) : value;
+    }
+}

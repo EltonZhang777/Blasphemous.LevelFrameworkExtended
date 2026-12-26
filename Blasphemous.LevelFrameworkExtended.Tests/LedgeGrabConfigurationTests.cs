@@ -1,0 +1,277 @@
+using Blasphemous.LevelFrameworkExtended.ObjectModifiers.LedgeGrab;
+using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Properties;
+using System;
+using System.Linq;
+using Xunit;
+
+namespace Blasphemous.LevelFrameworkExtended.LedgeGrabConfigurationTests;
+
+/// <summary>
+/// Pure configuration, validation and partitioning for the first ledge-grab slice. These tests
+/// do not touch Unity components or the in-game log.
+/// </summary>
+public class LedgeGrabConfigurationTests
+{
+    private static LedgeGrabDecision Decide(string?[]? raw, out PropertiesParseResult parsed)
+    {
+        parsed = PropertiesParser.Parse(raw);
+        return LedgeGrabConfiguration.Decide(raw, parsed);
+    }
+
+    [Fact]
+    public void NoSelectorKeepsTheOriginalParsedResultDisabled()
+    {
+        foreach (string?[]? raw in new[]
+        {
+            null,
+            Array.Empty<string?>(),
+            new string?[] { "object_method = single", "x_boundary = outer" },
+            new string?[] { "ledge_grab_typo = 2", "ledge_grab_left_size_x = 3" },
+        })
+        {
+            LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+            Assert.Equal(LedgeGrabDecisionStatus.Disabled, decision.Status);
+            Assert.Null(decision.Plan);
+            Assert.Same(parsed, decision.PlatformProperties);
+            Assert.Empty(decision.Diagnostics);
+        }
+    }
+
+    [Theory]
+    [InlineData("ledge_grab = left")]
+    [InlineData("LEDGE_GRAB = LEFT")]
+    [InlineData("  LeDgE_gRaB = LeFt  ")]
+    public void AsciiCaseInsensitiveLeftPlansOneDefaultLeftSide(string rawRow)
+    {
+        LedgeGrabDecision decision = Decide(new string?[] { rawRow }, out PropertiesParseResult parsed);
+
+        Assert.Equal(LedgeGrabDecisionStatus.Planned, decision.Status);
+        Assert.Empty(decision.Diagnostics);
+        Assert.NotNull(decision.Plan);
+        LedgeGrabPlan plan = Assert.IsType<LedgeGrabPlan>(decision.Plan);
+        LedgeGrabSidePlan side = Assert.Single(plan.Sides);
+        Assert.Equal(LedgeGrabSide.Left, side.Side);
+        Assert.Equal(1f, side.SizeX);
+        Assert.Equal(1f, side.SizeY);
+        Assert.Equal(0f, side.OffsetX);
+        Assert.Equal(-0.5f, side.OffsetY);
+        Assert.Equal(0.15625f, side.AnchorX);
+        Assert.Equal(-2.09375f, side.AnchorY);
+        Assert.Empty(decision.PlatformProperties.Entries);
+        Assert.Same(parsed.Diagnostics, decision.PlatformProperties.Diagnostics);
+    }
+
+    [Theory]
+    [InlineData("right")]
+    [InlineData("both")]
+    [InlineData("off")]
+    [InlineData("none")]
+    [InlineData("false")]
+    [InlineData("true")]
+    [InlineData("invalid")]
+    [InlineData("left right")]
+    [InlineData("left,right")]
+    [InlineData("left_")]
+    [InlineData("le\u017Ft")]
+    [InlineData("\u006Ceftish")]
+    public void UnsupportedNonEmptySelectorIsRejectedAtomically(string value)
+    {
+        string rawRow = "  LEDGE_GRAB = " + value + "  ";
+
+        LedgeGrabDecision decision = Decide(new string?[] { rawRow }, out _);
+
+        Assert.Equal(LedgeGrabDecisionStatus.Rejected, decision.Status);
+        Assert.Null(decision.Plan);
+        Assert.Empty(decision.PlatformProperties.Entries);
+        LedgeGrabDiagnostic diagnostic = Assert.Single(decision.Diagnostics);
+        Assert.Equal(LedgeGrabDiagnosticKind.UnsupportedSelector, diagnostic.Kind);
+        Assert.Equal(0, diagnostic.PropertyIndex);
+        Assert.Equal("LEDGE_GRAB", diagnostic.Key);
+        Assert.Equal(rawRow, diagnostic.RawRow);
+        Assert.Contains("properties[0]", diagnostic.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("ledge_grab=")]
+    [InlineData("LEDGE_GRAB =   ")]
+    public void EmptySelectorValueIsRejectedRatherThanDisabled(string rawRow)
+    {
+        LedgeGrabDecision decision = Decide(new string?[] { rawRow }, out _);
+
+        Assert.Equal(LedgeGrabDecisionStatus.Rejected, decision.Status);
+        Assert.Null(decision.Plan);
+        Assert.Empty(decision.PlatformProperties.Entries);
+        LedgeGrabDiagnostic diagnostic = Assert.Single(decision.Diagnostics);
+        Assert.Equal(LedgeGrabDiagnosticKind.EmptySelector, diagnostic.Kind);
+        Assert.Equal(0, diagnostic.PropertyIndex);
+        Assert.Equal("ledge_grab", diagnostic.Key, ignoreCase: true);
+        Assert.Equal(rawRow, diagnostic.RawRow);
+        Assert.Contains("properties[0]", diagnostic.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("ledge_grab = left", "LEDGE_GRAB = left")]
+    [InlineData("ledge_grab = left", "ledge_grab = right")]
+    [InlineData("ledge_grab = right", "ledge_grab = left")]
+    [InlineData("ledge_grab =", "ledge_grab = left")]
+    public void DuplicateOrConflictingSelectorsNeverLeaveAHalfEnabledSide(string first, string second)
+    {
+        string?[] raw = [first, second];
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        Assert.Equal(LedgeGrabDecisionStatus.Rejected, decision.Status);
+        Assert.Null(decision.Plan);
+        Assert.Empty(decision.Diagnostics.Where(d => d.Kind == LedgeGrabDiagnosticKind.InstallFailed));
+        Assert.DoesNotContain(decision.PlatformProperties.Entries, e =>
+            LedgeGrabConfiguration.IsSelectorName(e.Name));
+        if (parsed.Diagnostics.Any(d => d.Kind == PropertiesDiagnosticKind.DuplicateName
+            && LedgeGrabConfiguration.IsSelectorName(d.Name)))
+        {
+            Assert.Contains(decision.Diagnostics, d => d.Kind == LedgeGrabDiagnosticKind.DuplicateSelector
+                && d.PropertyIndex == 1
+                && d.RawRow == second
+                && d.Key != null
+                && LedgeGrabConfiguration.IsSelectorName(d.Key)
+                && d.Message.Contains("properties[1]", StringComparison.Ordinal));
+        }
+        if (parsed.Diagnostics.Any(d => d.Kind == PropertiesDiagnosticKind.EmptyValue
+            && LedgeGrabConfiguration.IsSelectorName(d.Name)))
+        {
+            Assert.Contains(decision.Diagnostics, d => d.Kind == LedgeGrabDiagnosticKind.EmptySelector
+                && d.PropertyIndex == 0
+                && d.RawRow == first);
+        }
+        Assert.NotNull(decision.Diagnostics);
+        Assert.NotEmpty(decision.Diagnostics);
+    }
+
+    [Fact]
+    public void ValidLeftIsRemovedFromPlatformPropertiesWhileNonGrabRowsKeepOrderAndValues()
+    {
+        string?[] raw =
+        [
+            "object_method = Fill",
+            "  LeDgE_gRaB = LeFt ",
+            "x_boundary = outer",
+            "y_min = 2",
+        ];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        Assert.Equal(LedgeGrabDecisionStatus.Planned, decision.Status);
+        Assert.NotNull(decision.Plan);
+        Assert.NotSame(parsed, decision.PlatformProperties);
+        Assert.Equal(
+            new[] { "object_method", "x_boundary", "y_min" },
+            decision.PlatformProperties.Entries.Select(e => e.Name));
+        Assert.Equal(
+            new[] { "Fill", "outer", "2" },
+            decision.PlatformProperties.Entries.Select(e => e.Value));
+        Assert.Equal(new[] { 0, 2, 3 }, decision.PlatformProperties.Entries.Select(e => e.Index));
+        Assert.Same(parsed.Diagnostics, decision.PlatformProperties.Diagnostics);
+        Assert.Empty(decision.Diagnostics);
+    }
+
+    [Fact]
+    public void WellFormedUnknownGrabLookingKeysStillReachTheOriginalBinderAsUnknownWarnings()
+    {
+        string?[] raw = ["LeDgE_gRaB = LEFT", "ledge_grab_typo = 2"];
+        LedgeGrabDecision enabled = Decide(raw, out _);
+
+        Assert.Equal(LedgeGrabDecisionStatus.Planned, enabled.Status);
+        Assert.Empty(enabled.Diagnostics);
+        Assert.Equal(new[] { "ledge_grab_typo" }, enabled.PlatformProperties.Entries.Select(e => e.Name));
+        Assert.Equal(new[] { "2" }, enabled.PlatformProperties.Entries.Select(e => e.Value));
+
+        PropertiesBindResult<FillableProperties> bound =
+            PropertiesBinder.Bind<FillableProperties>(enabled.PlatformProperties);
+        Assert.NotNull(bound.Value);
+        Assert.Contains(bound.Diagnostics, d => d.Kind == PropertiesDiagnosticKind.UnknownKey
+            && d.Name == "ledge_grab_typo");
+        Assert.DoesNotContain(bound.Diagnostics, d => d.Name != null && d.Name.Trim().Length == 0);
+
+        LedgeGrabDecision disabled = Decide(["ledge_grab_typo = 2"], out PropertiesParseResult plainParsed);
+        Assert.Equal(LedgeGrabDecisionStatus.Disabled, disabled.Status);
+        Assert.Same(plainParsed, disabled.PlatformProperties);
+        PropertiesBindResult<FillableProperties> plainBound =
+            PropertiesBinder.Bind<FillableProperties>(disabled.PlatformProperties);
+        Assert.Contains(plainBound.Diagnostics, d => d.Kind == PropertiesDiagnosticKind.UnknownKey
+            && d.Name == "ledge_grab_typo");
+    }
+
+    [Theory]
+    [InlineData("ledge_grab_left_size_x 2", "ledge_grab_left_size_x")]
+    [InlineData("  LEDGE_GRAB_EXTRA 3 ", "LEDGE_GRAB_EXTRA")]
+    [InlineData("ledge_grab 2", "ledge_grab")]
+    [InlineData("\tLeDgE_gRaB_ 1", "LeDgE_gRaB_")]
+    public void AttributedMalformedRowsWithAnOtherwiseValidEnablingSelectorRejectThePlan(
+        string malformedRow,
+        string expectedToken)
+    {
+        string?[] raw = ["object_method = single", malformedRow, "ledge_grab = left"];
+
+        LedgeGrabDecision decision = Decide(raw, out _);
+
+        Assert.Equal(LedgeGrabDecisionStatus.Rejected, decision.Status);
+        Assert.Null(decision.Plan);
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+        LedgeGrabDiagnostic diagnostic = Assert.Single(decision.Diagnostics);
+        Assert.Equal(LedgeGrabDiagnosticKind.MalformedGrabRow, diagnostic.Kind);
+        Assert.Equal(1, diagnostic.PropertyIndex);
+        Assert.Equal(expectedToken, diagnostic.Key);
+        Assert.Equal(malformedRow, diagnostic.RawRow);
+        Assert.Contains("properties[1]", diagnostic.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void UnrelatedMalformedRowsOrOtherPropertyWarningsDoNotBlockAValidLeftPlan()
+    {
+        string?[] raw =
+        [
+            "not a property",
+            "garbage without equals",
+            " = orphan value",
+            "empty_name =",
+            null!,
+            "object_method = single",
+            "ledge_grab = left",
+        ];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        Assert.Equal(LedgeGrabDecisionStatus.Planned, decision.Status);
+        Assert.NotNull(decision.Plan);
+        Assert.Empty(decision.Diagnostics);
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+        Assert.Same(parsed.Diagnostics, decision.PlatformProperties.Diagnostics);
+        Assert.Contains(parsed.Diagnostics, d => d.Kind == PropertiesDiagnosticKind.MissingSeparator);
+        Assert.Contains(parsed.Diagnostics, d => d.Kind == PropertiesDiagnosticKind.EmptyValue && d.Name == "empty_name");
+        Assert.Contains(parsed.Diagnostics, d => d.Kind == PropertiesDiagnosticKind.NullElement);
+    }
+
+    [Fact]
+    public void MalformedReservedRowAloneDoesNotEnableOrCreateAGrabDiagnostic()
+    {
+        LedgeGrabDecision decision = Decide(["ledge_grab_left_size_x 2"], out PropertiesParseResult parsed);
+
+        Assert.Equal(LedgeGrabDecisionStatus.Disabled, decision.Status);
+        Assert.Null(decision.Plan);
+        Assert.Empty(decision.Diagnostics);
+        Assert.Same(parsed, decision.PlatformProperties);
+        Assert.Contains(parsed.Diagnostics, d => d.Kind == PropertiesDiagnosticKind.MissingSeparator && d.Index == 0);
+    }
+
+    [Fact]
+    public void AsciiFoldingDoesNotTreatNonAsciiLookalikeKeysAsTheSelector()
+    {
+        const string lookalike = "ledge_gr\u0430b = left";
+        LedgeGrabDecision decision = Decide([lookalike], out PropertiesParseResult parsed);
+
+        Assert.Equal(LedgeGrabDecisionStatus.Disabled, decision.Status);
+        Assert.Null(decision.Plan);
+        Assert.Same(parsed, decision.PlatformProperties);
+        Assert.Equal(new[] { "ledge_gr\u0430b" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+        Assert.DoesNotContain(decision.Diagnostics, d => d.Kind != LedgeGrabDiagnosticKind.InstallFailed);
+    }
+}
