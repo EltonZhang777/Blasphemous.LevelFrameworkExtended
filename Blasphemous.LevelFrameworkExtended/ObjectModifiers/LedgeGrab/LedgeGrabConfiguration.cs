@@ -191,15 +191,7 @@ internal static class LedgeGrabConfiguration
                 PropertiesEntry entry = sideEntry.Entry;
                 if (!IsSideSelected(selector!.Value, sideEntry.Side))
                 {
-                    issues.Add(IsAnchorComponent(sideEntry.Component)
-                        ? LedgeGrabDiagnostic.AnchorForUnselectedSide(
-                            entry.Index,
-                            entry.Name,
-                            RawAt(raw, entry.Index))
-                        : LedgeGrabDiagnostic.GeometryForUnselectedSide(
-                            entry.Index,
-                            entry.Name,
-                            RawAt(raw, entry.Index)));
+                    issues.Add(UnselectedSideIssue(sideEntry, raw));
                     continue;
                 }
                 bool isAnchor = IsAnchorComponent(sideEntry.Component);
@@ -224,20 +216,17 @@ internal static class LedgeGrabConfiguration
                     .Set(sideEntry.Component, value, entry);
             }
         }
-        else if (selector == null)
+        else
         {
+            // A parsed non-empty selector that fails validation remains in selector, so its
+            // recognized tuning rows belong to an unselected side. An empty selector was already
+            // skipped by the shared parser, leaving selector null; tuning rows are then reported
+            // as having no selector. Either way every recognized row is a fatal capability error.
             foreach (SideEntry sideEntry in sideEntries)
             {
-                PropertiesEntry entry = sideEntry.Entry;
-                issues.Add(IsAnchorComponent(sideEntry.Component)
-                    ? LedgeGrabDiagnostic.AnchorWithoutSelector(
-                        entry.Index,
-                        entry.Name,
-                        RawAt(raw, entry.Index))
-                    : LedgeGrabDiagnostic.GeometryWithoutSelector(
-                        entry.Index,
-                        entry.Name,
-                        RawAt(raw, entry.Index)));
+                issues.Add(selector != null
+                    ? UnselectedSideIssue(sideEntry, raw)
+                    : MissingSelectorIssue(sideEntry, raw));
             }
         }
 
@@ -552,6 +541,24 @@ internal static class LedgeGrabConfiguration
     private static bool IsAnchorComponent(SideComponent component)
     {
         return component == SideComponent.AnchorX || component == SideComponent.AnchorY;
+    }
+
+    private static LedgeGrabDiagnostic UnselectedSideIssue(SideEntry sideEntry, string?[]? raw)
+    {
+        PropertiesEntry entry = sideEntry.Entry;
+        string rawRow = RawAt(raw, entry.Index);
+        return IsAnchorComponent(sideEntry.Component)
+            ? LedgeGrabDiagnostic.AnchorForUnselectedSide(entry.Index, entry.Name, rawRow)
+            : LedgeGrabDiagnostic.GeometryForUnselectedSide(entry.Index, entry.Name, rawRow);
+    }
+
+    private static LedgeGrabDiagnostic MissingSelectorIssue(SideEntry sideEntry, string?[]? raw)
+    {
+        PropertiesEntry entry = sideEntry.Entry;
+        string rawRow = RawAt(raw, entry.Index);
+        return IsAnchorComponent(sideEntry.Component)
+            ? LedgeGrabDiagnostic.AnchorWithoutSelector(entry.Index, entry.Name, rawRow)
+            : LedgeGrabDiagnostic.GeometryWithoutSelector(entry.Index, entry.Name, rawRow);
     }
 
     private static string RawAt(string?[]? raw, int index)

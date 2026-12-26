@@ -1,8 +1,11 @@
+using Blasphemous.LevelFrameworkExtended.LedgeGrabRejectionTests;
 using Blasphemous.LevelFrameworkExtended.ObjectModifiers.LedgeGrab;
 using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Properties;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Xunit;
+using static Blasphemous.LevelFrameworkExtended.LedgeGrabRejectionTests.GrabRejectionMatrix;
 
 namespace Blasphemous.LevelFrameworkExtended.LedgeGrabConfigurationTests;
 
@@ -557,5 +560,849 @@ public class LedgeGrabConfigurationTests
         Assert.Same(parsed, decision.PlatformProperties);
         Assert.Equal(new[] { "ledge_gr\u0430b" }, decision.PlatformProperties.Entries.Select(e => e.Name));
         Assert.DoesNotContain(decision.Diagnostics, d => d.Kind != LedgeGrabDiagnosticKind.InstallFailed);
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.EmptyTuningKeyCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void EmptyTuningValueIsARejectedGrabErrorForEveryKeyAndSupportedSelector(string key, string selector)
+    {
+        string tuningRow = $"  {key} =   ";
+        string?[] raw = ["object_method = single", $"ledge_grab = {selector}", tuningRow];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        PropertiesDiagnostic parsedDiagnostic = Assert.Single(parsed.Diagnostics);
+        Assert.Equal(PropertiesDiagnosticKind.EmptyValue, parsedDiagnostic.Kind);
+        Assert.Equal(PropertiesDiagnosticSeverity.Warning, parsedDiagnostic.Severity);
+        Assert.Equal(2, parsedDiagnostic.Index);
+        Assert.Equal(key, parsedDiagnostic.Name);
+        Assert.True(LedgeGrabConfiguration.Claims(parsedDiagnostic, parsed, raw));
+        AssertSingleError(decision, EmptyKindOfKey(key), 2, key, tuningRow);
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+        Assert.Same(parsed.Diagnostics, decision.PlatformProperties.Diagnostics);
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.AllTuningKeyCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void EmptyTuningValueWithoutSelectorIsStillRejectedByTheGrabConsumer(string key)
+    {
+        string tuningRow = $"  {key} =   ";
+        string?[] raw = ["object_method = single", tuningRow];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        PropertiesDiagnostic parsedDiagnostic = Assert.Single(parsed.Diagnostics);
+        Assert.Equal(PropertiesDiagnosticSeverity.Warning, parsedDiagnostic.Severity);
+        Assert.Equal(1, parsedDiagnostic.Index);
+        Assert.True(LedgeGrabConfiguration.Claims(parsedDiagnostic, parsed, raw));
+        AssertSingleError(decision, EmptyKindOfKey(key), 1, key, tuningRow);
+        Assert.Same(parsed, decision.PlatformProperties);
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.AllTuningKeyCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void EmptyTuningValueBesideInvalidSelectorReportsBothErrorsWithTheirLocators(string key)
+    {
+        const string selectorRow = "ledge_grab = off";
+        string tuningRow = $"  {key} =   ";
+        string?[] raw = ["object_method = single", selectorRow, tuningRow];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        PropertiesDiagnostic parsedDiagnostic = Assert.Single(parsed.Diagnostics);
+        Assert.Equal(PropertiesDiagnosticKind.EmptyValue, parsedDiagnostic.Kind);
+        Assert.Equal(PropertiesDiagnosticSeverity.Warning, parsedDiagnostic.Severity);
+        Assert.True(LedgeGrabConfiguration.Claims(parsedDiagnostic, parsed, raw));
+        AssertAllErrorsLocated(decision, raw);
+        Assert.Equal(2, decision.Diagnostics.Count);
+        AssertDiagnostic(decision.Diagnostics[0], EmptyKindOfKey(key), 2, key, tuningRow);
+        AssertDiagnostic(decision.Diagnostics[1], LedgeGrabDiagnosticKind.UnsupportedSelector, 1, "ledge_grab", selectorRow);
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.AllTuningKeyCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void EmptyTuningValueBesideEmptySelectorReportsEmptySelectorAndEmptyTuningKey(string key)
+    {
+        const string selectorRow = "ledge_grab =   ";
+        string tuningRow = $"  {key} =   ";
+        string?[] raw = ["object_method = single", selectorRow, tuningRow];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        Assert.Equal(2, parsed.Diagnostics.Count);
+        Assert.All(parsed.Diagnostics, diagnostic =>
+        {
+            Assert.Equal(PropertiesDiagnosticKind.EmptyValue, diagnostic.Kind);
+            Assert.Equal(PropertiesDiagnosticSeverity.Warning, diagnostic.Severity);
+            Assert.True(LedgeGrabConfiguration.Claims(diagnostic, parsed, raw));
+        });
+        AssertAllErrorsLocated(decision, raw);
+        Assert.Equal(2, decision.Diagnostics.Count);
+        AssertDiagnostic(decision.Diagnostics[0], LedgeGrabDiagnosticKind.EmptySelector, 1, "ledge_grab", selectorRow);
+        AssertDiagnostic(decision.Diagnostics[1], EmptyKindOfKey(key), 2, key, tuningRow);
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.AllTuningKeyCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void TuningKeyBesideEmptySelectorReportsEmptySelectorAndKeyWithoutSelector(string key)
+    {
+        const string selectorRow = "ledge_grab =   ";
+        string tuningRow = $"  {key} = 2  ";
+        string?[] raw = ["object_method = single", selectorRow, tuningRow];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        PropertiesDiagnostic parsedDiagnostic = Assert.Single(parsed.Diagnostics);
+        Assert.Equal(PropertiesDiagnosticKind.EmptyValue, parsedDiagnostic.Kind);
+        Assert.Equal(PropertiesDiagnosticSeverity.Warning, parsedDiagnostic.Severity);
+        Assert.Equal(1, parsedDiagnostic.Index);
+        Assert.True(LedgeGrabConfiguration.Claims(parsedDiagnostic, parsed, raw));
+        AssertAllErrorsLocated(decision, raw);
+        Assert.Equal(2, decision.Diagnostics.Count);
+        AssertDiagnostic(decision.Diagnostics[0], LedgeGrabDiagnosticKind.EmptySelector, 1, "ledge_grab", selectorRow);
+        AssertDiagnostic(decision.Diagnostics[1], WithoutSelectorKindOfKey(key), 2, key, tuningRow);
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.SelectedInvalidNumberCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void InvalidNumberForEverySelectedTuningKeyIsRejectedWithKeyRowAndValue(
+        string key,
+        string selector,
+        string badValue)
+    {
+        string tuningRow = $"  {key} = {badValue}  ";
+        string?[] raw = ["object_method = single", $"ledge_grab = {selector}", tuningRow];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        LedgeGrabDiagnostic diagnostic = AssertSingleError(decision, InvalidKindOfKey(key), 2, key, tuningRow);
+        AssertMentionsValue(diagnostic, badValue);
+        Assert.Empty(parsed.Diagnostics);
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+        Assert.Same(parsed.Diagnostics, decision.PlatformProperties.Diagnostics);
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.SelectedValidTuningCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void ValidTuningValueForEveryKeyOnEveryEnablingSelectorIsConsumedAndDefaultForOtherComponents(
+        string key,
+        string selector)
+    {
+        string valueText = IsSizeKey(key) ? "2" : IsAnchorKey(key) ? "-1.5" : "0.5";
+        float expectedValue = IsSizeKey(key) ? 2f : IsAnchorKey(key) ? -1.5f : 0.5f;
+        string?[] raw =
+        [
+            "object_method = single",
+            $"ledge_grab = {selector}",
+            $"  {key} = {valueText}  ",
+        ];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        Assert.Equal(LedgeGrabDecisionStatus.Planned, decision.Status);
+        Assert.Empty(decision.Diagnostics);
+        Assert.NotNull(decision.Plan);
+        Assert.Equal(selector == "both" ? 2 : 1, decision.Plan!.Sides.Count);
+        LedgeGrabSidePlan side = Assert.Single(decision.Plan.Sides, candidate => candidate.Side == SideOfKey(key));
+        AssertTuningApplied(side, key, expectedValue);
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+        Assert.Same(parsed.Diagnostics, decision.PlatformProperties.Diagnostics);
+        PropertiesBindResult<FillableProperties> bound =
+            PropertiesBinder.Bind<FillableProperties>(decision.PlatformProperties);
+        Assert.NotNull(bound.Value);
+        Assert.Empty(bound.Diagnostics);
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.WrongSideTuningKeyCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void TuningKeyForAnUnselectedSideIsRejectedEvenWhenItsValueIsInvalid(
+        string key,
+        string selector,
+        string valueText)
+    {
+        string tuningRow = $"  {key} = {valueText}  ";
+        string?[] raw = ["object_method = single", $"ledge_grab = {selector}", tuningRow];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        LedgeGrabDiagnostic diagnostic = AssertSingleError(decision, UnselectedKindOfKey(key), 2, key, tuningRow);
+        AssertMentionsUnselectedSide(diagnostic);
+        Assert.Empty(parsed.Diagnostics);
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+        Assert.Same(parsed.Diagnostics, decision.PlatformProperties.Diagnostics);
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.TuningKeysWithoutSelectorCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void EveryTuningKeyWithoutSelectorIsRejectedAndPartitionedWhateverItsValue(
+        string key,
+        string valueText)
+    {
+        string tuningRow = $"  {key} = {valueText}  ";
+        string?[] raw = ["object_method = single", tuningRow];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        LedgeGrabDiagnostic diagnostic = AssertSingleError(decision, WithoutSelectorKindOfKey(key), 1, key, tuningRow);
+        AssertMentionsMissingSelector(diagnostic);
+        Assert.Empty(parsed.Diagnostics);
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+        Assert.Same(parsed.Diagnostics, decision.PlatformProperties.Diagnostics);
+    }
+
+    [Fact]
+    public void EveryTuningKeyWithoutSelectorIsReportedInRowOrderAndNoneReachThePlatformBinder()
+    {
+        string?[] raw =
+        [
+            "object_method = single",
+            .. AllTuningKeys.Select(key => $"  {key} = 2  "),
+            "x_boundary = outer",
+        ];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        AssertAllErrorsLocated(decision, raw);
+        Assert.Equal(AllTuningKeys.Length, decision.Diagnostics.Count);
+        for (int i = 0; i < AllTuningKeys.Length; i++)
+        {
+            string key = AllTuningKeys[i];
+            string row = raw[i + 1]!;
+            AssertDiagnostic(decision.Diagnostics[i], WithoutSelectorKindOfKey(key), i + 1, key, row);
+        }
+        Assert.Empty(parsed.Diagnostics);
+        Assert.Equal(
+            new[] { "object_method", "x_boundary" },
+            decision.PlatformProperties.Entries.Select(e => e.Name));
+        Assert.Equal(new[] { 0, AllTuningKeys.Length + 1 }, decision.PlatformProperties.Entries.Select(e => e.Index));
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.InvalidSelectorWithTuningKeyCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void InvalidSelectorBesideEveryTuningKeyReportsUnsupportedSelectorAndUnselectedKey(
+        string selectorValue,
+        string key)
+    {
+        string selectorRow = $"  LEDGE_GRAB = {selectorValue}  ";
+        string tuningRow = $"  {key} = 2  ";
+        string?[] raw = ["object_method = single", selectorRow, tuningRow];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        Assert.Empty(parsed.Diagnostics);
+        AssertAllErrorsLocated(decision, raw);
+        Assert.Equal(2, decision.Diagnostics.Count);
+        AssertDiagnostic(decision.Diagnostics[0], LedgeGrabDiagnosticKind.UnsupportedSelector, 1, "LEDGE_GRAB", selectorRow);
+        AssertDiagnostic(decision.Diagnostics[1], UnselectedKindOfKey(key), 2, key, tuningRow);
+        AssertMentionsValue(decision.Diagnostics[0], selectorValue.Trim());
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+        Assert.Same(parsed.Diagnostics, decision.PlatformProperties.Diagnostics);
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.DuplicateSelectedTuningKeyCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void DuplicateTuningKeyOnEveryEnabledSelectorRejectsOnceAtTheLaterDeclaration(string key, string selector)
+    {
+        string firstRow = $"  {key} = 2  ";
+        string secondSpelling = key.ToUpperInvariant();
+        string secondRow = $"  {secondSpelling} = 3  ";
+        string?[] raw = ["object_method = single", $"ledge_grab = {selector}", firstRow, secondRow];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        PropertiesDiagnostic parsedDiagnostic = Assert.Single(parsed.Diagnostics);
+        Assert.Equal(PropertiesDiagnosticKind.DuplicateName, parsedDiagnostic.Kind);
+        Assert.Equal(PropertiesDiagnosticSeverity.Error, parsedDiagnostic.Severity);
+        Assert.Equal(3, parsedDiagnostic.Index);
+        Assert.Equal(secondSpelling, parsedDiagnostic.Name);
+        Assert.True(LedgeGrabConfiguration.Claims(parsedDiagnostic, parsed, raw));
+        AssertSingleError(decision, DuplicateKindOfKey(key), 3, secondSpelling, secondRow);
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+        Assert.Same(parsed.Diagnostics, decision.PlatformProperties.Diagnostics);
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.AllTuningKeyCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void DuplicateTuningKeyOnAnUnselectedSideReportsDuplicateAndWrongSideAtTheSurvivingRow(string key)
+    {
+        string selector = OppositeSideNameOfKey(key);
+        string firstRow = $"  {key} = 2  ";
+        string secondSpelling = key.ToUpperInvariant();
+        string secondRow = $"  {secondSpelling} = 3  ";
+        string?[] raw = ["object_method = single", $"ledge_grab = {selector}", firstRow, secondRow];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        PropertiesDiagnostic parsedDiagnostic = Assert.Single(parsed.Diagnostics);
+        Assert.Equal(PropertiesDiagnosticKind.DuplicateName, parsedDiagnostic.Kind);
+        Assert.Equal(PropertiesDiagnosticSeverity.Error, parsedDiagnostic.Severity);
+        Assert.True(LedgeGrabConfiguration.Claims(parsedDiagnostic, parsed, raw));
+        AssertAllErrorsLocated(decision, raw);
+        Assert.Equal(2, decision.Diagnostics.Count);
+        AssertDiagnostic(decision.Diagnostics[0], DuplicateKindOfKey(key), 3, secondSpelling, secondRow);
+        AssertDiagnostic(decision.Diagnostics[1], UnselectedKindOfKey(key), 3, secondSpelling, secondRow);
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.AllTuningKeyCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void DuplicateTuningKeyWithoutSelectorReportsDuplicateAndMissingSelectorAtTheSurvivingRow(string key)
+    {
+        string firstRow = $"  {key} = 2  ";
+        string secondSpelling = key.ToUpperInvariant();
+        string secondRow = $"  {secondSpelling} = 3  ";
+        string?[] raw = ["object_method = single", firstRow, secondRow];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        PropertiesDiagnostic parsedDiagnostic = Assert.Single(parsed.Diagnostics);
+        Assert.Equal(PropertiesDiagnosticKind.DuplicateName, parsedDiagnostic.Kind);
+        Assert.Equal(PropertiesDiagnosticSeverity.Error, parsedDiagnostic.Severity);
+        Assert.True(LedgeGrabConfiguration.Claims(parsedDiagnostic, parsed, raw));
+        AssertAllErrorsLocated(decision, raw);
+        Assert.Equal(2, decision.Diagnostics.Count);
+        AssertDiagnostic(decision.Diagnostics[0], DuplicateKindOfKey(key), 2, secondSpelling, secondRow);
+        AssertDiagnostic(decision.Diagnostics[1], WithoutSelectorKindOfKey(key), 2, secondSpelling, secondRow);
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.AllTuningKeyCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void DuplicateTuningKeyBesideInvalidSelectorReportsEveryOffenceAtItsLocator(string key)
+    {
+        const string selectorRow = "ledge_grab = off";
+        string firstRow = $"  {key} = 2  ";
+        string secondSpelling = key.ToUpperInvariant();
+        string secondRow = $"  {secondSpelling} = 3  ";
+        string?[] raw = ["object_method = single", selectorRow, firstRow, secondRow];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        PropertiesDiagnostic parsedDiagnostic = Assert.Single(parsed.Diagnostics);
+        Assert.Equal(PropertiesDiagnosticKind.DuplicateName, parsedDiagnostic.Kind);
+        Assert.Equal(PropertiesDiagnosticSeverity.Error, parsedDiagnostic.Severity);
+        Assert.True(LedgeGrabConfiguration.Claims(parsedDiagnostic, parsed, raw));
+        AssertAllErrorsLocated(decision, raw);
+        Assert.Equal(3, decision.Diagnostics.Count);
+        AssertDiagnostic(decision.Diagnostics[0], DuplicateKindOfKey(key), 3, secondSpelling, secondRow);
+        AssertDiagnostic(decision.Diagnostics[1], LedgeGrabDiagnosticKind.UnsupportedSelector, 1, "ledge_grab", selectorRow);
+        AssertDiagnostic(decision.Diagnostics[2], UnselectedKindOfKey(key), 3, secondSpelling, secondRow);
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.AllTuningKeyCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void EmptyThenLaterDeclarationIsRejectedAtTheEmptyRowAsAnEmptyValue(string key)
+    {
+        string selector = SideNameOfKey(key);
+        string emptyRow = $"  {key} =   ";
+        string?[] raw = ["object_method = single", $"ledge_grab = {selector}", emptyRow, $"  {key} = 2  "];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        PropertiesDiagnostic parsedDiagnostic = Assert.Single(parsed.Diagnostics);
+        Assert.Equal(PropertiesDiagnosticKind.EmptyValue, parsedDiagnostic.Kind);
+        Assert.Equal(PropertiesDiagnosticSeverity.Warning, parsedDiagnostic.Severity);
+        Assert.Equal(2, parsedDiagnostic.Index);
+        Assert.True(LedgeGrabConfiguration.Claims(parsedDiagnostic, parsed, raw));
+        AssertSingleError(decision, EmptyKindOfKey(key), 2, key, emptyRow);
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.AllTuningKeyCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void ValidThenEmptyLaterDeclarationIsStillRejectedAtTheEmptyRow(string key)
+    {
+        string selector = SideNameOfKey(key);
+        string emptyRow = $"  {key} =   ";
+        string?[] raw = ["object_method = single", $"ledge_grab = {selector}", $"  {key} = 2  ", emptyRow];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        PropertiesDiagnostic parsedDiagnostic = Assert.Single(parsed.Diagnostics);
+        Assert.Equal(PropertiesDiagnosticKind.EmptyValue, parsedDiagnostic.Kind);
+        Assert.Equal(PropertiesDiagnosticSeverity.Warning, parsedDiagnostic.Severity);
+        Assert.Equal(3, parsedDiagnostic.Index);
+        Assert.True(LedgeGrabConfiguration.Claims(parsedDiagnostic, parsed, raw));
+        AssertSingleError(decision, EmptyKindOfKey(key), 3, key, emptyRow);
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+    }
+
+    [Fact]
+    public void ValidSelectorFollowedByAnEmptyDeclarationIsRejectedAtTheEmptyRow()
+    {
+        string?[] raw = ["object_method = single", "ledge_grab = left", "  LEDGE_GRAB =   "];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        PropertiesDiagnostic parsedDiagnostic = Assert.Single(parsed.Diagnostics);
+        Assert.Equal(PropertiesDiagnosticKind.EmptyValue, parsedDiagnostic.Kind);
+        Assert.Equal(PropertiesDiagnosticSeverity.Warning, parsedDiagnostic.Severity);
+        Assert.Equal(2, parsedDiagnostic.Index);
+        Assert.Equal("LEDGE_GRAB", parsedDiagnostic.Name);
+        Assert.True(LedgeGrabConfiguration.Claims(parsedDiagnostic, parsed, raw));
+        AssertSingleError(decision, LedgeGrabDiagnosticKind.EmptySelector, 2, "LEDGE_GRAB", raw[2]!);
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+    }
+
+    [Fact]
+    public void ValidSelectorOverriddenByInvalidDuplicateReportsBothAtTheSurvivingRow()
+    {
+        string?[] raw = ["object_method = single", "ledge_grab = left", "ledge_grab = off"];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        PropertiesDiagnostic parsedDiagnostic = Assert.Single(parsed.Diagnostics);
+        Assert.Equal(PropertiesDiagnosticKind.DuplicateName, parsedDiagnostic.Kind);
+        Assert.Equal(PropertiesDiagnosticSeverity.Error, parsedDiagnostic.Severity);
+        Assert.Equal(2, parsedDiagnostic.Index);
+        Assert.True(LedgeGrabConfiguration.Claims(parsedDiagnostic, parsed, raw));
+        AssertAllErrorsLocated(decision, raw);
+        Assert.Equal(2, decision.Diagnostics.Count);
+        AssertDiagnostic(decision.Diagnostics[0], LedgeGrabDiagnosticKind.DuplicateSelector, 2, "ledge_grab", raw[2]!);
+        AssertDiagnostic(decision.Diagnostics[1], LedgeGrabDiagnosticKind.UnsupportedSelector, 2, "ledge_grab", raw[2]!);
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+    }
+
+    [Fact]
+    public void InvalidDuplicateSelectorBesideATuningKeyReportsEveryOffenceOnce()
+    {
+        string?[] raw =
+        [
+            "object_method = single",
+            "ledge_grab = left",
+            "LEDGE_GRAB = off",
+            "  ledge_grab_left_anchor_x = -1.5  ",
+        ];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        PropertiesDiagnostic parsedDiagnostic = Assert.Single(parsed.Diagnostics);
+        Assert.Equal(PropertiesDiagnosticKind.DuplicateName, parsedDiagnostic.Kind);
+        Assert.True(LedgeGrabConfiguration.Claims(parsedDiagnostic, parsed, raw));
+        AssertAllErrorsLocated(decision, raw);
+        Assert.Equal(3, decision.Diagnostics.Count);
+        AssertDiagnostic(decision.Diagnostics[0], LedgeGrabDiagnosticKind.DuplicateSelector, 2, "LEDGE_GRAB", raw[2]!);
+        AssertDiagnostic(decision.Diagnostics[1], LedgeGrabDiagnosticKind.UnsupportedSelector, 2, "LEDGE_GRAB", raw[2]!);
+        AssertDiagnostic(decision.Diagnostics[2], LedgeGrabDiagnosticKind.AnchorForUnselectedSide, 3, "ledge_grab_left_anchor_x", raw[3]!);
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.ReservedMalformedRowCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void ReservedMalformedRowIsAttributedOnlyBesideAValidSelectorForEverySupportedSelector(
+        string selector,
+        string malformedRow,
+        string expectedToken)
+    {
+        string?[] raw = ["object_method = single", $"ledge_grab = {selector}", malformedRow];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        PropertiesDiagnostic parsedDiagnostic = Assert.Single(parsed.Diagnostics);
+        Assert.Equal(PropertiesDiagnosticKind.MissingSeparator, parsedDiagnostic.Kind);
+        Assert.Equal(PropertiesDiagnosticSeverity.Error, parsedDiagnostic.Severity);
+        Assert.Equal(2, parsedDiagnostic.Index);
+        Assert.Null(parsedDiagnostic.Name);
+        Assert.True(LedgeGrabConfiguration.Claims(parsedDiagnostic, parsed, raw));
+        AssertSingleError(decision, LedgeGrabDiagnosticKind.MalformedGrabRow, 2, expectedToken, malformedRow);
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+        Assert.Same(parsed.Diagnostics, decision.PlatformProperties.Diagnostics);
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.UnrelatedMalformedRowCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void UnrelatedMalformedEmptyOrNullRowsKeepSharedDiagnosticsAndDoNotBlockEverySelector(
+        string selector,
+        string? unrelatedRow,
+        PropertiesDiagnosticKind expectedKind,
+        PropertiesDiagnosticSeverity expectedSeverity)
+    {
+        string?[] raw = ["object_method = single", unrelatedRow, $"ledge_grab = {selector}"];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        PropertiesDiagnostic parsedDiagnostic = Assert.Single(parsed.Diagnostics);
+        Assert.Equal(expectedKind, parsedDiagnostic.Kind);
+        Assert.Equal(expectedSeverity, parsedDiagnostic.Severity);
+        Assert.Equal(1, parsedDiagnostic.Index);
+        Assert.False(LedgeGrabConfiguration.Claims(parsedDiagnostic, parsed, raw));
+        Assert.Equal(LedgeGrabDecisionStatus.Planned, decision.Status);
+        Assert.Empty(decision.Diagnostics);
+        Assert.NotNull(decision.Plan);
+        Assert.Equal(
+            selector == "both" ? 2 : 1,
+            decision.Plan!.Sides.Count);
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+        Assert.Same(parsed.Diagnostics, decision.PlatformProperties.Diagnostics);
+    }
+
+    [Theory]
+    [InlineData("ledge_grab = off", (int)LedgeGrabDiagnosticKind.UnsupportedSelector, 1)]
+    [InlineData("ledge_grab =   ", (int)LedgeGrabDiagnosticKind.EmptySelector, 1)]
+    public void MalformedReservedRowStaysSharedWithoutAValidEnablingSelector(
+        string selectorRow,
+        int expectedKind,
+        int expectedIndex)
+    {
+        string?[] raw = ["object_method = single", selectorRow, "ledge_grab_extra 3"];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        AssertAllErrorsLocated(decision, raw);
+        AssertSingleError(decision, (LedgeGrabDiagnosticKind)expectedKind, expectedIndex, "ledge_grab", selectorRow);
+        Assert.DoesNotContain(decision.Diagnostics, diagnostic => diagnostic.Kind == LedgeGrabDiagnosticKind.MalformedGrabRow);
+        PropertiesDiagnostic missingSeparator = Assert.Single(
+            parsed.Diagnostics,
+            diagnostic => diagnostic.Kind == PropertiesDiagnosticKind.MissingSeparator);
+        Assert.Equal(2, missingSeparator.Index);
+        Assert.Equal(PropertiesDiagnosticSeverity.Error, missingSeparator.Severity);
+        Assert.False(LedgeGrabConfiguration.Claims(missingSeparator, parsed, raw));
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+        Assert.Same(parsed.Diagnostics, decision.PlatformProperties.Diagnostics);
+    }
+
+    [Fact]
+    public void MalformedReservedRowWithValidSelectorIsClaimedWhileUnrelatedDiagnosticsStayShared()
+    {
+        string?[] raw =
+        [
+            "object_method = single",
+            "not a property",
+            "ledge_grab = left",
+            "ledge_grab_extra 3",
+            "empty_name =",
+            null,
+        ];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        Assert.Equal(4, parsed.Diagnostics.Count);
+        bool[] expectedClaims = [false, true, false, false];
+        Assert.Equal(
+            expectedClaims,
+            parsed.Diagnostics.Select(diagnostic => LedgeGrabConfiguration.Claims(diagnostic, parsed, raw)));
+        AssertAllErrorsLocated(decision, raw);
+        Assert.Equal(1, decision.Diagnostics.Count);
+        AssertDiagnostic(decision.Diagnostics[0], LedgeGrabDiagnosticKind.MalformedGrabRow, 3, "ledge_grab_extra", raw[3]!);
+        Assert.Equal(
+            new[] { 3 },
+            parsed.Diagnostics
+                .Where(diagnostic => LedgeGrabConfiguration.Claims(diagnostic, parsed, raw))
+                .Select(diagnostic => diagnostic.Index));
+        Assert.Equal(
+            new[] { 1, 4, 5 },
+            parsed.Diagnostics
+                .Where(diagnostic => !LedgeGrabConfiguration.Claims(diagnostic, parsed, raw))
+                .Select(diagnostic => diagnostic.Index));
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+        Assert.Same(parsed.Diagnostics, decision.PlatformProperties.Diagnostics);
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.UnknownGrabLookingRowCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void WellFormedUnknownGrabLookingKeyStaysWithBinderAsWarningForEverySupportedSelector(
+        string selector,
+        string unknownRow,
+        string unknownName,
+        string unknownValue)
+    {
+        string?[] raw = ["object_method = single", unknownRow, $"ledge_grab = {selector}"];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        Assert.Empty(parsed.Diagnostics);
+        Assert.Equal(LedgeGrabDecisionStatus.Planned, decision.Status);
+        Assert.Empty(decision.Diagnostics);
+        Assert.NotNull(decision.Plan);
+        LedgeGrabSide[] expectedSides = selector == "both"
+            ? [LedgeGrabSide.Left, LedgeGrabSide.Right]
+            : [selector == "left" ? LedgeGrabSide.Left : LedgeGrabSide.Right];
+        Assert.Equal(expectedSides, decision.Plan!.Sides.Select(side => side.Side));
+        foreach (LedgeGrabSidePlan side in decision.Plan.Sides)
+        {
+            AssertDefaultGeometry(side, side.Side, side.Side == LedgeGrabSide.Left ? 0.15625f : -0.15625f);
+        }
+        Assert.Equal(
+            new[] { "object_method", unknownName },
+            decision.PlatformProperties.Entries.Select(e => e.Name));
+        Assert.Equal(new[] { "single", unknownValue }, decision.PlatformProperties.Entries.Select(e => e.Value));
+        Assert.Equal(new[] { 0, 1 }, decision.PlatformProperties.Entries.Select(e => e.Index));
+        Assert.Same(parsed.Diagnostics, decision.PlatformProperties.Diagnostics);
+        PropertiesBindResult<FillableProperties> bound =
+            PropertiesBinder.Bind<FillableProperties>(decision.PlatformProperties);
+        Assert.NotNull(bound.Value);
+        PropertiesDiagnostic warning = Assert.Single(bound.Diagnostics);
+        Assert.Equal(PropertiesDiagnosticKind.UnknownKey, warning.Kind);
+        Assert.Equal(PropertiesDiagnosticSeverity.Warning, warning.Severity);
+        Assert.Equal(unknownName, warning.Name);
+        Assert.Equal(1, warning.Index);
+        AssertMentionsValue(warning, unknownName);
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.UnknownEmptyGrabLookingRowCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void UnknownGrabLookingKeyWithEmptyValueKeepsSharedWarningAndGainsNoGrabMeaning(
+        string selector,
+        string unknownRow,
+        string unknownName)
+    {
+        string?[] raw = ["object_method = single", unknownRow, $"ledge_grab = {selector}"];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        PropertiesDiagnostic parsedDiagnostic = Assert.Single(parsed.Diagnostics);
+        Assert.Equal(PropertiesDiagnosticKind.EmptyValue, parsedDiagnostic.Kind);
+        Assert.Equal(PropertiesDiagnosticSeverity.Warning, parsedDiagnostic.Severity);
+        Assert.Equal(1, parsedDiagnostic.Index);
+        Assert.Equal(unknownName, parsedDiagnostic.Name);
+        Assert.False(LedgeGrabConfiguration.Claims(parsedDiagnostic, parsed, raw));
+        Assert.Equal(LedgeGrabDecisionStatus.Planned, decision.Status);
+        Assert.Empty(decision.Diagnostics);
+        Assert.NotNull(decision.Plan);
+        Assert.Equal(selector == "both" ? 2 : 1, decision.Plan!.Sides.Count);
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+        Assert.Same(parsed.Diagnostics, decision.PlatformProperties.Diagnostics);
+        PropertiesBindResult<FillableProperties> bound =
+            PropertiesBinder.Bind<FillableProperties>(decision.PlatformProperties);
+        Assert.NotNull(bound.Value);
+        Assert.Empty(bound.Diagnostics);
+    }
+
+    [Theory]
+    [InlineData("left")]
+    [InlineData("right")]
+    [InlineData("both")]
+    public void DuplicateUnknownGrabLookingKeyKeepsSharedDuplicateToleranceAndGainsNoGrabMeaning(string selector)
+    {
+        string?[] raw =
+        [
+            "object_method = single",
+            "ledge_grab_typo = 2",
+            "LEDGE_GRAB_TYPO = 3",
+            $"ledge_grab = {selector}",
+        ];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        PropertiesDiagnostic parsedDiagnostic = Assert.Single(parsed.Diagnostics);
+        Assert.Equal(PropertiesDiagnosticKind.DuplicateName, parsedDiagnostic.Kind);
+        Assert.Equal(PropertiesDiagnosticSeverity.Error, parsedDiagnostic.Severity);
+        Assert.Equal(2, parsedDiagnostic.Index);
+        Assert.Equal("LEDGE_GRAB_TYPO", parsedDiagnostic.Name);
+        Assert.False(LedgeGrabConfiguration.Claims(parsedDiagnostic, parsed, raw));
+        Assert.Equal(LedgeGrabDecisionStatus.Planned, decision.Status);
+        Assert.Empty(decision.Diagnostics);
+        Assert.NotNull(decision.Plan);
+        Assert.Equal(selector == "both" ? 2 : 1, decision.Plan!.Sides.Count);
+        Assert.Equal(
+            new[] { "object_method", "LEDGE_GRAB_TYPO" },
+            decision.PlatformProperties.Entries.Select(e => e.Name));
+        Assert.Equal(new[] { "single", "3" }, decision.PlatformProperties.Entries.Select(e => e.Value));
+        Assert.Equal(new[] { 0, 2 }, decision.PlatformProperties.Entries.Select(e => e.Index));
+        Assert.Same(parsed.Diagnostics, decision.PlatformProperties.Diagnostics);
+        PropertiesBindResult<FillableProperties> bound =
+            PropertiesBinder.Bind<FillableProperties>(decision.PlatformProperties);
+        Assert.NotNull(bound.Value);
+        PropertiesDiagnostic warning = Assert.Single(bound.Diagnostics);
+        Assert.Equal(PropertiesDiagnosticKind.UnknownKey, warning.Kind);
+        Assert.Equal(PropertiesDiagnosticSeverity.Warning, warning.Severity);
+        Assert.Equal("LEDGE_GRAB_TYPO", warning.Name);
+        Assert.Equal(2, warning.Index);
+    }
+
+    [Fact]
+    public void UnknownGrabLookingKeysNeverOverrideRecognizedTuningOrAlterThePlan()
+    {
+        string?[] raw =
+        [
+            "object_method = single",
+            "ledge_grab = both",
+            "ledge_grab_left_size_x = 3",
+            "ledge_grab_left_size_x_extra = 90",
+            "ledge_grab_typo = 7",
+            "ledge_grab_right_anchor_y = -4",
+            "ledge_grab_right_anchor_y_extra = 20",
+        ];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        Assert.Empty(parsed.Diagnostics);
+        Assert.Equal(LedgeGrabDecisionStatus.Planned, decision.Status);
+        Assert.Empty(decision.Diagnostics);
+        Assert.NotNull(decision.Plan);
+        LedgeGrabSidePlan left = decision.Plan!.Sides[0];
+        LedgeGrabSidePlan right = decision.Plan.Sides[1];
+        Assert.Equal(3f, left.SizeX);
+        Assert.Equal(1f, left.SizeY);
+        Assert.Equal(1f, right.SizeX);
+        Assert.Equal(-4f, right.AnchorY);
+        Assert.Equal(
+            new[]
+            {
+                "object_method",
+                "ledge_grab_left_size_x_extra",
+                "ledge_grab_typo",
+                "ledge_grab_right_anchor_y_extra",
+            },
+            decision.PlatformProperties.Entries.Select(e => e.Name));
+        Assert.Same(parsed.Diagnostics, decision.PlatformProperties.Diagnostics);
+        PropertiesBindResult<FillableProperties> bound =
+            PropertiesBinder.Bind<FillableProperties>(decision.PlatformProperties);
+        Assert.NotNull(bound.Value);
+        Assert.Equal(3, bound.Diagnostics.Count);
+        Assert.All(bound.Diagnostics, diagnostic =>
+        {
+            Assert.Equal(PropertiesDiagnosticKind.UnknownKey, diagnostic.Kind);
+            Assert.Equal(PropertiesDiagnosticSeverity.Warning, diagnostic.Severity);
+        });
+        Assert.Equal(
+            new[] { "ledge_grab_left_size_x_extra", "ledge_grab_typo", "ledge_grab_right_anchor_y_extra" },
+            bound.Diagnostics.Select(diagnostic => diagnostic.Name));
+    }
+
+    [Fact]
+    public void ClaimsSeparatesRecognizedEmptyGrabKeysFromUnrelatedAndUnattributedDiagnostics()
+    {
+        string?[] raw =
+        [
+            "ledge_grab =",
+            "ledge_grab_left_size_x =",
+            "ledge_grab_right_anchor_y =",
+            "object_method =",
+            "empty_name =",
+            "ledge_grab_typo =",
+            null,
+            "garbage",
+            "ledge_grab_extra 2",
+        ];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        Assert.Equal(9, parsed.Diagnostics.Count);
+        bool[] expectedClaims =
+        [
+            true, true, true, false, false, false, false, false, false,
+        ];
+        Assert.Equal(
+            expectedClaims,
+            parsed.Diagnostics.Select(diagnostic => LedgeGrabConfiguration.Claims(diagnostic, parsed, raw)));
+        AssertAllErrorsLocated(decision, raw);
+        Assert.Equal(3, decision.Diagnostics.Count);
+        AssertDiagnostic(decision.Diagnostics[0], LedgeGrabDiagnosticKind.EmptySelector, 0, "ledge_grab", raw[0]!);
+        AssertDiagnostic(decision.Diagnostics[1], LedgeGrabDiagnosticKind.EmptyGeometryValue, 1, "ledge_grab_left_size_x", raw[1]!);
+        AssertDiagnostic(decision.Diagnostics[2], LedgeGrabDiagnosticKind.EmptyAnchorValue, 2, "ledge_grab_right_anchor_y", raw[2]!);
+        Assert.Same(parsed, decision.PlatformProperties);
+        Assert.Equal(new[] { 0, 1, 2 }, decision.Diagnostics.Select(diagnostic => diagnostic.PropertyIndex));
+        Assert.Equal(
+            Enumerable.Range(0, parsed.Diagnostics.Count)
+                .Where(index => LedgeGrabConfiguration.Claims(parsed.Diagnostics[index], parsed, raw)),
+            decision.Diagnostics.Select(diagnostic => diagnostic.PropertyIndex));
+    }
+
+    [Fact]
+    public void ClaimsTakesReservedMissingSeparatorRowsOnlyWithAValidEnablingSelector()
+    {
+        string?[] raw =
+        [
+            "object_method = single",
+            "ledge_grab = left",
+            "ledge_grab_extra 2",
+            "  LEDGE_GRAB 3",
+            "ledge_grab_left_size_x 1",
+            "ledge_grabfoo 2",
+            "garbage 2",
+            "ledge_gr\u0430b_extra 2",
+            " = x",
+            null,
+            "empty_name =",
+            "ledge_grab_left_size_x =",
+            "ledge_grab = ",
+        ];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        Assert.Equal(11, parsed.Diagnostics.Count);
+        bool[] expectedClaims =
+        [
+            true, true, true, false, false, false, false, false, false, true, true,
+        ];
+        bool[] actualClaims = parsed.Diagnostics
+            .Select(diagnostic => LedgeGrabConfiguration.Claims(diagnostic, parsed, raw))
+            .ToArray();
+        Assert.Equal(expectedClaims, actualClaims);
+        Assert.Equal(
+            new[] { 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 },
+            parsed.Diagnostics.Select(diagnostic => diagnostic.Index));
+        AssertAllErrorsLocated(decision, raw);
+        Assert.Equal(5, decision.Diagnostics.Count);
+        AssertDiagnostic(decision.Diagnostics[0], LedgeGrabDiagnosticKind.MalformedGrabRow, 2, "ledge_grab_extra", raw[2]!);
+        AssertDiagnostic(decision.Diagnostics[1], LedgeGrabDiagnosticKind.MalformedGrabRow, 3, "LEDGE_GRAB", raw[3]!);
+        AssertDiagnostic(decision.Diagnostics[2], LedgeGrabDiagnosticKind.MalformedGrabRow, 4, "ledge_grab_left_size_x", raw[4]!);
+        AssertDiagnostic(decision.Diagnostics[3], LedgeGrabDiagnosticKind.EmptyGeometryValue, 11, "ledge_grab_left_size_x", raw[11]!);
+        AssertDiagnostic(decision.Diagnostics[4], LedgeGrabDiagnosticKind.EmptySelector, 12, "ledge_grab", raw[12]!);
+        Assert.Equal(
+            parsed.Diagnostics
+                .Where(diagnostic => LedgeGrabConfiguration.Claims(diagnostic, parsed, raw))
+                .Select(diagnostic => diagnostic.Index),
+            decision.Diagnostics.Select(diagnostic => diagnostic.PropertyIndex));
+        Assert.Equal(new[] { "object_method" }, decision.PlatformProperties.Entries.Select(e => e.Name));
+        Assert.Same(parsed.Diagnostics, decision.PlatformProperties.Diagnostics);
+    }
+
+    [Fact]
+    public void ClaimsIgnoresUnknownGrabLookingDiagnosticsAndMatchesEveryOwnedDuplicate()
+    {
+        string?[] raw =
+        [
+            "ledge_grab = both",
+            "ledge_grab_typo = 2",
+            "LEDGE_GRAB_TYPO = 3",
+            "ledge_grab_typo =",
+            "ledge_grab_left_size_x = 2",
+            "ledge_grab_left_size_x = 3",
+            "ledge_grab_right_anchor_x = -1",
+            "ledGE_GRAB_right_anchor_X = -2",
+            "ledge_grab =",
+            "ledge_grab_extra 2",
+            "not a property",
+            null,
+        ];
+
+        LedgeGrabDecision decision = Decide(raw, out PropertiesParseResult parsed);
+
+        Assert.Equal(8, parsed.Diagnostics.Count);
+        bool[] expectedClaims =
+        [
+            false, false, true, true, true, true, false, false,
+        ];
+        bool[] actualClaims = parsed.Diagnostics
+            .Select(diagnostic => LedgeGrabConfiguration.Claims(diagnostic, parsed, raw))
+            .ToArray();
+        Assert.Equal(expectedClaims, actualClaims);
+        Assert.Equal(
+            new[] { 2, 3, 5, 7, 8, 9, 10, 11 },
+            parsed.Diagnostics.Select(diagnostic => diagnostic.Index));
+        AssertAllErrorsLocated(decision, raw);
+        Assert.Equal(4, decision.Diagnostics.Count);
+        AssertDiagnostic(decision.Diagnostics[0], LedgeGrabDiagnosticKind.DuplicateGeometryKey, 5, "ledge_grab_left_size_x", raw[5]!);
+        AssertDiagnostic(decision.Diagnostics[1], LedgeGrabDiagnosticKind.DuplicateAnchorKey, 7, "ledGE_GRAB_right_anchor_X", raw[7]!);
+        AssertDiagnostic(decision.Diagnostics[2], LedgeGrabDiagnosticKind.EmptySelector, 8, "ledge_grab", raw[8]!);
+        AssertDiagnostic(decision.Diagnostics[3], LedgeGrabDiagnosticKind.MalformedGrabRow, 9, "ledge_grab_extra", raw[9]!);
+        int[] claimedIndices = parsed.Diagnostics
+            .Where(diagnostic => LedgeGrabConfiguration.Claims(diagnostic, parsed, raw))
+            .Select(diagnostic => diagnostic.Index)
+            .ToArray();
+        Assert.Equal(new[] { 5, 7, 8, 9 }, claimedIndices);
+        Assert.Equal(claimedIndices, decision.Diagnostics.Select(diagnostic => diagnostic.PropertyIndex));
+        PropertiesEntry survivingUnknown = Assert.Single(decision.PlatformProperties.Entries);
+        Assert.Equal("LEDGE_GRAB_TYPO", survivingUnknown.Name);
+        Assert.Equal("3", survivingUnknown.Value);
+        Assert.Equal(2, survivingUnknown.Index);
+        Assert.Same(parsed.Diagnostics, decision.PlatformProperties.Diagnostics);
     }
 }

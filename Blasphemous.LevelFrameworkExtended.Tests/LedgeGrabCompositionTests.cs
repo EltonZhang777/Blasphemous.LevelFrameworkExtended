@@ -1,5 +1,6 @@
 using Blasphemous.Framework.Levels;
 using Blasphemous.Framework.Levels.Modifiers;
+using Blasphemous.LevelFrameworkExtended.LedgeGrabRejectionTests;
 using Blasphemous.LevelFrameworkExtended.ObjectModifiers.LedgeGrab;
 using Blasphemous.LevelFrameworkExtended.ObjectModifiers.Properties;
 using System;
@@ -8,6 +9,7 @@ using System.Linq;
 using System.Reflection;
 using UnityEngine;
 using Xunit;
+using static Blasphemous.LevelFrameworkExtended.LedgeGrabRejectionTests.GrabRejectionMatrix;
 
 namespace Blasphemous.LevelFrameworkExtended.LedgeGrabCompositionTests;
 
@@ -2125,6 +2127,703 @@ public class LedgeGrabCompositionTests
         Assert.Equal("right bind failed in fake", exception.Message);
         Assert.Contains("BindSide", failure.Message, StringComparison.Ordinal);
         Assert.Contains("Right side", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("right bind failed in fake", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("rolling back", failure.Message, StringComparison.Ordinal);
+    }
+
+    private sealed class DecoratedRunOutcome
+    {
+        public DecoratedRunOutcome(string id, string?[] properties)
+        {
+            Id = id;
+            Data = CreateData(id, properties);
+        }
+
+        public string Id { get; }
+        public ObjectData Data { get; }
+        public PropertiesParseResult Parsed { get; set; } = null!;
+        public RecordingPlatform Platform { get; set; } = null!;
+        public RecordingInstaller Installer { get; set; } = null!;
+        public List<(string Id, PropertiesDiagnosticSeverity Severity, string Message)> SharedLogs { get; } = [];
+        public List<(string Id, LedgeGrabDiagnostic Diagnostic)> Reported { get; } = [];
+        public List<string> Events { get; } = [];
+    }
+
+    private static DecoratedRunOutcome RunGrab(
+        string id,
+        string?[] properties,
+        ILedgeGrabResourceOperations<FakeSide>? resources = null,
+        bool reportPlatformDiagnostics = false,
+        bool useFallback = false)
+    {
+        DecoratedRunOutcome outcome = new(id, properties);
+        Action<string, List<PropertiesDiagnostic>>? platformReport = reportPlatformDiagnostics
+            ? CaptureSharedLogs(outcome.SharedLogs)
+            : null;
+        RecordingPlatform platform = new(outcome.Events, platformReport);
+        RecordingInstaller installer = new(outcome.Events, resources);
+        LedgeGrabPlatformModifier composition = new(
+            platform,
+            installer,
+            (reportedId, diagnostic) => outcome.Reported.Add((reportedId, diagnostic)));
+        outcome.Platform = platform;
+        outcome.Installer = installer;
+        outcome.Parsed = PropertiesParser.Parse(outcome.Data.properties);
+        if (useFallback)
+        {
+            composition.Apply(null!, outcome.Data);
+        }
+        else
+        {
+            IModifier decorated = new PropertiesContractDecorator(
+                composition,
+                CaptureSharedLogs(outcome.SharedLogs));
+            decorated.Apply(null!, outcome.Data);
+        }
+
+        return outcome;
+    }
+
+    private static LedgeGrabDiagnostic AssertSingleFatal(
+        DecoratedRunOutcome outcome,
+        GrabDiagnosticExpectation expected,
+        FillableProperties.ObjectMethod expectedMethod = FillableProperties.ObjectMethod.Single)
+    {
+        Assert.Empty(outcome.SharedLogs);
+        (string id, LedgeGrabDiagnostic diagnostic) = Assert.Single(outcome.Reported);
+        Assert.Equal(outcome.Id, id);
+        AssertDiagnostic(diagnostic, expected);
+        AssertPlatformRunWithoutGrab(outcome, expectedMethod);
+        return diagnostic;
+    }
+
+    private static void AssertFatalReports(
+        DecoratedRunOutcome outcome,
+        params GrabDiagnosticExpectation[] expected)
+    {
+        AssertFatalReports(outcome, FillableProperties.ObjectMethod.Single, expected);
+    }
+
+    private static void AssertFatalReports(
+        DecoratedRunOutcome outcome,
+        FillableProperties.ObjectMethod expectedMethod,
+        params GrabDiagnosticExpectation[] expected)
+    {
+        Assert.Empty(outcome.SharedLogs);
+        Assert.Equal(expected.Length, outcome.Reported.Count);
+        for (int i = 0; i < expected.Length; i++)
+        {
+            (string id, LedgeGrabDiagnostic diagnostic) = outcome.Reported[i];
+            Assert.Equal(outcome.Id, id);
+            AssertDiagnostic(diagnostic, expected[i]);
+        }
+        AssertPlatformRunWithoutGrab(outcome, expectedMethod);
+    }
+
+    private static void AssertPlatformRunWithoutGrab(
+        DecoratedRunOutcome outcome,
+        FillableProperties.ObjectMethod expectedMethod = FillableProperties.ObjectMethod.Single)
+    {
+        Assert.Equal(new[] { "platform" }, outcome.Events);
+        Assert.Equal(1, outcome.Platform.Calls);
+        Assert.True(outcome.Platform.Configured);
+        Assert.Equal(
+            new[] { "object_method" },
+            outcome.Platform.LastParsed!.Entries.Select(entry => entry.Name));
+        Assert.NotNull(outcome.Platform.LastBound);
+        Assert.NotNull(outcome.Platform.LastBound!.Value);
+        Assert.Equal(expectedMethod, outcome.Platform.LastBound.Value!.Method);
+        Assert.Equal(0, outcome.Installer.Calls);
+        Assert.Null(outcome.Installer.Plan);
+        Assert.Empty(outcome.Installer.Installations);
+        Assert.Empty(outcome.Installer.AttemptResources);
+    }
+
+    private static LedgeGrabPlan AssertInstalledDefaultSides(DecoratedRunOutcome outcome, string selector)
+    {
+        LedgeGrabSide[] expectedSides = selector == "both"
+            ? [LedgeGrabSide.Left, LedgeGrabSide.Right]
+            : [selector == "left" ? LedgeGrabSide.Left : LedgeGrabSide.Right];
+        string[] expectedEvents = new[] { "platform", "install" }
+            .Concat(expectedSides.Length == 1
+                ? new[] { "create", "bind", "commit" }
+                : new[] { "create", "bind", "create", "bind", "commit" })
+            .ToArray();
+        Assert.Equal(expectedEvents, outcome.Events);
+        Assert.Equal(1, outcome.Installer.Calls);
+        LedgeGrabPlan plan = Assert.IsType<LedgeGrabPlan>(outcome.Installer.Plan);
+        Assert.Equal(expectedSides, plan.Sides.Select(side => side.Side));
+        foreach (LedgeGrabSidePlan side in plan.Sides)
+        {
+            AssertDefaultSide(
+                side,
+                side.Side,
+                side.Side == LedgeGrabSide.Left ? 0.15625f : -0.15625f);
+        }
+        Assert.True(outcome.Platform.Configured);
+        return plan;
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.EmptyTuningKeyCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void DecoratorRejectsEmptyTuningValueForEveryKeyAndSelectorOnceWithoutInstalling(
+        string key,
+        string selector)
+    {
+        string tuningRow = $"  {key} =   ";
+        DecoratedRunOutcome outcome = RunGrab(
+            $"instance-empty-{key}-{selector}",
+            ["object_method = single", $"ledge_grab = {selector}", tuningRow]);
+
+        AssertSingleFatal(outcome, Expect(EmptyKindOfKey(key), 2, key, tuningRow));
+        Assert.Contains(
+            outcome.Platform.LastParsed!.Diagnostics,
+            diagnostic => diagnostic.Kind == PropertiesDiagnosticKind.EmptyValue
+                && diagnostic.Severity == PropertiesDiagnosticSeverity.Warning
+                && diagnostic.Index == 2
+                && diagnostic.Name == key);
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.RepresentativeInvalidNumberCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void DecoratorRejectsInvalidNumberForEveryTuningKeyAndEnablingSelectorOnceWithoutSharedLogsOrInstall(
+        string key,
+        string selector)
+    {
+        string badValue = InvalidValueText(key);
+        string tuningRow = TuningRow(key, badValue);
+        DecoratedRunOutcome outcome = RunGrab(
+            $"instance-invalid-number-{key}-{selector}",
+            ["object_method = single", $"ledge_grab = {selector}", tuningRow]);
+
+        LedgeGrabDiagnostic diagnostic = AssertSingleFatal(
+            outcome,
+            Expect(InvalidKindOfKey(key), 2, key, tuningRow));
+        AssertMentionsValue(diagnostic, badValue);
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.AllTuningKeyCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void DecoratorRejectsDuplicateTuningKeyForEveryKeyOnceAtTheLaterRowWithoutInstalling(string key)
+    {
+        string firstRow = TuningRow(key, "2");
+        string secondSpelling = key.ToUpperInvariant();
+        string secondRow = TuningRow(secondSpelling, "3");
+        DecoratedRunOutcome outcome = RunGrab(
+            $"instance-duplicate-{key}",
+            ["object_method = single", "ledge_grab = both", firstRow, secondRow]);
+
+        AssertSingleFatal(outcome, Expect(DuplicateKindOfKey(key), 3, secondSpelling, secondRow));
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.AllTuningKeyCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void DecoratorRejectsEveryTuningKeyOnAnUnselectedSideWithoutInstalling(string key)
+    {
+        string unselectedSide = OppositeSideNameOfKey(key);
+        string tuningRow = TuningRow(key, "2");
+        DecoratedRunOutcome outcome = RunGrab(
+            $"instance-wrong-side-{key}",
+            ["object_method = single", $"ledge_grab = {unselectedSide}", tuningRow]);
+
+        LedgeGrabDiagnostic diagnostic = AssertSingleFatal(
+            outcome,
+            Expect(UnselectedKindOfKey(key), 2, key, tuningRow));
+        AssertMentionsUnselectedSide(diagnostic);
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.AllTuningKeyCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void DecoratorRejectsEveryTuningKeyWithoutSelectorWithoutInstalling(string key)
+    {
+        string tuningRow = TuningRow(key, "2");
+        DecoratedRunOutcome outcome = RunGrab(
+            $"instance-without-selector-{key}",
+            ["object_method = single", tuningRow]);
+
+        LedgeGrabDiagnostic diagnostic = AssertSingleFatal(
+            outcome,
+            Expect(WithoutSelectorKindOfKey(key), 1, key, tuningRow));
+        AssertMentionsMissingSelector(diagnostic);
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.AllTuningKeyCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void DecoratorReportsUnsupportedOrEmptySelectorBesideEveryTuningKeyOnceWithoutInstalling(string key)
+    {
+        string tuningRow = TuningRow(key, "2");
+        string unsupportedSelectorRow = "ledge_grab = off";
+        DecoratedRunOutcome unsupported = RunGrab(
+            $"instance-invalid-selector-{key}",
+            ["object_method = single", unsupportedSelectorRow, tuningRow]);
+        AssertFatalReports(
+            unsupported,
+            Expect(LedgeGrabDiagnosticKind.UnsupportedSelector, 1, "ledge_grab", unsupportedSelectorRow),
+            Expect(UnselectedKindOfKey(key), 2, key, tuningRow));
+
+        const string emptySelectorRow = "ledge_grab =   ";
+        DecoratedRunOutcome empty = RunGrab(
+            $"instance-empty-selector-{key}",
+            ["object_method = single", emptySelectorRow, tuningRow]);
+        AssertFatalReports(
+            empty,
+            Expect(LedgeGrabDiagnosticKind.EmptySelector, 1, "ledge_grab", emptySelectorRow),
+            Expect(WithoutSelectorKindOfKey(key), 2, key, tuningRow));
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.ReservedMalformedRowCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void DecoratorClaimsAttributedReservedMalformedRowForEverySelectorAndNeverInstallsGrab(
+        string selector,
+        string malformedRow,
+        string expectedToken)
+    {
+        DecoratedRunOutcome outcome = RunGrab(
+            $"instance-malformed-{selector}-{expectedToken}",
+            ["object_method = single", $"ledge_grab = {selector}", malformedRow]);
+
+        AssertSingleFatal(
+            outcome,
+            Expect(LedgeGrabDiagnosticKind.MalformedGrabRow, 2, expectedToken, malformedRow));
+    }
+
+    [Theory]
+    [InlineData("left")]
+    [InlineData("right")]
+    [InlineData("both")]
+    public void DecoratorKeepsUnrelatedMalformedEmptyOrNullRowsAtOriginalSeverityAndStillInstalls(
+        string selector)
+    {
+        string?[] raw =
+        [
+            "object_method = single",
+            "not a property",
+            " = orphan value",
+            "empty_name =",
+            "ledge_grabfoo 2",
+            "ledge_grab-extra 2",
+            "ledge_grab.extra 2",
+            "ledge_gr\u0430b_extra 2",
+            null,
+            $"ledge_grab = {selector}",
+        ];
+        DecoratedRunOutcome outcome = RunGrab($"instance-unrelated-{selector}", raw);
+
+        Assert.Empty(outcome.Reported);
+        Assert.Equal(8, outcome.SharedLogs.Count);
+        Assert.All(outcome.SharedLogs, log => Assert.Equal(outcome.Id, log.Id));
+        Assert.Equal(
+            new[]
+            {
+                PropertiesDiagnosticSeverity.Error,
+                PropertiesDiagnosticSeverity.Error,
+                PropertiesDiagnosticSeverity.Warning,
+                PropertiesDiagnosticSeverity.Error,
+                PropertiesDiagnosticSeverity.Error,
+                PropertiesDiagnosticSeverity.Error,
+                PropertiesDiagnosticSeverity.Error,
+                PropertiesDiagnosticSeverity.Error,
+            },
+            outcome.SharedLogs.Select(log => log.Severity));
+        for (int i = 0; i < outcome.SharedLogs.Count; i++)
+        {
+            Assert.Contains($"properties[{i + 1}]", outcome.SharedLogs[i].Message, StringComparison.Ordinal);
+        }
+        AssertInstalledDefaultSides(outcome, selector);
+        Assert.Equal(
+            new[] { "object_method" },
+            outcome.Platform.LastParsed!.Entries.Select(entry => entry.Name));
+    }
+
+    [Fact]
+    public void DecoratorReportsOnlyAttributedReservedMalformedRowAndKeepsUnrelatedDiagnosticsSharedOnce()
+    {
+        string?[] raw =
+        [
+            "object_method = single",
+            "ledge_grab = left",
+            "ordinary_empty =",
+            "ledge_grab_extra 3",
+            "not a property",
+            null,
+        ];
+        DecoratedRunOutcome outcome = RunGrab("instance-mixed-reserved", raw);
+
+        Assert.Equal(3, outcome.SharedLogs.Count);
+        Assert.All(outcome.SharedLogs, log => Assert.Equal(outcome.Id, log.Id));
+        Assert.Equal(
+            new[]
+            {
+                PropertiesDiagnosticSeverity.Warning,
+                PropertiesDiagnosticSeverity.Error,
+                PropertiesDiagnosticSeverity.Error,
+            },
+            outcome.SharedLogs.Select(log => log.Severity));
+        Assert.Contains("properties[2]", outcome.SharedLogs[0].Message, StringComparison.Ordinal);
+        Assert.Contains("properties[4]", outcome.SharedLogs[1].Message, StringComparison.Ordinal);
+        Assert.Contains("properties[5]", outcome.SharedLogs[2].Message, StringComparison.Ordinal);
+        Assert.DoesNotContain(outcome.SharedLogs, log =>
+            log.Message.Contains("properties[3]", StringComparison.Ordinal)
+            || log.Message.Contains("ledge_grab_extra", StringComparison.Ordinal));
+        (string id, LedgeGrabDiagnostic report) = Assert.Single(outcome.Reported);
+        Assert.Equal(outcome.Id, id);
+        AssertDiagnostic(
+            report,
+            Expect(LedgeGrabDiagnosticKind.MalformedGrabRow, 3, "ledge_grab_extra", raw[3]!));
+        AssertPlatformRunWithoutGrab(outcome);
+    }
+
+    [Theory]
+    [InlineData("ledge_grab = off", (int)LedgeGrabDiagnosticKind.UnsupportedSelector)]
+    [InlineData("ledge_grab =   ", (int)LedgeGrabDiagnosticKind.EmptySelector)]
+    public void DecoratorLeavesReservedMalformedRowSharedWhenNoValidSelectorEnablesGrab(
+        string selectorRow,
+        int expectedSelectorIssue)
+    {
+        string?[] raw = ["object_method = single", selectorRow, "ledge_grab_extra 3"];
+        DecoratedRunOutcome outcome = RunGrab("instance-malformed-without-valid-selector", raw);
+
+        (string id, PropertiesDiagnosticSeverity severity, string message) = Assert.Single(outcome.SharedLogs);
+        Assert.Equal(outcome.Id, id);
+        Assert.Equal(PropertiesDiagnosticSeverity.Error, severity);
+        Assert.Contains("properties[2]", message, StringComparison.Ordinal);
+        (string reportId, LedgeGrabDiagnostic report) = Assert.Single(outcome.Reported);
+        Assert.Equal(outcome.Id, reportId);
+        AssertDiagnostic(
+            report,
+            Expect((LedgeGrabDiagnosticKind)expectedSelectorIssue, 1, "ledge_grab", selectorRow));
+        Assert.NotEqual(LedgeGrabDiagnosticKind.MalformedGrabRow, report.Kind);
+        AssertPlatformRunWithoutGrab(outcome);
+    }
+
+    [Fact]
+    public void DecoratorBlocksBothSelectedSidesWhenAReservedMalformedRowSitsBesideAllTwelveValidTuningKeys()
+    {
+        string?[] raw =
+        [
+            "object_method = single",
+            "ledge_grab = both",
+            .. AllTuningKeys.Select(key => TuningRow(key, ValidValueText(key))),
+            "ledge_grab_extra 3",
+        ];
+        const int malformedIndex = 14;
+
+        DecoratedRunOutcome outcome = RunGrab("instance-all-valid-keys-plus-malformed", raw);
+
+        AssertSingleFatal(
+            outcome,
+            Expect(LedgeGrabDiagnosticKind.MalformedGrabRow, malformedIndex, "ledge_grab_extra", raw[malformedIndex]!));
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.UnknownGrabLookingRowCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void DecoratorLeavesWellFormedUnknownGrabLookingKeyToPlatformWarningAndInstallsForEverySelector(
+        string selector,
+        string unknownRow,
+        string unknownName,
+        string unknownValue)
+    {
+        DecoratedRunOutcome outcome = RunGrab(
+            $"instance-unknown-{unknownName}-{selector}",
+            ["object_method = single", unknownRow, $"ledge_grab = {selector}"],
+            reportPlatformDiagnostics: true);
+
+        Assert.Empty(outcome.Reported);
+        (string id, PropertiesDiagnosticSeverity severity, string message) = Assert.Single(outcome.SharedLogs);
+        Assert.Equal(outcome.Id, id);
+        Assert.Equal(PropertiesDiagnosticSeverity.Warning, severity);
+        Assert.Contains(unknownName, message, StringComparison.Ordinal);
+        AssertInstalledDefaultSides(outcome, selector);
+        Assert.Equal(
+            new[] { "object_method", unknownName },
+            outcome.Platform.LastParsed!.Entries.Select(entry => entry.Name));
+        Assert.Equal(
+            new[] { "single", unknownValue },
+            outcome.Platform.LastParsed.Entries.Select(entry => entry.Value));
+        Assert.Equal(new[] { 0, 1 }, outcome.Platform.LastParsed.Entries.Select(entry => entry.Index));
+        PropertiesDiagnostic bindingWarning = Assert.Single(outcome.Platform.LastBound!.Diagnostics);
+        Assert.Equal(PropertiesDiagnosticKind.UnknownKey, bindingWarning.Kind);
+        Assert.Equal(PropertiesDiagnosticSeverity.Warning, bindingWarning.Severity);
+        Assert.Equal(unknownName, bindingWarning.Name);
+        Assert.Equal(1, bindingWarning.Index);
+    }
+
+    [Theory]
+    [MemberData(nameof(GrabRejectionMatrix.UnknownEmptyGrabLookingRowCases), MemberType = typeof(GrabRejectionMatrix))]
+    public void DecoratorKeepsEmptyUnknownGrabLookingKeyAsOneSharedWarningAndInstalls(
+        string selector,
+        string unknownRow,
+        string unknownName)
+    {
+        DecoratedRunOutcome outcome = RunGrab(
+            $"instance-unknown-empty-{selector}-{unknownName}",
+            ["object_method = single", unknownRow, $"ledge_grab = {selector}"]);
+
+        Assert.Empty(outcome.Reported);
+        (string id, PropertiesDiagnosticSeverity severity, string message) = Assert.Single(outcome.SharedLogs);
+        Assert.Equal(outcome.Id, id);
+        Assert.Equal(PropertiesDiagnosticSeverity.Warning, severity);
+        Assert.Contains(unknownName, message, StringComparison.Ordinal);
+        AssertInstalledDefaultSides(outcome, selector);
+        Assert.Equal(
+            new[] { "object_method" },
+            outcome.Platform.LastParsed!.Entries.Select(entry => entry.Name));
+        Assert.Empty(outcome.Platform.LastBound!.Diagnostics);
+    }
+
+    [Theory]
+    [InlineData("left")]
+    [InlineData("right")]
+    [InlineData("both")]
+    public void DecoratorKeepsDuplicateUnknownGrabLookingKeyWithSharedStageDiagnosticsAndInstalls(
+        string selector)
+    {
+        DecoratedRunOutcome outcome = RunGrab(
+            $"instance-unknown-duplicate-{selector}",
+            [
+                "object_method = single",
+                "ledge_grab_typo = 2",
+                "LEDGE_GRAB_TYPO = 3",
+                $"ledge_grab = {selector}",
+            ],
+            reportPlatformDiagnostics: true);
+
+        Assert.Empty(outcome.Reported);
+        Assert.Equal(2, outcome.SharedLogs.Count);
+        Assert.All(outcome.SharedLogs, log => Assert.Equal(outcome.Id, log.Id));
+        Assert.Equal(PropertiesDiagnosticSeverity.Error, outcome.SharedLogs[0].Severity);
+        Assert.Contains("properties[2]", outcome.SharedLogs[0].Message, StringComparison.Ordinal);
+        Assert.Equal(PropertiesDiagnosticSeverity.Warning, outcome.SharedLogs[1].Severity);
+        Assert.Contains("LEDGE_GRAB_TYPO", outcome.SharedLogs[1].Message, StringComparison.Ordinal);
+        AssertInstalledDefaultSides(outcome, selector);
+        Assert.Equal(
+            new[] { "object_method", "LEDGE_GRAB_TYPO" },
+            outcome.Platform.LastParsed!.Entries.Select(entry => entry.Name));
+        Assert.Equal(
+            new[] { "single", "3" },
+            outcome.Platform.LastParsed.Entries.Select(entry => entry.Value));
+        Assert.Equal(new[] { 0, 2 }, outcome.Platform.LastParsed.Entries.Select(entry => entry.Index));
+        PropertiesDiagnostic bindingWarning = Assert.Single(outcome.Platform.LastBound!.Diagnostics);
+        Assert.Equal(PropertiesDiagnosticKind.UnknownKey, bindingWarning.Kind);
+        Assert.Equal(PropertiesDiagnosticSeverity.Warning, bindingWarning.Severity);
+        Assert.Equal("LEDGE_GRAB_TYPO", bindingWarning.Name);
+        Assert.Equal(2, bindingWarning.Index);
+    }
+
+    [Fact]
+    public void DecoratorReportsEveryFatalKeyIssueWithLocatorsAndKeepsOnlyUnclaimedDiagnosticsShared()
+    {
+        string?[] raw =
+        [
+            "object_method = single",
+            "ordinary_empty =",
+            "ledge_grab =",
+            "ledge_grab_left_size_x = abc",
+            "ledge_grab_right_anchor_y =",
+            "ledge_grab_extra 3",
+            null,
+        ];
+        DecoratedRunOutcome outcome = RunGrab("instance-multiple-key-errors", raw);
+
+        Assert.Equal(3, outcome.SharedLogs.Count);
+        Assert.All(outcome.SharedLogs, log => Assert.Equal(outcome.Id, log.Id));
+        Assert.Equal(
+            new[]
+            {
+                PropertiesDiagnosticSeverity.Warning,
+                PropertiesDiagnosticSeverity.Error,
+                PropertiesDiagnosticSeverity.Error,
+            },
+            outcome.SharedLogs.Select(log => log.Severity));
+        Assert.Contains("properties[1]", outcome.SharedLogs[0].Message, StringComparison.Ordinal);
+        Assert.Contains("properties[5]", outcome.SharedLogs[1].Message, StringComparison.Ordinal);
+        Assert.Contains("properties[6]", outcome.SharedLogs[2].Message, StringComparison.Ordinal);
+        Assert.Equal(3, outcome.Reported.Count);
+        Assert.All(outcome.Reported, item => Assert.Equal(outcome.Id, item.Id));
+        AssertDiagnostic(
+            outcome.Reported[0].Diagnostic,
+            Expect(LedgeGrabDiagnosticKind.EmptySelector, 2, "ledge_grab", raw[2]!));
+        AssertDiagnostic(
+            outcome.Reported[1].Diagnostic,
+            Expect(LedgeGrabDiagnosticKind.EmptyAnchorValue, 4, "ledge_grab_right_anchor_y", raw[4]!));
+        AssertDiagnostic(
+            outcome.Reported[2].Diagnostic,
+            Expect(LedgeGrabDiagnosticKind.GeometryWithoutSelector, 3, "ledge_grab_left_size_x", raw[3]!));
+        AssertPlatformRunWithoutGrab(outcome);
+    }
+
+    [Fact]
+    public void FatalSideKeyBesideInvalidSelectorPreservesFillConfigurationAndNeverInstallsGrab()
+    {
+        string?[] raw =
+        [
+            "object_method = fill",
+            "ledge_grab = off",
+            "ledge_grab_left_size_x = 2",
+        ];
+        DecoratedRunOutcome outcome = RunGrab("instance-fill-invalid-selector-side-key", raw);
+
+        AssertFatalReports(
+            outcome,
+            FillableProperties.ObjectMethod.Fill,
+            Expect(LedgeGrabDiagnosticKind.UnsupportedSelector, 1, "ledge_grab", raw[1]!),
+            Expect(LedgeGrabDiagnosticKind.GeometryForUnselectedSide, 2, "ledge_grab_left_size_x", raw[2]!));
+    }
+
+    [Fact]
+    public void FatalGrabConfigurationOnOneInstanceDoesNotBlockAValidSiblingInstance()
+    {
+        List<string> events = [];
+        (LedgeGrabPlatformModifier composition, RecordingPlatform platform, RecordingInstaller installer,
+            List<LedgeGrabDiagnostic> reported, List<string> reportedIds, _) = Create(null, events);
+        List<(string Id, PropertiesDiagnosticSeverity Severity, string Message)> sharedLogs = [];
+        IModifier decorated = new PropertiesContractDecorator(composition, CaptureSharedLogs(sharedLogs));
+        ObjectData fatal = CreateData(
+            "instance-grab-fatal",
+            "object_method = single",
+            "ledge_grab = left",
+            "ledge_grab_left_anchor_x = NaN");
+        ObjectData valid = CreateData(
+            "instance-grab-valid",
+            "object_method = single",
+            "ledge_grab = both",
+            "ledge_grab_left_size_x = 2.5",
+            "ledge_grab_right_anchor_y = -3.5");
+
+        decorated.Apply(null!, fatal);
+
+        Assert.Empty(sharedLogs);
+        Assert.Equal(new[] { "platform" }, events);
+        Assert.Equal(0, installer.Calls);
+        Assert.True(platform.Configured);
+        LedgeGrabDiagnostic issue = Assert.Single(reported);
+        Assert.Equal("instance-grab-fatal", Assert.Single(reportedIds));
+        AssertDiagnostic(
+            issue,
+            Expect(
+                LedgeGrabDiagnosticKind.InvalidAnchorValue,
+                2,
+                "ledge_grab_left_anchor_x",
+                "ledge_grab_left_anchor_x = NaN"));
+
+        decorated.Apply(null!, valid);
+
+        Assert.Empty(sharedLogs);
+        Assert.Single(reported);
+        Assert.Equal("instance-grab-fatal", Assert.Single(reportedIds));
+        Assert.Equal(
+            new[] { "platform", "platform", "install", "create", "bind", "create", "bind", "commit" },
+            events);
+        Assert.Equal(2, platform.Calls);
+        Assert.Equal(1, installer.Calls);
+        Assert.Equal("instance-grab-valid", installer.ObjectId);
+        LedgeGrabPlan plan = Assert.IsType<LedgeGrabPlan>(installer.Plan);
+        Assert.Equal(2, plan.Sides.Count);
+        Assert.Equal(2.5f, plan.Sides[0].SizeX);
+        Assert.Equal(-3.5f, plan.Sides[1].AnchorY);
+    }
+
+    [Fact]
+    public void TwoArgumentFallbackReportsClaimedSelectorAndTuningDiagnosticsOnceWithoutInstalling()
+    {
+        string?[] invalidSelectorRaw =
+        [
+            "object_method = single",
+            "ledge_grab = off",
+            "  ledge_grab_left_anchor_x = -1.5  ",
+        ];
+        DecoratedRunOutcome invalidSelector = RunGrab(
+            "instance-fallback-invalid-selector",
+            invalidSelectorRaw,
+            useFallback: true);
+
+        AssertFatalReports(
+            invalidSelector,
+            Expect(LedgeGrabDiagnosticKind.UnsupportedSelector, 1, "ledge_grab", invalidSelectorRaw[1]!),
+            Expect(
+                LedgeGrabDiagnosticKind.AnchorForUnselectedSide,
+                2,
+                "ledge_grab_left_anchor_x",
+                invalidSelectorRaw[2]!));
+
+        string?[] emptyTuningRaw =
+        [
+            "object_method = single",
+            "ledge_grab = both",
+            "  ledge_grab_left_size_y =   ",
+        ];
+        DecoratedRunOutcome emptyTuning = RunGrab(
+            "instance-fallback-empty-tuning",
+            emptyTuningRaw,
+            useFallback: true);
+
+        AssertSingleFatal(
+            emptyTuning,
+            Expect(LedgeGrabDiagnosticKind.EmptyGeometryValue, 2, "ledge_grab_left_size_y", emptyTuningRaw[2]!));
+    }
+
+    [Fact]
+    public void AllTwelveSelectedTuningKeysReachBothSidesAndRollBackAtomicallyOnSecondSideBindFailure()
+    {
+        List<string> events = [];
+        SecondSideBindFailResources resources = new(events);
+        (LedgeGrabPlatformModifier composition, RecordingPlatform platform, RecordingInstaller installer,
+            List<LedgeGrabDiagnostic> reported, List<string> reportedIds, _) = Create(resources, events);
+        List<(string Id, PropertiesDiagnosticSeverity Severity, string Message)> sharedLogs = [];
+        IModifier decorated = new PropertiesContractDecorator(composition, CaptureSharedLogs(sharedLogs));
+        ObjectData data = CreateData(
+            "instance-all-keys-rollback",
+            "object_method = single",
+            "ledge_grab = both",
+            "ledge_grab_left_size_x = 2",
+            "ledge_grab_left_size_y = 3",
+            "ledge_grab_left_offset_x = 0.5",
+            "ledge_grab_left_offset_y = -0.25",
+            "ledge_grab_left_anchor_x = -4",
+            "ledge_grab_left_anchor_y = 5",
+            "ledge_grab_right_size_x = 2.5",
+            "ledge_grab_right_size_y = 3.5",
+            "ledge_grab_right_offset_x = 0.75",
+            "ledge_grab_right_offset_y = -0.125",
+            "ledge_grab_right_anchor_x = 6",
+            "ledge_grab_right_anchor_y = -7");
+
+        decorated.Apply(null!, data);
+
+        Assert.Empty(sharedLogs);
+        Assert.Equal(
+            new[] { "platform", "install", "create", "bind", "create", "bind", "rollback", "rollback" },
+            events);
+        Assert.True(platform.Configured);
+        Assert.Equal(
+            new[] { "object_method" },
+            platform.LastParsed!.Entries.Select(entry => entry.Name));
+        Assert.Equal(1, installer.Calls);
+        LedgeGrabPlan plan = Assert.IsType<LedgeGrabPlan>(installer.Plan);
+        AssertGeometrySide(plan.Sides[0], LedgeGrabSide.Left, 2f, 3f, 0.5f, -0.25f, -4f, 5f);
+        AssertGeometrySide(plan.Sides[1], LedgeGrabSide.Right, 2.5f, 3.5f, 0.75f, -0.125f, 6f, -7f);
+        Assert.True(resources.RolledBack);
+        Assert.False(resources.CleanupFailed);
+        Assert.False(resources.Committed);
+        Assert.Null(resources.CommittedSides);
+        Assert.Equal(2, resources.CreatedSides.Count);
+        Assert.Equal(2, resources.RolledBackSides.Count);
+        Assert.Same(plan.Sides[1], resources.RolledBackSides[0]);
+        Assert.Same(plan.Sides[0], resources.RolledBackSides[1]);
+        Assert.All(resources.CreatedSides, resource =>
+        {
+            Assert.True(resource.CleanupAttempted);
+            Assert.False(resource.PartialChange);
+        });
+        LedgeGrabDiagnostic failure = Assert.Single(reported);
+        Assert.Equal("instance-all-keys-rollback", Assert.Single(reportedIds));
+        Assert.Equal(LedgeGrabDiagnosticKind.InstallFailed, failure.Kind);
+        Assert.Equal(LedgeGrabInstallStage.BindSide, failure.Stage);
+        Assert.Equal(LedgeGrabSide.Right, failure.Side);
+        Assert.Equal(PropertiesDiagnosticSeverity.Error, failure.Severity);
+        Assert.Equal(-1, failure.PropertyIndex);
+        Assert.Null(failure.Key);
+        Assert.Null(failure.RawRow);
         Assert.Contains("right bind failed in fake", failure.Message, StringComparison.Ordinal);
         Assert.Contains("rolling back", failure.Message, StringComparison.Ordinal);
     }
