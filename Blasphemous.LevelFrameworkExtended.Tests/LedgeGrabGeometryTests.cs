@@ -836,7 +836,7 @@ public class LedgeGrabGeometryTests
     }
 
     [Fact]
-    public void ExplicitAnchorKeysAreNotConsumedInThisSliceAndAutoAnchorsStillFollowGeometry()
+    public void ExplicitAnchorKeysAreConsumedAsFinalLocalAnchorsAndPartitionedFromOriginalProperties()
     {
         LedgeGrabDecision decision = AssertSingleSide(
             [
@@ -850,18 +850,14 @@ public class LedgeGrabGeometryTests
             1f,
             0f,
             -0.5f,
-            0.3125f,
-            -2.09375f);
+            99f,
+            -99f);
 
-        Assert.Equal(
-            new[] { "ledge_grab_left_anchor_x", "ledge_grab_left_anchor_y" },
-            decision.PlatformProperties.Entries.Select(entry => entry.Name));
+        Assert.Empty(decision.PlatformProperties.Entries);
         PropertiesBindResult<FillableProperties> bound =
             PropertiesBinder.Bind<FillableProperties>(decision.PlatformProperties);
-        Assert.Contains(bound.Diagnostics, diagnostic => diagnostic.Kind == PropertiesDiagnosticKind.UnknownKey
-            && diagnostic.Name == "ledge_grab_left_anchor_x");
-        Assert.Contains(bound.Diagnostics, diagnostic => diagnostic.Kind == PropertiesDiagnosticKind.UnknownKey
-            && diagnostic.Name == "ledge_grab_left_anchor_y");
+        Assert.NotNull(bound.Value);
+        Assert.DoesNotContain(bound.Diagnostics, diagnostic => diagnostic.Kind == PropertiesDiagnosticKind.UnknownKey);
     }
 
     [Theory]
@@ -1099,5 +1095,614 @@ public class LedgeGrabGeometryTests
             LedgeGrabSidePlan.Create(LedgeGrabSide.Left, 1f, 3e38f, 0f, -0.5f));
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             LedgeGrabSidePlan.Create(LedgeGrabSide.Right, 3e38f, 1f, -3.4e38f, -0.5f));
+    }
+
+    [Fact]
+    public void AnchorKeysAbsentKeepsFullyAutomaticAnchorsFromEffectiveGeometry()
+    {
+        string?[] raw =
+        [
+            "object_method = single",
+            "ledge_grab = both",
+            "ledge_grab_left_size_x = 2",
+            "ledge_grab_left_offset_x = 1",
+            "ledge_grab_right_size_y = 4",
+            "ledge_grab_right_offset_y = -2",
+            "x_boundary = outer",
+        ];
+
+        LedgeGrabDecision decision = Decide(raw);
+
+        Assert.Equal(LedgeGrabDecisionStatus.Planned, decision.Status);
+        Assert.Empty(decision.Diagnostics);
+        Assert.NotNull(decision.Plan);
+        Assert.Equal(2, decision.Plan!.Sides.Count);
+        AssertSide(decision.Plan.Sides[0], LedgeGrabSide.Left, 2f, 1f, 1f, -0.5f, 1.3125f, -2.09375f);
+        AssertSide(decision.Plan.Sides[1], LedgeGrabSide.Right, 1f, 4f, 0f, -2f, -0.15625f, -8.375f);
+        Assert.Equal(
+            new[] { "object_method", "x_boundary" },
+            decision.PlatformProperties.Entries.Select(entry => entry.Name));
+        Assert.Equal(new[] { 0, 6 }, decision.PlatformProperties.Entries.Select(entry => entry.Index));
+    }
+
+    [Fact]
+    public void BothExplicitAnchorAxesAreFinalPlatformRootLocalCoordinates()
+    {
+        string?[] raw =
+        [
+            "ledge_grab = both",
+            "ledge_grab_left_size_x = 2",
+            "ledge_grab_left_size_y = 4",
+            "ledge_grab_left_offset_x = 1",
+            "ledge_grab_left_offset_y = -2",
+            "ledge_grab_left_anchor_x = -12.75",
+            "ledge_grab_left_anchor_y = 0",
+            "ledge_grab_right_size_x = 3",
+            "ledge_grab_right_size_y = 2",
+            "ledge_grab_right_offset_x = -1",
+            "ledge_grab_right_offset_y = 1.5",
+            "ledge_grab_right_anchor_x = 0",
+            "ledge_grab_right_anchor_y = 42.125",
+        ];
+
+        LedgeGrabDecision decision = Decide(raw);
+
+        Assert.Equal(LedgeGrabDecisionStatus.Planned, decision.Status);
+        Assert.Empty(decision.Diagnostics);
+        Assert.NotNull(decision.Plan);
+        Assert.Empty(decision.PlatformProperties.Entries);
+        Assert.Equal(2, decision.Plan!.Sides.Count);
+        AssertSide(decision.Plan.Sides[0], LedgeGrabSide.Left, 2f, 4f, 1f, -2f, -12.75f, 0f);
+        AssertSide(decision.Plan.Sides[1], LedgeGrabSide.Right, 3f, 2f, -1f, 1.5f, 0f, 42.125f);
+    }
+
+    [Theory]
+    [InlineData("left", "15.75", "-9.5", 15.75f, -9.5f)]
+    [InlineData("left", "0", "-0", 0f, 0f)]
+    [InlineData("right", "-7.25", "12.5", -7.25f, 12.5f)]
+    [InlineData("right", "-3.402823e38", "3.402823e38", -3.402823e38f, 3.402823e38f)]
+    public void ExplicitAnchorAxesAcceptNegativeZeroAndPositiveFiniteValues(
+        string selection,
+        string anchorXText,
+        string anchorYText,
+        float expectedAnchorX,
+        float expectedAnchorY)
+    {
+        LedgeGrabSide expectedSide = selection == "left" ? LedgeGrabSide.Left : LedgeGrabSide.Right;
+        string?[] raw =
+        [
+            $"ledge_grab = {selection}",
+            $"ledge_grab_{selection}_anchor_x = {anchorXText}",
+            $"ledge_grab_{selection}_anchor_y = {anchorYText}",
+        ];
+
+        AssertSingleSide(
+            raw,
+            expectedSide,
+            1f,
+            1f,
+            0f,
+            -0.5f,
+            expectedAnchorX,
+            expectedAnchorY);
+    }
+
+    [Fact]
+    public void ExplicitXOnlyRetainsFinalXAndDerivesYFromCustomGeometry()
+    {
+        AssertSingleSide(
+            [
+                "ledge_grab = left",
+                "ledge_grab_left_size_x = 2",
+                "ledge_grab_left_size_y = 4",
+                "ledge_grab_left_offset_x = 1",
+                "ledge_grab_left_offset_y = -2",
+                "ledge_grab_left_anchor_x = -3.5",
+            ],
+            LedgeGrabSide.Left,
+            2f,
+            4f,
+            1f,
+            -2f,
+            -3.5f,
+            -8.375f);
+    }
+
+    [Fact]
+    public void ExplicitYOnlyRetainsFinalYAndDerivesXFromCustomGeometry()
+    {
+        AssertSingleSide(
+            [
+                "ledge_grab = right",
+                "ledge_grab_right_size_x = 4",
+                "ledge_grab_right_size_y = 2",
+                "ledge_grab_right_offset_x = 1",
+                "ledge_grab_right_offset_y = 1.5",
+                "ledge_grab_right_anchor_y = -6.25",
+            ],
+            LedgeGrabSide.Right,
+            4f,
+            2f,
+            1f,
+            1.5f,
+            0.375f,
+            -6.25f);
+    }
+
+    [Fact]
+    public void ExplicitAnchorChoicesAreIndependentPerSideInAMixedBothPlan()
+    {
+        LedgeGrabDecision decision = Decide(
+            [
+                "ledge_grab = both",
+                "ledge_grab_left_size_x = 2",
+                "ledge_grab_left_offset_x = 1",
+                "ledge_grab_left_anchor_y = 7.5",
+                "ledge_grab_right_size_y = 4",
+                "ledge_grab_right_offset_y = -2",
+                "ledge_grab_right_anchor_x = -6.25",
+            ]);
+
+        Assert.Equal(LedgeGrabDecisionStatus.Planned, decision.Status);
+        Assert.Empty(decision.Diagnostics);
+        Assert.NotNull(decision.Plan);
+        Assert.Equal(2, decision.Plan!.Sides.Count);
+        AssertSide(decision.Plan.Sides[0], LedgeGrabSide.Left, 2f, 1f, 1f, -0.5f, 1.3125f, 7.5f);
+        AssertSide(decision.Plan.Sides[1], LedgeGrabSide.Right, 1f, 4f, 0f, -2f, -6.25f, -8.375f);
+    }
+
+    [Fact]
+    public void AutomaticAxisStillRespondsToGeometryWhileExplicitAxisStaysFinal()
+    {
+        AssertSingleSide(
+            ["ledge_grab = left", "ledge_grab_left_anchor_x = 5.5"],
+            LedgeGrabSide.Left,
+            1f,
+            1f,
+            0f,
+            -0.5f,
+            5.5f,
+            -2.09375f);
+        AssertSingleSide(
+            [
+                "ledge_grab = left",
+                "ledge_grab_left_anchor_x = 5.5",
+                "ledge_grab_left_size_y = 4",
+                "ledge_grab_left_offset_y = -2",
+            ],
+            LedgeGrabSide.Left,
+            1f,
+            4f,
+            0f,
+            -2f,
+            5.5f,
+            -8.375f);
+        AssertSingleSide(
+            ["ledge_grab = right", "ledge_grab_right_anchor_y = 6.5"],
+            LedgeGrabSide.Right,
+            1f,
+            1f,
+            0f,
+            -0.5f,
+            -0.15625f,
+            6.5f);
+        AssertSingleSide(
+            [
+                "ledge_grab = right",
+                "ledge_grab_right_anchor_y = 6.5",
+                "ledge_grab_right_size_x = 4",
+                "ledge_grab_right_offset_x = 1",
+            ],
+            LedgeGrabSide.Right,
+            4f,
+            1f,
+            1f,
+            -0.5f,
+            0.375f,
+            6.5f);
+    }
+
+    [Theory]
+    [InlineData("ledge_grab_left_anchor_x = NaN", "ledge_grab_left_anchor_x", "ledge_grab_right_anchor_x = -2.5")]
+    [InlineData("ledge_grab_left_anchor_x = Infinity", "ledge_grab_left_anchor_x", "ledge_grab_right_anchor_x = -2.5")]
+    [InlineData("ledge_grab_left_anchor_x = -Infinity", "ledge_grab_left_anchor_x", "ledge_grab_right_anchor_x = -2.5")]
+    [InlineData("ledge_grab_left_anchor_x = 1e40", "ledge_grab_left_anchor_x", "ledge_grab_right_anchor_x = -2.5")]
+    [InlineData("ledge_grab_right_anchor_y = NaN", "ledge_grab_right_anchor_y", "ledge_grab_left_anchor_x = 4.5")]
+    [InlineData("ledge_grab_right_anchor_y = Infinity", "ledge_grab_right_anchor_y", "ledge_grab_left_anchor_x = 4.5")]
+    [InlineData("ledge_grab_right_anchor_y = -Infinity", "ledge_grab_right_anchor_y", "ledge_grab_left_anchor_x = 4.5")]
+    [InlineData("ledge_grab_right_anchor_y = -1e40", "ledge_grab_right_anchor_y", "ledge_grab_left_anchor_x = 4.5")]
+    [InlineData("ledge_grab_right_anchor_y = 1e40", "ledge_grab_right_anchor_y", "ledge_grab_left_anchor_x = 4.5")]
+    public void NonFiniteOrOverflowingExplicitAnchorsRejectTheWholeSelection(
+        string invalidRow,
+        string expectedKey,
+        string validRowOnOtherSide)
+    {
+        string?[] raw =
+        [
+            "object_method = single",
+            "ledge_grab = both",
+            invalidRow,
+            validRowOnOtherSide,
+            "x_boundary = outer",
+        ];
+
+        LedgeGrabDecision decision = Decide(raw);
+        LedgeGrabDiagnostic issue = AssertSingleRejectedIssue(
+            decision,
+            LedgeGrabDiagnosticKind.InvalidAnchorValue,
+            2,
+            expectedKey,
+            invalidRow);
+
+        string expectedValue = invalidRow.Substring(invalidRow.IndexOf(" = ", StringComparison.Ordinal) + 3);
+        Assert.Contains(expectedKey, issue.Message, StringComparison.Ordinal);
+        Assert.Contains(expectedValue, issue.Message, StringComparison.Ordinal);
+        Assert.Contains("finite number", issue.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("greater than zero", issue.Message, StringComparison.Ordinal);
+        Assert.Null(issue.Stage);
+        Assert.Null(issue.Side);
+        Assert.Equal(
+            new[] { "object_method", "x_boundary" },
+            decision.PlatformProperties.Entries.Select(entry => entry.Name));
+        Assert.Equal(new[] { 0, 4 }, decision.PlatformProperties.Entries.Select(entry => entry.Index));
+    }
+
+    [Theory]
+    [InlineData("left", "anchor_x", "east")]
+    [InlineData("left", "anchor_y", "1,25")]
+    [InlineData("right", "anchor_x", "solid")]
+    [InlineData("right", "anchor_y", "0x10")]
+    public void UnparseableExplicitAnchorsAreRejectedWithAnchorSpecificDiagnostics(
+        string selection,
+        string component,
+        string invalidValue)
+    {
+        string key = $"ledge_grab_{selection}_{component}";
+        string row = $"{key} = {invalidValue}";
+        string?[] raw = [$"ledge_grab = {selection}", row];
+
+        LedgeGrabDecision decision = Decide(raw);
+        LedgeGrabDiagnostic issue = AssertSingleRejectedIssue(
+            decision,
+            LedgeGrabDiagnosticKind.InvalidAnchorValue,
+            1,
+            key,
+            row);
+
+        Assert.Contains(key, issue.Message, StringComparison.Ordinal);
+        Assert.Contains(invalidValue, issue.Message, StringComparison.Ordinal);
+        Assert.Contains("finite number", issue.Message, StringComparison.Ordinal);
+        Assert.Null(issue.Stage);
+        Assert.Null(issue.Side);
+        Assert.Empty(decision.PlatformProperties.Entries);
+    }
+
+    [Theory]
+    [InlineData("left", "ledge_grab_left_anchor_x", "ledge_grab_left_anchor_x =   ")]
+    [InlineData("both", "LEDGE_GRAB_RIGHT_ANCHOR_Y", "LEDGE_GRAB_RIGHT_ANCHOR_Y =")]
+    public void EmptyExplicitAnchorHasItsOwnDiagnosticAndRejectsTheWholeSelection(
+        string selection,
+        string expectedKey,
+        string invalidRow)
+    {
+        string?[] raw =
+        [
+            $"ledge_grab = {selection}",
+            invalidRow,
+            "ledge_grab_left_size_x = 2",
+            "x_boundary = outer",
+        ];
+
+        LedgeGrabDecision decision = Decide(raw);
+        LedgeGrabDiagnostic issue = AssertSingleRejectedIssue(
+            decision,
+            LedgeGrabDiagnosticKind.EmptyAnchorValue,
+            1,
+            expectedKey,
+            invalidRow);
+
+        Assert.Contains(expectedKey, issue.Message, StringComparison.Ordinal);
+        Assert.Contains("empty", issue.Message, StringComparison.Ordinal);
+        Assert.Equal(PropertiesDiagnosticSeverity.Error, issue.Severity);
+        Assert.Null(issue.Stage);
+        Assert.Null(issue.Side);
+        Assert.Null(issue.Exception);
+        Assert.Equal(
+            new[] { "x_boundary" },
+            decision.PlatformProperties.Entries.Select(entry => entry.Name));
+        Assert.Equal(new[] { 3 }, decision.PlatformProperties.Entries.Select(entry => entry.Index));
+    }
+
+    [Fact]
+    public void DuplicateExplicitAnchorIsReportedAtTheSurvivingDeclaration()
+    {
+        string?[] raw =
+        [
+            "object_method = single",
+            "ledge_grab = both",
+            "ledge_grab_left_anchor_y = 1",
+            "LEDGE_GRAB_LEFT_ANCHOR_Y = 2.5",
+            "ledge_grab_right_anchor_x = -4",
+            "x_boundary = outer",
+        ];
+
+        LedgeGrabDecision decision = Decide(raw);
+        LedgeGrabDiagnostic issue = AssertSingleRejectedIssue(
+            decision,
+            LedgeGrabDiagnosticKind.DuplicateAnchorKey,
+            3,
+            "LEDGE_GRAB_LEFT_ANCHOR_Y",
+            raw[3]!);
+
+        Assert.Contains("LEDGE_GRAB_LEFT_ANCHOR_Y", issue.Message, StringComparison.Ordinal);
+        Assert.Contains("more than once", issue.Message, StringComparison.Ordinal);
+        Assert.Null(issue.Stage);
+        Assert.Null(issue.Side);
+        Assert.Equal(
+            new[] { "object_method", "x_boundary" },
+            decision.PlatformProperties.Entries.Select(entry => entry.Name));
+        Assert.Equal(new[] { 0, 5 }, decision.PlatformProperties.Entries.Select(entry => entry.Index));
+    }
+
+    [Fact]
+    public void ExplicitAnchorsForAnUnselectedSideRejectEverySide()
+    {
+        string?[] raw =
+        [
+            "object_method = single",
+            "ledge_grab = left",
+            "ledge_grab_left_anchor_x = 4.5",
+            "ledge_grab_right_anchor_x = -2",
+            "ledge_grab_right_anchor_y = 3",
+            "x_boundary = outer",
+        ];
+
+        LedgeGrabDecision decision = Decide(raw);
+
+        Assert.Equal(LedgeGrabDecisionStatus.Rejected, decision.Status);
+        Assert.Null(decision.Plan);
+        Assert.Equal(2, decision.Diagnostics.Count);
+        Assert.All(decision.Diagnostics, issue =>
+        {
+            Assert.Equal(LedgeGrabDiagnosticKind.AnchorForUnselectedSide, issue.Kind);
+            Assert.Equal(PropertiesDiagnosticSeverity.Error, issue.Severity);
+            Assert.Null(issue.Stage);
+            Assert.Null(issue.Side);
+        });
+        Assert.Equal(3, decision.Diagnostics[0].PropertyIndex);
+        Assert.Equal("ledge_grab_right_anchor_x", decision.Diagnostics[0].Key);
+        Assert.Equal(raw[3], decision.Diagnostics[0].RawRow);
+        Assert.Equal(4, decision.Diagnostics[1].PropertyIndex);
+        Assert.Equal("ledge_grab_right_anchor_y", decision.Diagnostics[1].Key);
+        Assert.Equal(raw[4], decision.Diagnostics[1].RawRow);
+        Assert.All(decision.Diagnostics, issue =>
+        {
+            Assert.Contains(issue.Key!, issue.Message, StringComparison.Ordinal);
+            Assert.Contains("does not enable", issue.Message, StringComparison.Ordinal);
+        });
+        Assert.Equal(
+            new[] { "object_method", "x_boundary" },
+            decision.PlatformProperties.Entries.Select(entry => entry.Name));
+        Assert.Equal(new[] { 0, 5 }, decision.PlatformProperties.Entries.Select(entry => entry.Index));
+    }
+
+    [Fact]
+    public void ExplicitAnchorsWithoutASelectorAreReportedIndividuallyAndNeverEnabled()
+    {
+        string?[] raw =
+        [
+            "object_method = single",
+            "ledge_grab_left_anchor_x = 1",
+            "LEDGE_GRAB_RIGHT_ANCHOR_Y = -2",
+            "x_boundary = outer",
+        ];
+
+        LedgeGrabDecision decision = Decide(raw);
+
+        Assert.Equal(LedgeGrabDecisionStatus.Rejected, decision.Status);
+        Assert.Null(decision.Plan);
+        Assert.Equal(2, decision.Diagnostics.Count);
+        Assert.All(decision.Diagnostics, issue =>
+        {
+            Assert.Equal(LedgeGrabDiagnosticKind.AnchorWithoutSelector, issue.Kind);
+            Assert.Equal(PropertiesDiagnosticSeverity.Error, issue.Severity);
+            Assert.Null(issue.Stage);
+            Assert.Null(issue.Side);
+            Assert.Contains(issue.Key!, issue.Message, StringComparison.Ordinal);
+            Assert.Contains("without a 'ledge_grab' selector", issue.Message, StringComparison.Ordinal);
+        });
+        Assert.Equal(1, decision.Diagnostics[0].PropertyIndex);
+        Assert.Equal("ledge_grab_left_anchor_x", decision.Diagnostics[0].Key);
+        Assert.Equal(raw[1], decision.Diagnostics[0].RawRow);
+        Assert.Equal(2, decision.Diagnostics[1].PropertyIndex);
+        Assert.Equal("LEDGE_GRAB_RIGHT_ANCHOR_Y", decision.Diagnostics[1].Key);
+        Assert.Equal(raw[2], decision.Diagnostics[1].RawRow);
+        Assert.Equal(
+            new[] { "object_method", "x_boundary" },
+            decision.PlatformProperties.Entries.Select(entry => entry.Name));
+        Assert.Equal(new[] { 0, 3 }, decision.PlatformProperties.Entries.Select(entry => entry.Index));
+    }
+
+    [Fact]
+    public void ExplicitAnchorKeysMatchAsciiCaseInsensitivelyAndDoNotReachTheOriginalBinder()
+    {
+        string?[] raw =
+        [
+            "object_method = single",
+            "  LEDGE_GRAB = BoTh ",
+            "ledge_grab_left_AnChOr_X = -4.5",
+            "LEDGE_GRAB_LEFT_ANCHOR_Y = 9.25",
+            "LeDgE_gRaB_RiGhT_aNcHoR_X = 6",
+            "ledge_grab_right_anchor_y = -8",
+            "x_boundary = outer",
+        ];
+        PropertiesParseResult parsed = PropertiesParser.Parse(raw);
+
+        LedgeGrabDecision decision = LedgeGrabConfiguration.Decide(raw, parsed);
+
+        Assert.Equal(LedgeGrabDecisionStatus.Planned, decision.Status);
+        Assert.Empty(decision.Diagnostics);
+        Assert.NotSame(parsed, decision.PlatformProperties);
+        Assert.Equal(
+            new[] { "object_method", "x_boundary" },
+            decision.PlatformProperties.Entries.Select(entry => entry.Name));
+        Assert.Equal(new[] { 0, 6 }, decision.PlatformProperties.Entries.Select(entry => entry.Index));
+        LedgeGrabPlan plan = Assert.IsType<LedgeGrabPlan>(decision.Plan);
+        Assert.Equal(2, plan.Sides.Count);
+        AssertSide(plan.Sides[0], LedgeGrabSide.Left, 1f, 1f, 0f, -0.5f, -4.5f, 9.25f);
+        AssertSide(plan.Sides[1], LedgeGrabSide.Right, 1f, 1f, 0f, -0.5f, 6f, -8f);
+        PropertiesBindResult<FillableProperties> bound =
+            PropertiesBinder.Bind<FillableProperties>(decision.PlatformProperties);
+        Assert.NotNull(bound.Value);
+        Assert.DoesNotContain(bound.Diagnostics, diagnostic => diagnostic.Kind == PropertiesDiagnosticKind.UnknownKey);
+    }
+
+    [Fact]
+    public void NonAsciiExplicitAnchorLookalikeStaysAnUnknownOriginalProperty()
+    {
+        const string lookalikeKey = "ledge_grab_left_anch\u043er_x";
+        string?[] raw =
+        [
+            "ledge_grab = left",
+            lookalikeKey + " = 4",
+            "x_boundary = outer",
+        ];
+
+        LedgeGrabDecision decision = Decide(raw);
+
+        Assert.Equal(LedgeGrabDecisionStatus.Planned, decision.Status);
+        Assert.Empty(decision.Diagnostics);
+        LedgeGrabSidePlan side = Assert.Single(decision.Plan!.Sides);
+        AssertSide(side, LedgeGrabSide.Left, 1f, 1f, 0f, -0.5f, 0.15625f, -2.09375f);
+        Assert.Equal(
+            new[] { lookalikeKey, "x_boundary" },
+            decision.PlatformProperties.Entries.Select(entry => entry.Name));
+        PropertiesBindResult<FillableProperties> bound =
+            PropertiesBinder.Bind<FillableProperties>(decision.PlatformProperties);
+        Assert.Contains(bound.Diagnostics, diagnostic => diagnostic.Kind == PropertiesDiagnosticKind.UnknownKey
+            && diagnostic.Name == lookalikeKey);
+    }
+
+    [Theory]
+    [InlineData("ledge_grab_left_size_x = 0", "ledge_grab_left_size_x", "greater than zero")]
+    [InlineData("ledge_grab_left_offset_y = NaN", "ledge_grab_left_offset_y", "finite number")]
+    [InlineData("ledge_grab_right_size_y = -1", "ledge_grab_right_size_y", "greater than zero")]
+    [InlineData("ledge_grab_right_offset_x = 1e40", "ledge_grab_right_offset_x", "finite number")]
+    public void ExplicitAnchorsDoNotHideInvalidGeometryOnTheSameOrOtherSide(
+        string invalidGeometryRow,
+        string expectedKey,
+        string expectedRequirement)
+    {
+        string?[] raw =
+        [
+            "ledge_grab = both",
+            "ledge_grab_left_anchor_x = 4.5",
+            "ledge_grab_left_anchor_y = -2.25",
+            "ledge_grab_right_anchor_x = -8",
+            "ledge_grab_right_anchor_y = 3.75",
+            invalidGeometryRow,
+        ];
+
+        LedgeGrabDecision decision = Decide(raw);
+        LedgeGrabDiagnostic issue = AssertSingleRejectedIssue(
+            decision,
+            LedgeGrabDiagnosticKind.InvalidGeometryValue,
+            5,
+            expectedKey,
+            invalidGeometryRow);
+
+        Assert.Contains(expectedRequirement, issue.Message, StringComparison.Ordinal);
+        Assert.Null(issue.Stage);
+        Assert.Null(issue.Side);
+        Assert.Empty(decision.PlatformProperties.Entries);
+    }
+
+    [Fact]
+    public void ExplicitAnchorSuppressesAutomaticOverflowOnlyOnItsOwnAxis()
+    {
+        AssertSingleSide(
+            [
+                "ledge_grab = left",
+                "ledge_grab_left_size_y = 3e38",
+                "ledge_grab_left_anchor_y = 2.5",
+            ],
+            LedgeGrabSide.Left,
+            1f,
+            3e38f,
+            0f,
+            -0.5f,
+            0.15625f,
+            2.5f);
+        AssertSingleSide(
+            [
+                "ledge_grab = right",
+                "ledge_grab_right_offset_x = -3.4e38",
+                "ledge_grab_right_size_x = 3e38",
+                "ledge_grab_right_anchor_x = -1.25",
+            ],
+            LedgeGrabSide.Right,
+            3e38f,
+            1f,
+            -3.4e38f,
+            -0.5f,
+            -1.25f,
+            -2.09375f);
+    }
+
+    [Fact]
+    public void ExplicitAnchorOnOneAxisDoesNotMaskAutomaticOverflowOnTheOmittedAxis()
+    {
+        string?[] raw =
+        [
+            "ledge_grab = left",
+            "ledge_grab_left_anchor_y = 2.5",
+            "ledge_grab_left_size_y = 3e38",
+            "ledge_grab_left_offset_x = 3.4e38",
+            "ledge_grab_left_size_x = 3e38",
+        ];
+
+        LedgeGrabDecision decision = Decide(raw);
+        LedgeGrabDiagnostic issue = AssertSingleRejectedIssue(
+            decision,
+            LedgeGrabDiagnosticKind.DerivedAnchorOutOfRange,
+            4,
+            "ledge_grab_left_size_x",
+            raw[4]!);
+
+        Assert.Contains("automatic anchor_x", issue.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("anchor_y", issue.Message, StringComparison.Ordinal);
+        Assert.Empty(decision.PlatformProperties.Entries);
+    }
+
+    [Fact]
+    public void SidePlanFactoryAcceptsFinalExplicitAnchorsAndRejectsNonFiniteExplicitValues()
+    {
+        LedgeGrabSidePlan left = LedgeGrabSidePlan.Create(
+            LedgeGrabSide.Left,
+            2f,
+            4f,
+            1f,
+            -2f,
+            -8.75f,
+            0f);
+        AssertSide(left, LedgeGrabSide.Left, 2f, 4f, 1f, -2f, -8.75f, 0f);
+
+        LedgeGrabSidePlan right = LedgeGrabSidePlan.Create(
+            LedgeGrabSide.Right,
+            3f,
+            2f,
+            -1f,
+            1.5f,
+            null,
+            6.25f);
+        AssertSide(right, LedgeGrabSide.Right, 3f, 2f, -1f, 1.5f, -1.46875f, 6.25f);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => LedgeGrabSidePlan.Create(
+            LedgeGrabSide.Left, 1f, 1f, 0f, -0.5f, float.NaN, 1f));
+        ArgumentOutOfRangeException explicitYFailure = Assert.Throws<ArgumentOutOfRangeException>(() => LedgeGrabSidePlan.Create(
+            LedgeGrabSide.Right, 1f, 1f, 0f, -0.5f, 1f, float.PositiveInfinity));
+        Assert.Equal("explicitAnchorY", explicitYFailure.ParamName);
+        Assert.Throws<ArgumentOutOfRangeException>(() => LedgeGrabSidePlan.Create(
+            LedgeGrabSide.Left, 1f, 1f, 0f, -0.5f, float.NegativeInfinity, null));
     }
 }

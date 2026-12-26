@@ -96,6 +96,21 @@ internal sealed class UnityLedgeGrabResources : ILedgeGrabResourceOperations<Gam
         return sideRootName + "_RootTarget";
     }
 
+    /// <summary>Maps one side's final local anchor onto the native child's local position.</summary>
+    internal static Vector3 RootTargetLocalPosition(LedgeGrabSidePlan side)
+    {
+        if (side == null)
+        {
+            throw new ArgumentNullException(nameof(side));
+        }
+        return new Vector3
+        {
+            x = side.AnchorX,
+            y = side.AnchorY,
+            z = 0f,
+        };
+    }
+
     public GameObject CreateSide(LedgeGrabSidePlan side)
     {
         GameObject root = new(SideRootName(_objectId, side.Side));
@@ -145,7 +160,7 @@ internal sealed class UnityLedgeGrabResources : ILedgeGrabResourceOperations<Gam
             rootTarget.layer = resource.layer;
             rootTarget.transform.SetParent(resource.transform, false);
             parented = true;
-            rootTarget.transform.localPosition = new Vector3(side.AnchorX, side.AnchorY, 0f);
+            rootTarget.transform.localPosition = RootTargetLocalPosition(side);
             rootTarget.AddComponent<CliffLedeRootTarget>();
         }
         catch

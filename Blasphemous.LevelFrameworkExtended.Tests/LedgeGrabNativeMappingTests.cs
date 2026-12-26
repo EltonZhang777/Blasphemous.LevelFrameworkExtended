@@ -59,4 +59,75 @@ public class LedgeGrabNativeMappingTests
         Assert.Throws<ArgumentNullException>(() => UnityLedgeGrabResources.SideRootName(null!, LedgeGrabSide.Left));
         Assert.Throws<ArgumentNullException>(() => UnityLedgeGrabResources.RootTargetName(null!));
     }
+
+    [Fact]
+    public void ExplicitAnchorPlanMapsVerbatimToTheNativeRootTargetLocalPosition()
+    {
+        LedgeGrabSidePlan left = LedgeGrabSidePlan.Create(
+            LedgeGrabSide.Left,
+            2f,
+            4f,
+            1f,
+            -2f,
+            -7.5f,
+            12.25f);
+        LedgeGrabSidePlan right = LedgeGrabSidePlan.Create(
+            LedgeGrabSide.Right,
+            3f,
+            2f,
+            -1f,
+            1.5f,
+            0f,
+            -4.75f);
+
+        var leftPosition = UnityLedgeGrabResources.RootTargetLocalPosition(left);
+        var rightPosition = UnityLedgeGrabResources.RootTargetLocalPosition(right);
+
+        Assert.Equal(-7.5f, leftPosition.x);
+        Assert.Equal(12.25f, leftPosition.y);
+        Assert.Equal(0f, leftPosition.z);
+        Assert.Equal(0f, rightPosition.x);
+        Assert.Equal(-4.75f, rightPosition.y);
+        Assert.Equal(0f, rightPosition.z);
+        Assert.NotEqual(leftPosition.x, left.OffsetX + 0.15625f * left.SizeX);
+        Assert.NotEqual(rightPosition.y, right.OffsetY - 1.59375f * right.SizeY);
+    }
+
+    [Fact]
+    public void PartlyExplicitAnchorPlanMapsFinalAndAutomaticallyDerivedAxesTogether()
+    {
+        LedgeGrabSidePlan left = LedgeGrabSidePlan.Create(
+            LedgeGrabSide.Left,
+            2f,
+            4f,
+            1f,
+            -2f,
+            null,
+            0f);
+        LedgeGrabSidePlan right = LedgeGrabSidePlan.Create(
+            LedgeGrabSide.Right,
+            4f,
+            3f,
+            1f,
+            -2f,
+            6.5f,
+            null);
+
+        var leftPosition = UnityLedgeGrabResources.RootTargetLocalPosition(left);
+        var rightPosition = UnityLedgeGrabResources.RootTargetLocalPosition(right);
+
+        Assert.Equal(1.3125f, leftPosition.x);
+        Assert.Equal(0f, leftPosition.y);
+        Assert.Equal(0f, leftPosition.z);
+        Assert.Equal(6.5f, rightPosition.x);
+        Assert.Equal(-2f - 1.59375f * 3f, rightPosition.y);
+        Assert.Equal(0f, rightPosition.z);
+    }
+
+    [Fact]
+    public void NativeRootTargetLocalPositionRequiresASidePlan()
+    {
+        Assert.Throws<ArgumentNullException>(
+            () => UnityLedgeGrabResources.RootTargetLocalPosition(null!));
+    }
 }

@@ -54,11 +54,12 @@ internal sealed class LedgeGrabSidePlan
     internal float AnchorY { get; }
 
     /// <summary>
-    /// Builds one side only when both derived anchors are finite Unity floats. The approved float
-    /// arithmetic is preserved whenever it produces a finite result. If a float intermediate
-    /// overflows, the same formula is evaluated with double intermediates so a cancelling offset
-    /// may still produce a finite, correctly rounded anchor. An anchor that rounds to infinity is
-    /// reported as out of range instead of being installed.
+    /// Builds one side only when both final anchors are finite Unity floats. A supplied explicit
+    /// anchor is the final local coordinate for that axis and is kept unchanged. Each omitted axis
+    /// uses the approved float arithmetic whenever it produces a finite result. If a float
+    /// intermediate overflows, the same formula is evaluated with double intermediates so a
+    /// cancelling offset may still produce a finite, correctly rounded anchor. An automatic anchor
+    /// that rounds to infinity is reported as out of range instead of being installed.
     /// </summary>
     internal static bool TryCreate(
         LedgeGrabSide side,
@@ -66,6 +67,31 @@ internal sealed class LedgeGrabSidePlan
         float? sizeY,
         float? offsetX,
         float? offsetY,
+        out LedgeGrabSidePlan? plan,
+        out bool anchorXOutOfRange,
+        out bool anchorYOutOfRange)
+    {
+        return TryCreate(
+            side,
+            sizeX,
+            sizeY,
+            offsetX,
+            offsetY,
+            null,
+            null,
+            out plan,
+            out anchorXOutOfRange,
+            out anchorYOutOfRange);
+    }
+
+    internal static bool TryCreate(
+        LedgeGrabSide side,
+        float? sizeX,
+        float? sizeY,
+        float? offsetX,
+        float? offsetY,
+        float? explicitAnchorX,
+        float? explicitAnchorY,
         out LedgeGrabSidePlan? plan,
         out bool anchorXOutOfRange,
         out bool anchorYOutOfRange)
@@ -87,13 +113,31 @@ internal sealed class LedgeGrabSidePlan
                 throw new ArgumentOutOfRangeException(nameof(side), side, "Unsupported ledge-grab side.");
         }
 
-        float floatAnchorX = resolvedOffsetX + direction * AnchorXFactor * resolvedSizeX;
-        double accurateAnchorX =
-            (double)resolvedOffsetX + (double)direction * (double)AnchorXFactor * (double)resolvedSizeX;
-        float floatAnchorY = resolvedOffsetY + AnchorYFactor * resolvedSizeY;
-        double accurateAnchorY = (double)resolvedOffsetY + (double)AnchorYFactor * (double)resolvedSizeY;
-        anchorXOutOfRange = !TryResolveAnchor(floatAnchorX, accurateAnchorX, out float anchorX);
-        anchorYOutOfRange = !TryResolveAnchor(floatAnchorY, accurateAnchorY, out float anchorY);
+        float anchorX;
+        if (explicitAnchorX.HasValue)
+        {
+            anchorX = explicitAnchorX.Value;
+            anchorXOutOfRange = float.IsNaN(anchorX) || float.IsInfinity(anchorX);
+        }
+        else
+        {
+            float floatAnchorX = resolvedOffsetX + direction * AnchorXFactor * resolvedSizeX;
+            double accurateAnchorX =
+                (double)resolvedOffsetX + (double)direction * (double)AnchorXFactor * (double)resolvedSizeX;
+            anchorXOutOfRange = !TryResolveAnchor(floatAnchorX, accurateAnchorX, out anchorX);
+        }
+        float anchorY;
+        if (explicitAnchorY.HasValue)
+        {
+            anchorY = explicitAnchorY.Value;
+            anchorYOutOfRange = float.IsNaN(anchorY) || float.IsInfinity(anchorY);
+        }
+        else
+        {
+            float floatAnchorY = resolvedOffsetY + AnchorYFactor * resolvedSizeY;
+            double accurateAnchorY = (double)resolvedOffsetY + (double)AnchorYFactor * (double)resolvedSizeY;
+            anchorYOutOfRange = !TryResolveAnchor(floatAnchorY, accurateAnchorY, out anchorY);
+        }
         if (anchorXOutOfRange || anchorYOutOfRange)
         {
             plan = null;
@@ -118,17 +162,45 @@ internal sealed class LedgeGrabSidePlan
         float? offsetX,
         float? offsetY)
     {
+        return Create(side, sizeX, sizeY, offsetX, offsetY, null, null);
+    }
+
+    internal static LedgeGrabSidePlan Create(
+        LedgeGrabSide side,
+        float? sizeX,
+        float? sizeY,
+        float? offsetX,
+        float? offsetY,
+        float? explicitAnchorX,
+        float? explicitAnchorY)
+    {
         if (TryCreate(
                 side,
                 sizeX,
                 sizeY,
                 offsetX,
                 offsetY,
+                explicitAnchorX,
+                explicitAnchorY,
                 out LedgeGrabSidePlan? plan,
                 out bool anchorXOutOfRange,
                 out bool anchorYOutOfRange))
         {
             return plan!;
+        }
+
+        bool explicitXOutOfRange = explicitAnchorX.HasValue && anchorXOutOfRange;
+        bool explicitYOutOfRange = explicitAnchorY.HasValue && anchorYOutOfRange;
+        if (explicitXOutOfRange || explicitYOutOfRange)
+        {
+            string explicitAnchors = explicitXOutOfRange && explicitYOutOfRange
+                ? "anchor_x and anchor_y"
+                : explicitXOutOfRange
+                    ? "anchor_x"
+                    : "anchor_y";
+            throw new ArgumentOutOfRangeException(
+                explicitXOutOfRange ? nameof(explicitAnchorX) : nameof(explicitAnchorY),
+                $"The explicit {explicitAnchors} must be finite Unity floats.");
         }
 
         string anchors = anchorXOutOfRange && anchorYOutOfRange

@@ -31,6 +31,21 @@ internal enum LedgeGrabDiagnosticKind
     /// <summary>A recognized grab-geometry value is unparseable, non-finite or a non-positive size.</summary>
     InvalidGeometryValue,
 
+    /// <summary>A recognized explicit-anchor key supplied no value.</summary>
+    EmptyAnchorValue,
+
+    /// <summary>A recognized explicit-anchor key was declared more than once.</summary>
+    DuplicateAnchorKey,
+
+    /// <summary>A recognized explicit-anchor value is unparseable or non-finite.</summary>
+    InvalidAnchorValue,
+
+    /// <summary>Recognized explicit-anchor keys were supplied without any selector.</summary>
+    AnchorWithoutSelector,
+
+    /// <summary>Recognized explicit-anchor keys target a side that the selector does not enable.</summary>
+    AnchorForUnselectedSide,
+
     /// <summary>The automatic anchor derived from recognized geometry is not a finite float.</summary>
     DerivedAnchorOutOfRange,
 
@@ -183,6 +198,60 @@ internal sealed class LedgeGrabDiagnostic
             key,
             rawRow,
             $"properties[{index}]: the ledge-grab geometry key '{key}' has invalid value '{value}'; it must be {requirement}, so no ledge grab was installed.");
+    }
+
+    internal static LedgeGrabDiagnostic EmptyAnchorValue(int index, string key, string rawRow)
+    {
+        return ConfigurationError(
+            LedgeGrabDiagnosticKind.EmptyAnchorValue,
+            index,
+            key,
+            rawRow,
+            $"properties[{index}]: the ledge-grab anchor key '{key}' has an empty value, so no ledge grab was installed.");
+    }
+
+    internal static LedgeGrabDiagnostic DuplicateAnchorKey(int index, string key, string rawRow)
+    {
+        return ConfigurationError(
+            LedgeGrabDiagnosticKind.DuplicateAnchorKey,
+            index,
+            key,
+            rawRow,
+            $"properties[{index}]: the ledge-grab anchor key '{key}' was declared more than once, so no ledge grab was installed.");
+    }
+
+    internal static LedgeGrabDiagnostic InvalidAnchorValue(
+        int index,
+        string key,
+        string value,
+        string rawRow)
+    {
+        return ConfigurationError(
+            LedgeGrabDiagnosticKind.InvalidAnchorValue,
+            index,
+            key,
+            rawRow,
+            $"properties[{index}]: the ledge-grab anchor key '{key}' has invalid value '{value}'; it must be a finite number, so no ledge grab was installed.");
+    }
+
+    internal static LedgeGrabDiagnostic AnchorWithoutSelector(int index, string key, string rawRow)
+    {
+        return ConfigurationError(
+            LedgeGrabDiagnosticKind.AnchorWithoutSelector,
+            index,
+            key,
+            rawRow,
+            $"properties[{index}]: the ledge-grab anchor key '{key}' was supplied without a 'ledge_grab' selector, so no ledge grab was installed.");
+    }
+
+    internal static LedgeGrabDiagnostic AnchorForUnselectedSide(int index, string key, string rawRow)
+    {
+        return ConfigurationError(
+            LedgeGrabDiagnosticKind.AnchorForUnselectedSide,
+            index,
+            key,
+            rawRow,
+            $"properties[{index}]: the ledge-grab anchor key '{key}' targets a side that the selector does not enable, so no ledge grab was installed.");
     }
 
     internal static LedgeGrabDiagnostic GeometryWithoutSelector(int index, string key, string rawRow)

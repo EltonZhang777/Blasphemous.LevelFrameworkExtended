@@ -62,11 +62,10 @@ internal sealed class LedgeGrabDecision
 
 /// <summary>
 /// Selector validation and partitioning. The selector accepts <c>left</c>, <c>right</c> or
-/// <c>both</c>, with ASCII case folding for the key and value. Recognized per-side geometry rows
-/// are parsed here and partitioned away from the original platform binder. A valid selector,
-/// with or without geometry overrides, is rejected when the existing FillableProperties binder
-/// gives the remaining platform configuration an effective Fill method. Explicit anchor
-/// overrides are outside this slice; those rows stay unknown to the grab consumer.
+/// <c>both</c>, with ASCII case folding for the key and value. Recognized per-side geometry and
+/// explicit-anchor rows are parsed here and partitioned away from the original platform binder.
+/// A valid selector, with or without overrides, is rejected when the existing FillableProperties
+/// binder gives the remaining platform configuration an effective Fill method.
 /// </summary>
 internal static class LedgeGrabConfiguration
 {
@@ -95,16 +94,16 @@ internal static class LedgeGrabConfiguration
 
         List<LedgeGrabDiagnostic> issues = [];
         List<PropertiesEntry> platformEntries = new(parsed.Entries.Count);
-        List<GeometryEntry> geometryEntries = [];
+        List<SideEntry> sideEntries = [];
         foreach (PropertiesEntry entry in parsed.Entries)
         {
             if (IsSelectorName(entry.Name))
             {
                 continue;
             }
-            if (TryParseGeometryKey(entry.Name, out LedgeGrabSide side, out GeometryComponent component))
+            if (TryParseSideKey(entry.Name, out LedgeGrabSide side, out SideComponent component))
             {
-                geometryEntries.Add(new GeometryEntry(entry, side, component));
+                sideEntries.Add(new SideEntry(entry, side, component));
             }
             else
             {
@@ -115,21 +114,32 @@ internal static class LedgeGrabConfiguration
         bool validSelection = selector != null && IsSupportedValue(selector.Value);
         foreach (PropertiesDiagnostic diagnostic in parsed.Diagnostics)
         {
-            if (IsGeometryKey(diagnostic.Name))
+            if (TryParseSideKey(diagnostic.Name, out _, out SideComponent diagnosticComponent))
             {
+                bool isAnchor = IsAnchorComponent(diagnosticComponent);
                 switch (diagnostic.Kind)
                 {
                     case PropertiesDiagnosticKind.EmptyValue:
-                        issues.Add(LedgeGrabDiagnostic.EmptyGeometryValue(
-                            diagnostic.Index,
-                            diagnostic.Name!,
-                            RawAt(raw, diagnostic.Index)));
+                        issues.Add(isAnchor
+                            ? LedgeGrabDiagnostic.EmptyAnchorValue(
+                                diagnostic.Index,
+                                diagnostic.Name!,
+                                RawAt(raw, diagnostic.Index))
+                            : LedgeGrabDiagnostic.EmptyGeometryValue(
+                                diagnostic.Index,
+                                diagnostic.Name!,
+                                RawAt(raw, diagnostic.Index)));
                         break;
                     case PropertiesDiagnosticKind.DuplicateName:
-                        issues.Add(LedgeGrabDiagnostic.DuplicateGeometryKey(
-                            diagnostic.Index,
-                            diagnostic.Name!,
-                            RawAt(raw, diagnostic.Index)));
+                        issues.Add(isAnchor
+                            ? LedgeGrabDiagnostic.DuplicateAnchorKey(
+                                diagnostic.Index,
+                                diagnostic.Name!,
+                                RawAt(raw, diagnostic.Index))
+                            : LedgeGrabDiagnostic.DuplicateGeometryKey(
+                                diagnostic.Index,
+                                diagnostic.Name!,
+                                RawAt(raw, diagnostic.Index)));
                         break;
                 }
                 continue;
@@ -176,47 +186,65 @@ internal static class LedgeGrabConfiguration
         SideGeometry right = new();
         if (validSelection)
         {
-            foreach (GeometryEntry geometryEntry in geometryEntries)
+            foreach (SideEntry sideEntry in sideEntries)
             {
-                PropertiesEntry entry = geometryEntry.Entry;
-                if (!IsSideSelected(selector!.Value, geometryEntry.Side))
+                PropertiesEntry entry = sideEntry.Entry;
+                if (!IsSideSelected(selector!.Value, sideEntry.Side))
                 {
-                    issues.Add(LedgeGrabDiagnostic.GeometryForUnselectedSide(
-                        entry.Index,
-                        entry.Name,
-                        RawAt(raw, entry.Index)));
+                    issues.Add(IsAnchorComponent(sideEntry.Component)
+                        ? LedgeGrabDiagnostic.AnchorForUnselectedSide(
+                            entry.Index,
+                            entry.Name,
+                            RawAt(raw, entry.Index))
+                        : LedgeGrabDiagnostic.GeometryForUnselectedSide(
+                            entry.Index,
+                            entry.Name,
+                            RawAt(raw, entry.Index)));
                     continue;
                 }
-                bool isSize = IsSizeComponent(geometryEntry.Component);
-                if (!TryParseGeometryValue(entry.Value, out float value) || (isSize && value <= 0f))
+                bool isAnchor = IsAnchorComponent(sideEntry.Component);
+                bool isSize = IsSizeComponent(sideEntry.Component);
+                if (!TryParseFiniteValue(entry.Value, out float value) || (!isAnchor && isSize && value <= 0f))
                 {
-                    issues.Add(LedgeGrabDiagnostic.InvalidGeometryValue(
-                        entry.Index,
-                        entry.Name,
-                        entry.Value,
-                        isSize ? "a finite number greater than zero" : "a finite number",
-                        RawAt(raw, entry.Index)));
+                    issues.Add(isAnchor
+                        ? LedgeGrabDiagnostic.InvalidAnchorValue(
+                            entry.Index,
+                            entry.Name,
+                            entry.Value,
+                            RawAt(raw, entry.Index))
+                        : LedgeGrabDiagnostic.InvalidGeometryValue(
+                            entry.Index,
+                            entry.Name,
+                            entry.Value,
+                            isSize ? "a finite number greater than zero" : "a finite number",
+                            RawAt(raw, entry.Index)));
                     continue;
                 }
-                (geometryEntry.Side == LedgeGrabSide.Left ? left : right)
-                    .Set(geometryEntry.Component, value, entry);
+                (sideEntry.Side == LedgeGrabSide.Left ? left : right)
+                    .Set(sideEntry.Component, value, entry);
             }
         }
         else if (selector == null)
         {
-            foreach (GeometryEntry geometryEntry in geometryEntries)
+            foreach (SideEntry sideEntry in sideEntries)
             {
-                issues.Add(LedgeGrabDiagnostic.GeometryWithoutSelector(
-                    geometryEntry.Entry.Index,
-                    geometryEntry.Entry.Name,
-                    RawAt(raw, geometryEntry.Entry.Index)));
+                PropertiesEntry entry = sideEntry.Entry;
+                issues.Add(IsAnchorComponent(sideEntry.Component)
+                    ? LedgeGrabDiagnostic.AnchorWithoutSelector(
+                        entry.Index,
+                        entry.Name,
+                        RawAt(raw, entry.Index))
+                    : LedgeGrabDiagnostic.GeometryWithoutSelector(
+                        entry.Index,
+                        entry.Name,
+                        RawAt(raw, entry.Index)));
             }
         }
 
-        // The original parser runs once. Input without selector or recognized geometry entries
+        // The original parser runs once. Input without selector or recognized side entries
         // reuses its result; otherwise only those entries are removed and every other entry keeps
         // its order, value, original row index and diagnostic objects.
-        PropertiesParseResult platformProperties = selector == null && geometryEntries.Count == 0
+        PropertiesParseResult platformProperties = selector == null && sideEntries.Count == 0
             ? parsed
             : new PropertiesParseResult(platformEntries, parsed.Diagnostics);
         LedgeGrabPlan? plan = null;
@@ -252,8 +280,6 @@ internal static class LedgeGrabConfiguration
     /// <summary>Checks a property name against the reserved selector with ASCII-only folding.</summary>
     internal static bool IsSelectorName(string? name) => AsciiEquals(name, Selector);
 
-    private static bool IsGeometryKey(string? name) => TryParseGeometryKey(name, out _, out _);
-
     /// <summary>
     /// Checks whether this consumer takes ownership of one shared diagnostic. Only diagnostics
     /// caused by the grab selector or by a reserved malformed row next to a valid enabling
@@ -282,7 +308,7 @@ internal static class LedgeGrabConfiguration
             return diagnostic.Kind == PropertiesDiagnosticKind.EmptyValue
                 || diagnostic.Kind == PropertiesDiagnosticKind.DuplicateName;
         }
-        if (IsGeometryKey(diagnostic.Name))
+        if (TryParseSideKey(diagnostic.Name, out _, out _))
         {
             return diagnostic.Kind == PropertiesDiagnosticKind.EmptyValue
                 || diagnostic.Kind == PropertiesDiagnosticKind.DuplicateName;
@@ -402,6 +428,8 @@ internal static class LedgeGrabConfiguration
             geometry.SizeY,
             geometry.OffsetX,
             geometry.OffsetY,
+            geometry.AnchorX,
+            geometry.AnchorY,
             out plan,
             out bool anchorXOutOfRange,
             out bool anchorYOutOfRange))
@@ -446,13 +474,13 @@ internal static class LedgeGrabConfiguration
             || (side == LedgeGrabSide.Right && AsciiEquals(selection, "right"));
     }
 
-    private static bool TryParseGeometryKey(
+    private static bool TryParseSideKey(
         string? name,
         out LedgeGrabSide side,
-        out GeometryComponent component)
+        out SideComponent component)
     {
         side = LedgeGrabSide.Left;
-        component = GeometryComponent.SizeX;
+        component = SideComponent.SizeX;
         if (name == null)
         {
             return false;
@@ -476,28 +504,38 @@ internal static class LedgeGrabConfiguration
 
         if (AsciiEquals(suffix, "size_x"))
         {
-            component = GeometryComponent.SizeX;
+            component = SideComponent.SizeX;
             return true;
         }
         if (AsciiEquals(suffix, "size_y"))
         {
-            component = GeometryComponent.SizeY;
+            component = SideComponent.SizeY;
             return true;
         }
         if (AsciiEquals(suffix, "offset_x"))
         {
-            component = GeometryComponent.OffsetX;
+            component = SideComponent.OffsetX;
             return true;
         }
         if (AsciiEquals(suffix, "offset_y"))
         {
-            component = GeometryComponent.OffsetY;
+            component = SideComponent.OffsetY;
+            return true;
+        }
+        if (AsciiEquals(suffix, "anchor_x"))
+        {
+            component = SideComponent.AnchorX;
+            return true;
+        }
+        if (AsciiEquals(suffix, "anchor_y"))
+        {
+            component = SideComponent.AnchorY;
             return true;
         }
         return false;
     }
 
-    private static bool TryParseGeometryValue(string? value, out float result)
+    private static bool TryParseFiniteValue(string? value, out float result)
     {
         if (!float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out result))
         {
@@ -506,9 +544,14 @@ internal static class LedgeGrabConfiguration
         return !float.IsNaN(result) && !float.IsInfinity(result);
     }
 
-    private static bool IsSizeComponent(GeometryComponent component)
+    private static bool IsSizeComponent(SideComponent component)
     {
-        return component == GeometryComponent.SizeX || component == GeometryComponent.SizeY;
+        return component == SideComponent.SizeX || component == SideComponent.SizeY;
+    }
+
+    private static bool IsAnchorComponent(SideComponent component)
+    {
+        return component == SideComponent.AnchorX || component == SideComponent.AnchorY;
     }
 
     private static string RawAt(string?[]? raw, int index)
@@ -577,17 +620,19 @@ internal static class LedgeGrabConfiguration
         return value >= 'A' && value <= 'Z' ? (char)(value + ('a' - 'A')) : value;
     }
 
-    private enum GeometryComponent
+    private enum SideComponent
     {
         SizeX,
         SizeY,
         OffsetX,
         OffsetY,
+        AnchorX,
+        AnchorY,
     }
 
-    private sealed class GeometryEntry
+    private sealed class SideEntry
     {
-        internal GeometryEntry(PropertiesEntry entry, LedgeGrabSide side, GeometryComponent component)
+        internal SideEntry(PropertiesEntry entry, LedgeGrabSide side, SideComponent component)
         {
             Entry = entry;
             Side = side;
@@ -596,7 +641,7 @@ internal static class LedgeGrabConfiguration
 
         internal PropertiesEntry Entry { get; }
         internal LedgeGrabSide Side { get; }
-        internal GeometryComponent Component { get; }
+        internal SideComponent Component { get; }
     }
 
     private sealed class SideGeometry
@@ -605,36 +650,44 @@ internal static class LedgeGrabConfiguration
         internal float? SizeY { get; private set; }
         internal float? OffsetX { get; private set; }
         internal float? OffsetY { get; private set; }
+        internal float? AnchorX { get; private set; }
+        internal float? AnchorY { get; private set; }
         internal PropertiesEntry? SizeXSource { get; private set; }
         internal PropertiesEntry? SizeYSource { get; private set; }
         internal PropertiesEntry? OffsetXSource { get; private set; }
         internal PropertiesEntry? OffsetYSource { get; private set; }
 
-        internal void Set(GeometryComponent component, float value, PropertiesEntry source)
+        internal void Set(SideComponent component, float value, PropertiesEntry source)
         {
             switch (component)
             {
-                case GeometryComponent.SizeX:
+                case SideComponent.SizeX:
                     SizeX = value;
                     SizeXSource = source;
                     break;
-                case GeometryComponent.SizeY:
+                case SideComponent.SizeY:
                     SizeY = value;
                     SizeYSource = source;
                     break;
-                case GeometryComponent.OffsetX:
+                case SideComponent.OffsetX:
                     OffsetX = value;
                     OffsetXSource = source;
                     break;
-                case GeometryComponent.OffsetY:
+                case SideComponent.OffsetY:
                     OffsetY = value;
                     OffsetYSource = source;
+                    break;
+                case SideComponent.AnchorX:
+                    AnchorX = value;
+                    break;
+                case SideComponent.AnchorY:
+                    AnchorY = value;
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(
                         nameof(component),
                         component,
-                        "Unsupported ledge-grab geometry component.");
+                        "Unsupported ledge-grab side component.");
             }
         }
     }
