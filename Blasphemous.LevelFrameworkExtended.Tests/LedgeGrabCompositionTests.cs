@@ -21,13 +21,18 @@ public class LedgeGrabCompositionTests
     private sealed class RecordingPlatform : IPropertiesContract
     {
         private readonly List<string> _events;
+        private readonly Action<string, List<PropertiesDiagnostic>>? _report;
 
-        public RecordingPlatform(List<string> events)
+        public RecordingPlatform(
+            List<string> events,
+            Action<string, List<PropertiesDiagnostic>>? report = null)
         {
             _events = events;
+            _report = report;
         }
         public int Calls { get; private set; }
         public PropertiesParseResult? LastParsed { get; private set; }
+        public PropertiesBindResult<FillableProperties>? LastBound { get; private set; }
         public bool Configured { get; private set; }
 
         public void Apply(GameObject obj, ObjectData data, PropertiesParseResult parsed)
@@ -37,7 +42,9 @@ public class LedgeGrabCompositionTests
             _events.Add("platform");
             PropertiesBindResult<FillableProperties> bound =
                 PropertiesBinder.Bind<FillableProperties>(parsed);
+            LastBound = bound;
             Configured = bound.Value != null;
+            _report?.Invoke(data.id, bound.Diagnostics);
         }
     }
 
@@ -204,10 +211,14 @@ public class LedgeGrabCompositionTests
 
     private static (LedgeGrabPlatformModifier Composition, RecordingPlatform Platform, RecordingInstaller Installer,
         List<LedgeGrabDiagnostic> Reported, List<string> ReportedIds, List<string> Events)
-        Create(ILedgeGrabResourceOperations<FakeSide>? resources = null, List<string>? sharedEvents = null)
+        Create(
+            ILedgeGrabResourceOperations<FakeSide>? resources = null,
+            List<string>? sharedEvents = null,
+            Action<string, List<PropertiesDiagnostic>>? platformReport = null,
+            Action<LedgeGrabDiagnostic>? observeReport = null)
     {
         List<string> events = sharedEvents ?? [];
-        RecordingPlatform platform = new(events);
+        RecordingPlatform platform = new(events, platformReport);
         RecordingInstaller installer = new(events, resources);
         List<LedgeGrabDiagnostic> reported = [];
         List<string> reportedIds = [];
@@ -218,6 +229,7 @@ public class LedgeGrabCompositionTests
             {
                 reportedIds.Add(id);
                 reported.Add(diagnostic);
+                observeReport?.Invoke(diagnostic);
             });
         return (composition, platform, installer, reported, reportedIds, events);
     }
@@ -232,6 +244,29 @@ public class LedgeGrabCompositionTests
                 logs.Add((reportedId, severity, message));
             });
         };
+    }
+
+    private static LedgeGrabDiagnostic AssertFillCombinationDiagnostic(
+        LedgeGrabDiagnostic diagnostic,
+        int expectedIndex,
+        string expectedKey,
+        string expectedRawRow,
+        string expectedValue)
+    {
+        Assert.Equal(LedgeGrabDiagnosticKind.UnsupportedFillCombination, diagnostic.Kind);
+        Assert.Equal(PropertiesDiagnosticSeverity.Error, diagnostic.Severity);
+        Assert.Equal(expectedIndex, diagnostic.PropertyIndex);
+        Assert.Equal(expectedKey, diagnostic.Key);
+        Assert.Equal(expectedRawRow, diagnostic.RawRow);
+        Assert.Contains($"properties[{expectedIndex}]", diagnostic.Message, StringComparison.Ordinal);
+        Assert.Contains("object_method=fill", diagnostic.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("ledge-grab", diagnostic.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(expectedKey, diagnostic.Message, StringComparison.Ordinal);
+        Assert.Contains(expectedValue, diagnostic.Message, StringComparison.Ordinal);
+        Assert.Null(diagnostic.Stage);
+        Assert.Null(diagnostic.Side);
+        Assert.Null(diagnostic.Exception);
+        return diagnostic;
     }
 
     private static void AssertDefaultSide(
@@ -901,5 +936,349 @@ public class LedgeGrabCompositionTests
         Assert.Contains("'ordinary_empty'", sharedLogs[0].Message, StringComparison.Ordinal);
         Assert.Contains("properties[2]", sharedLogs[1].Message, StringComparison.Ordinal);
         Assert.Contains("properties[4]", sharedLogs[2].Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("left", "fill")]
+    [InlineData("LEFT", "FILL")]
+    [InlineData("  LeFt  ", " Fill ")]
+    [InlineData("right", "fill")]
+    [InlineData("RIGHT", "FILL")]
+    [InlineData("  RiGhT  ", " Fill ")]
+    [InlineData("both", "fill")]
+    [InlineData("BOTH", "FILL")]
+    [InlineData("  BoTh  ", " Fill ")]
+    [InlineData("left", "1")]
+    [InlineData("RIGHT", "1")]
+    [InlineData("both", "1")]
+    public void FillCombinationRejectsAfterOriginalPlatformRunsWithoutInstallingAnyGrab(
+        string selectorValue,
+        string methodValue)
+    {
+        List<string> events = [];
+        (LedgeGrabPlatformModifier composition, RecordingPlatform platform, RecordingInstaller installer,
+            List<LedgeGrabDiagnostic> reported, List<string> reportedIds, _) =
+            Create(null, events, observeReport: _ => events.Add("report"));
+        string selectorRow = $"  LEDGE_GRAB = {selectorValue}  ";
+        string methodRow = $"  OBJECT_METHOD = {methodValue}  ";
+        ObjectData data = CreateData(
+            "platform-solid-santos-fill-conflict",
+            selectorRow,
+            "x_boundary = outer",
+            methodRow,
+            "top = 12.5");
+        PropertiesParseResult parsed = PropertiesParser.Parse(data.properties);
+
+        composition.Apply(null!, data, parsed);
+
+        Assert.Equal(new[] { "platform", "report" }, events);
+        Assert.Equal(1, platform.Calls);
+        Assert.True(platform.Configured);
+        Assert.NotNull(platform.LastParsed);
+        Assert.NotSame(parsed, platform.LastParsed);
+        Assert.Equal(
+            new[] { "x_boundary", "OBJECT_METHOD", "top" },
+            platform.LastParsed!.Entries.Select(e => e.Name));
+        Assert.Equal(
+            new[] { "outer", methodValue.Trim(), "12.5" },
+            platform.LastParsed.Entries.Select(e => e.Value));
+        Assert.Equal(new[] { 1, 2, 3 }, platform.LastParsed.Entries.Select(e => e.Index));
+        Assert.NotNull(platform.LastBound);
+        Assert.Equal(FillableProperties.ObjectMethod.Fill, platform.LastBound!.Value!.Method);
+        Assert.Equal(0, installer.Calls);
+        Assert.Empty(installer.Installations);
+        Assert.Empty(installer.AttemptResources);
+        LedgeGrabDiagnostic diagnostic = Assert.Single(reported);
+        Assert.Equal("platform-solid-santos-fill-conflict", Assert.Single(reportedIds));
+        AssertFillCombinationDiagnostic(diagnostic, 2, "OBJECT_METHOD", methodRow, methodValue.Trim());
+    }
+
+    [Fact]
+    public void FillWithoutSelectorRunsOnlyOriginalPlatformWithNoGrabDiagnostic()
+    {
+        List<string> events = [];
+        (LedgeGrabPlatformModifier composition, RecordingPlatform platform, RecordingInstaller installer,
+            List<LedgeGrabDiagnostic> reported, List<string> reportedIds, _) = Create(null, events);
+        ObjectData data = CreateData("platform-solid-santos", "object_method = fill", "x_boundary = outer");
+        PropertiesParseResult parsed = PropertiesParser.Parse(data.properties);
+
+        composition.Apply(null!, data, parsed);
+
+        Assert.Equal(new[] { "platform" }, events);
+        Assert.Equal(1, platform.Calls);
+        Assert.True(platform.Configured);
+        Assert.Same(parsed, platform.LastParsed);
+        Assert.Equal(FillableProperties.ObjectMethod.Fill, platform.LastBound!.Value!.Method);
+        Assert.Equal(0, installer.Calls);
+        Assert.Empty(reported);
+        Assert.Empty(reportedIds);
+    }
+
+    [Theory]
+    [InlineData("ledge_grab = off", (int)LedgeGrabDiagnosticKind.UnsupportedSelector)]
+    [InlineData("ledge_grab = none", (int)LedgeGrabDiagnosticKind.UnsupportedSelector)]
+    [InlineData("ledge_grab =", (int)LedgeGrabDiagnosticKind.EmptySelector)]
+    public void FillWithDisabledSelectorReportsOnlySelectorErrorAndRunsOriginalPlatform(
+        string selectorRow,
+        int expectedKind)
+    {
+        List<string> events = [];
+        (LedgeGrabPlatformModifier composition, RecordingPlatform platform, RecordingInstaller installer,
+            List<LedgeGrabDiagnostic> reported, List<string> reportedIds, _) = Create(null, events);
+        ObjectData data = CreateData(
+            "platform-solid-santos",
+            "object_method = fill",
+            selectorRow,
+            "x_boundary = outer");
+
+        composition.Apply(null!, data, PropertiesParser.Parse(data.properties));
+
+        Assert.Equal(new[] { "platform" }, events);
+        Assert.Equal(1, platform.Calls);
+        Assert.True(platform.Configured);
+        Assert.Equal(
+            new[] { "object_method", "x_boundary" },
+            platform.LastParsed!.Entries.Select(e => e.Name));
+        Assert.Equal(new[] { "fill", "outer" }, platform.LastParsed.Entries.Select(e => e.Value));
+        Assert.Equal(FillableProperties.ObjectMethod.Fill, platform.LastBound!.Value!.Method);
+        Assert.Equal(0, installer.Calls);
+        LedgeGrabDiagnostic diagnostic = Assert.Single(reported);
+        Assert.Equal("platform-solid-santos", Assert.Single(reportedIds));
+        Assert.Equal((LedgeGrabDiagnosticKind)expectedKind, diagnostic.Kind);
+        Assert.NotEqual(LedgeGrabDiagnosticKind.UnsupportedFillCombination, diagnostic.Kind);
+    }
+
+    [Fact]
+    public void FillRejectionAfterDuplicateObjectMethodKeepsSharedStageOneDiagnosticOnce()
+    {
+        List<string> events = [];
+        List<(string Id, PropertiesDiagnosticSeverity Severity, string Message)> sharedLogs = [];
+        List<(string Id, PropertiesDiagnosticSeverity Severity, string Message)> platformLogs = [];
+        (LedgeGrabPlatformModifier composition, RecordingPlatform platform, RecordingInstaller installer,
+            List<LedgeGrabDiagnostic> reported, List<string> reportedIds, _) =
+            Create(null, events, CaptureSharedLogs(platformLogs));
+        IModifier decorated = new PropertiesContractDecorator(composition, CaptureSharedLogs(sharedLogs));
+        const string duplicateRow = "  OBJECT_METHOD = fill  ";
+        ObjectData data = CreateData(
+            "fill-duplicate",
+            "object_method = single",
+            "ledge_grab = both",
+            duplicateRow,
+            "x_boundary = outer");
+
+        decorated.Apply(null!, data);
+
+        Assert.Equal(new[] { "platform" }, events);
+        Assert.Equal(1, platform.Calls);
+        Assert.True(platform.Configured);
+        Assert.Equal(
+            new[] { "OBJECT_METHOD", "x_boundary" },
+            platform.LastParsed!.Entries.Select(e => e.Name));
+        Assert.Equal(new[] { "fill", "outer" }, platform.LastParsed.Entries.Select(e => e.Value));
+        Assert.Equal(new[] { 2, 3 }, platform.LastParsed.Entries.Select(e => e.Index));
+        Assert.Equal(FillableProperties.ObjectMethod.Fill, platform.LastBound!.Value!.Method);
+        Assert.Equal(0, installer.Calls);
+        Assert.Empty(installer.Installations);
+        Assert.Empty(platformLogs);
+        (string id, PropertiesDiagnosticSeverity severity, string message) = Assert.Single(sharedLogs);
+        Assert.Equal("fill-duplicate", id);
+        Assert.Equal(PropertiesDiagnosticSeverity.Error, severity);
+        Assert.Contains("properties[2]", message, StringComparison.Ordinal);
+        Assert.Contains("object_method", message, StringComparison.OrdinalIgnoreCase);
+        LedgeGrabDiagnostic diagnostic = Assert.Single(reported);
+        Assert.Equal("fill-duplicate", Assert.Single(reportedIds));
+        AssertFillCombinationDiagnostic(diagnostic, 2, "OBJECT_METHOD", duplicateRow, "fill");
+    }
+
+    [Theory]
+    [InlineData("object_method = bogus")]
+    [InlineData("object_method = flip")]
+    [InlineData("object_method = 42")]
+    [InlineData("object_method = -1")]
+    public void InvalidObjectMethodKeepsOriginalBinderErrorOnceAndStillInstallsSingleObjectGrab(
+        string methodRow)
+    {
+        List<string> events = [];
+        List<(string Id, PropertiesDiagnosticSeverity Severity, string Message)> sharedLogs = [];
+        List<(string Id, PropertiesDiagnosticSeverity Severity, string Message)> platformLogs = [];
+        (LedgeGrabPlatformModifier composition, RecordingPlatform platform, RecordingInstaller installer,
+            List<LedgeGrabDiagnostic> reported, List<string> reportedIds, _) =
+            Create(null, events, CaptureSharedLogs(platformLogs));
+        IModifier decorated = new PropertiesContractDecorator(composition, CaptureSharedLogs(sharedLogs));
+        ObjectData data = CreateData(
+            "platform-solid-santos",
+            "ledge_grab = left",
+            methodRow,
+            "x_boundary = outer");
+
+        decorated.Apply(null!, data);
+
+        Assert.Equal(new[] { "platform", "install", "create", "bind", "commit" }, events);
+        Assert.Equal(1, platform.Calls);
+        Assert.True(platform.Configured);
+        Assert.Equal(
+            new[] { "object_method", "x_boundary" },
+            platform.LastParsed!.Entries.Select(e => e.Name));
+        Assert.Equal(new[] { methodRow.Split('=')[1].Trim(), "outer" }, platform.LastParsed.Entries.Select(e => e.Value));
+        Assert.Equal(new[] { 1, 2 }, platform.LastParsed.Entries.Select(e => e.Index));
+        Assert.NotNull(platform.LastBound);
+        Assert.Equal(FillableProperties.ObjectMethod.Single, platform.LastBound!.Value!.Method);
+        PropertiesDiagnostic bindError = Assert.Single(platform.LastBound.Diagnostics);
+        Assert.Equal(PropertiesDiagnosticKind.FieldBindFailed, bindError.Kind);
+        Assert.Equal(PropertiesDiagnosticSeverity.Error, bindError.Severity);
+        Assert.Equal("object_method", bindError.Name, ignoreCase: true);
+        Assert.Equal(1, bindError.Index);
+        Assert.Contains("object_method", bindError.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(1, installer.Calls);
+        Assert.Equal("platform-solid-santos", installer.ObjectId);
+        LedgeGrabSidePlan side = Assert.Single(installer.Plan!.Sides);
+        Assert.Equal(LedgeGrabSide.Left, side.Side);
+        Assert.Empty(reported);
+        Assert.Empty(reportedIds);
+        Assert.Empty(sharedLogs);
+        (string id, PropertiesDiagnosticSeverity severity, string message) = Assert.Single(platformLogs);
+        Assert.Equal("platform-solid-santos", id);
+        Assert.Equal(PropertiesDiagnosticSeverity.Error, severity);
+        Assert.Contains("object_method", message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void DuplicateObjectMethodEndingInvalidUsesDefaultSingleWithoutGrabFillError()
+    {
+        List<string> events = [];
+        List<(string Id, PropertiesDiagnosticSeverity Severity, string Message)> sharedLogs = [];
+        List<(string Id, PropertiesDiagnosticSeverity Severity, string Message)> platformLogs = [];
+        (LedgeGrabPlatformModifier composition, RecordingPlatform platform, RecordingInstaller installer,
+            List<LedgeGrabDiagnostic> reported, List<string> reportedIds, _) =
+            Create(null, events, CaptureSharedLogs(platformLogs));
+        IModifier decorated = new PropertiesContractDecorator(composition, CaptureSharedLogs(sharedLogs));
+        const string duplicateRow = "  OBJECT_METHOD = bogus  ";
+        ObjectData data = CreateData(
+            "platform-solid-santos",
+            "object_method = fill",
+            "ledge_grab = right",
+            duplicateRow);
+
+        decorated.Apply(null!, data);
+
+        Assert.Equal(new[] { "platform", "install", "create", "bind", "commit" }, events);
+        Assert.Equal(1, platform.Calls);
+        Assert.True(platform.Configured);
+        PropertiesEntry method = Assert.Single(platform.LastParsed!.Entries);
+        Assert.Equal(2, method.Index);
+        Assert.Equal("bogus", method.Value);
+        Assert.Equal(FillableProperties.ObjectMethod.Single, platform.LastBound!.Value!.Method);
+        PropertiesDiagnostic bindError = Assert.Single(platform.LastBound.Diagnostics);
+        Assert.Equal(PropertiesDiagnosticKind.FieldBindFailed, bindError.Kind);
+        Assert.Equal(2, bindError.Index);
+        Assert.Equal("OBJECT_METHOD", bindError.Name, ignoreCase: true);
+        Assert.Equal(1, installer.Calls);
+        LedgeGrabSidePlan side = Assert.Single(installer.Plan!.Sides);
+        Assert.Equal(LedgeGrabSide.Right, side.Side);
+        Assert.Empty(reported);
+        Assert.Empty(reportedIds);
+        (string duplicateId, PropertiesDiagnosticSeverity duplicateSeverity, string duplicateMessage) =
+            Assert.Single(sharedLogs);
+        Assert.Equal("platform-solid-santos", duplicateId);
+        Assert.Equal(PropertiesDiagnosticSeverity.Error, duplicateSeverity);
+        Assert.Contains("properties[2]", duplicateMessage, StringComparison.Ordinal);
+        Assert.Contains("object_method", duplicateMessage, StringComparison.OrdinalIgnoreCase);
+        (string bindId, PropertiesDiagnosticSeverity bindSeverity, string bindMessage) =
+            Assert.Single(platformLogs);
+        Assert.Equal("platform-solid-santos", bindId);
+        Assert.Equal(PropertiesDiagnosticSeverity.Error, bindSeverity);
+        Assert.Contains("object_method", bindMessage, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void FillRejectionPreservesUnrelatedStageOneDiagnosticsWithOriginalSeverityAndOrder()
+    {
+        List<string> events = [];
+        List<(string Id, PropertiesDiagnosticSeverity Severity, string Message)> sharedLogs = [];
+        List<(string Id, PropertiesDiagnosticSeverity Severity, string Message)> platformLogs = [];
+        (LedgeGrabPlatformModifier composition, RecordingPlatform platform, RecordingInstaller installer,
+            List<LedgeGrabDiagnostic> reported, List<string> reportedIds, _) =
+            Create(null, events, CaptureSharedLogs(platformLogs));
+        IModifier decorated = new PropertiesContractDecorator(composition, CaptureSharedLogs(sharedLogs));
+        ObjectData data = CreateData(
+            "platform-solid-santos-fill-shared",
+            "object_method = fill",
+            "ledge_grab = both",
+            "ordinary_empty =",
+            "unrelated_gap",
+            "x_boundary = outer",
+            "X_BOUNDARY = outer",
+            null!);
+
+        decorated.Apply(null!, data);
+
+        Assert.Equal(new[] { "platform" }, events);
+        Assert.Equal(1, platform.Calls);
+        Assert.True(platform.Configured);
+        Assert.Equal(
+            new[] { "object_method", "X_BOUNDARY" },
+            platform.LastParsed!.Entries.Select(e => e.Name));
+        Assert.Equal(new[] { "fill", "outer" }, platform.LastParsed.Entries.Select(e => e.Value));
+        Assert.Equal(new[] { 0, 5 }, platform.LastParsed.Entries.Select(e => e.Index));
+        Assert.Equal(FillableProperties.ObjectMethod.Fill, platform.LastBound!.Value!.Method);
+        Assert.Equal(0, installer.Calls);
+        Assert.Empty(installer.Installations);
+        Assert.Empty(platformLogs);
+        LedgeGrabDiagnostic diagnostic = Assert.Single(reported);
+        Assert.Equal("platform-solid-santos-fill-shared", Assert.Single(reportedIds));
+        AssertFillCombinationDiagnostic(diagnostic, 0, "object_method", "object_method = fill", "fill");
+        Assert.Equal(4, sharedLogs.Count);
+        Assert.All(sharedLogs, log => Assert.Equal("platform-solid-santos-fill-shared", log.Id));
+        Assert.Equal(
+            new[]
+            {
+                PropertiesDiagnosticSeverity.Warning,
+                PropertiesDiagnosticSeverity.Error,
+                PropertiesDiagnosticSeverity.Error,
+                PropertiesDiagnosticSeverity.Error,
+            },
+            sharedLogs.Select(log => log.Severity));
+        Assert.Contains("properties[2]", sharedLogs[0].Message, StringComparison.Ordinal);
+        Assert.Contains("ordinary_empty", sharedLogs[0].Message, StringComparison.Ordinal);
+        Assert.Contains("properties[3]", sharedLogs[1].Message, StringComparison.Ordinal);
+        Assert.Contains("properties[5]", sharedLogs[2].Message, StringComparison.Ordinal);
+        Assert.Contains("properties[6]", sharedLogs[3].Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void FillRejectionWithInvalidSiblingStillLeavesPlatformStageTwoDiagnosticOnce()
+    {
+        List<string> events = [];
+        List<(string Id, PropertiesDiagnosticSeverity Severity, string Message)> sharedLogs = [];
+        List<(string Id, PropertiesDiagnosticSeverity Severity, string Message)> platformLogs = [];
+        (LedgeGrabPlatformModifier composition, RecordingPlatform platform, RecordingInstaller installer,
+            List<LedgeGrabDiagnostic> reported, List<string> reportedIds, _) =
+            Create(null, events, CaptureSharedLogs(platformLogs));
+        IModifier decorated = new PropertiesContractDecorator(composition, CaptureSharedLogs(sharedLogs));
+        ObjectData data = CreateData(
+            "platform-solid-santos-fill-invalid-sibling",
+            "object_method = fill",
+            "ledge_grab = right",
+            "top = abc");
+
+        decorated.Apply(null!, data);
+
+        Assert.Equal(new[] { "platform" }, events);
+        Assert.Equal(1, platform.Calls);
+        Assert.True(platform.Configured);
+        Assert.Equal(FillableProperties.ObjectMethod.Fill, platform.LastBound!.Value!.Method);
+        PropertiesDiagnostic bindError = Assert.Single(platform.LastBound.Diagnostics);
+        Assert.Equal(PropertiesDiagnosticKind.FieldBindFailed, bindError.Kind);
+        Assert.Equal(2, bindError.Index);
+        Assert.Equal("top", bindError.Name);
+        Assert.Equal(0, installer.Calls);
+        Assert.Empty(sharedLogs);
+        LedgeGrabDiagnostic diagnostic = Assert.Single(reported);
+        Assert.Equal("platform-solid-santos-fill-invalid-sibling", Assert.Single(reportedIds));
+        AssertFillCombinationDiagnostic(diagnostic, 0, "object_method", "object_method = fill", "fill");
+        (string id, PropertiesDiagnosticSeverity severity, string message) = Assert.Single(platformLogs);
+        Assert.Equal("platform-solid-santos-fill-invalid-sibling", id);
+        Assert.Equal(PropertiesDiagnosticSeverity.Error, severity);
+        Assert.Contains("top", message, StringComparison.Ordinal);
     }
 }

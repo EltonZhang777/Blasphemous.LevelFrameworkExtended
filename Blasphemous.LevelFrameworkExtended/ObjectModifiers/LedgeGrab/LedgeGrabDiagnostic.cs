@@ -19,6 +19,9 @@ internal enum LedgeGrabDiagnosticKind
     /// <summary>A row attributable to the grab namespace is missing its equals separator.</summary>
     MalformedGrabRow,
 
+    /// <summary>A valid selector cannot be combined with the platform's effective Fill method.</summary>
+    UnsupportedFillCombination,
+
     /// <summary>Creating, binding or committing the native grab resources failed.</summary>
     InstallFailed,
 
@@ -113,6 +116,20 @@ internal sealed class LedgeGrabDiagnostic
             token,
             rawRow,
             $"properties[{index}]: row '{rawRow}' starts with the ledge-grab key '{token}' but has no '=' separator, so no ledge grab was installed.");
+    }
+
+    internal static LedgeGrabDiagnostic UnsupportedFillCombination(
+        int index,
+        string key,
+        string value,
+        string rawRow)
+    {
+        return ConfigurationError(
+            LedgeGrabDiagnosticKind.UnsupportedFillCombination,
+            index,
+            key,
+            rawRow,
+            $"properties[{index}]: ledge-grab cannot be combined with the effective platform configuration object_method=fill; conflicting Fill configuration '{key} = {value}' was kept, and no ledge grab was installed.");
     }
 
     internal static LedgeGrabDiagnostic InstallFailure(

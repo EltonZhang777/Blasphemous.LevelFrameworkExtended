@@ -61,12 +61,15 @@ internal sealed class LedgeGrabDecision
 
 /// <summary>
 /// Selector validation and partitioning. The selector accepts <c>left</c>, <c>right</c> or
-/// <c>both</c>, with ASCII case folding for the key and value. Geometry overrides, anchor
-/// overrides and Fill policy are outside this slice; those rows stay unknown to the grab consumer.
+/// <c>both</c>, with ASCII case folding for the key and value. A valid selector is rejected when
+/// the existing FillableProperties binder gives the platform configuration an effective Fill
+/// method. Geometry overrides and anchor overrides are outside this slice; those rows stay
+/// unknown to the grab consumer.
 /// </summary>
 internal static class LedgeGrabConfiguration
 {
     private const string Selector = "ledge_grab";
+    private const string MethodProperty = "object_method";
 
     /// <summary>Decides whether to disable, plan or reject the grab for one parsed document.</summary>
     /// <param name="raw">The original rows, used to locate attributable malformed input.</param>
@@ -144,11 +147,21 @@ internal static class LedgeGrabConfiguration
         {
             return LedgeGrabDecision.Rejected(platformProperties, issues);
         }
-        if (validSelection)
+        if (!validSelection)
         {
-            return LedgeGrabDecision.Planned(platformProperties, CreateDefaultPlan(selector!.Value));
+            return LedgeGrabDecision.Disabled(platformProperties);
         }
-        return LedgeGrabDecision.Disabled(platformProperties);
+        if (UsesEffectiveFill(platformProperties))
+        {
+            PropertiesEntry method = EffectiveMethodEntry(platformProperties.Entries);
+            issues.Add(LedgeGrabDiagnostic.UnsupportedFillCombination(
+                method.Index,
+                method.Name,
+                method.Value,
+                RawAt(raw, method.Index)));
+            return LedgeGrabDecision.Rejected(platformProperties, issues);
+        }
+        return LedgeGrabDecision.Planned(platformProperties, CreateDefaultPlan(selector!.Value));
     }
 
     /// <summary>Checks a property name against the reserved selector with ASCII-only folding.</summary>
@@ -205,6 +218,35 @@ internal static class LedgeGrabConfiguration
             }
         }
         return false;
+    }
+
+    /// <summary>
+    /// Uses the same stage-two binding as the platform modifier, including defaults, accepted
+    /// spelling and declared numeric enum values. Binding diagnostics stay with that modifier;
+    /// only the effective method is inspected here and no diagnostic is reported by this call.
+    /// </summary>
+    private static bool UsesEffectiveFill(PropertiesParseResult platformProperties)
+    {
+        PropertiesBindResult<FillableProperties> binding =
+            PropertiesBinder.Bind<FillableProperties>(platformProperties);
+        return binding.Value != null
+            && binding.Value.Method == FillableProperties.ObjectMethod.Fill;
+    }
+
+    /// <summary>
+    /// The parsed document already keeps only the surviving declaration, so the effective method
+    /// row is the single remaining recognized key regardless of its spelling or numeric form.
+    /// </summary>
+    private static PropertiesEntry EffectiveMethodEntry(IList<PropertiesEntry> entries)
+    {
+        foreach (PropertiesEntry entry in entries)
+        {
+            if (string.Equals(entry.Name, MethodProperty, StringComparison.OrdinalIgnoreCase))
+            {
+                return entry;
+            }
+        }
+        throw new InvalidOperationException("An effective Fill method requires a surviving object_method entry.");
     }
 
     private static bool IsSupportedValue(string? value)
