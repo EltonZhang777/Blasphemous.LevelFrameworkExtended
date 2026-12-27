@@ -15,8 +15,9 @@ internal enum LedgeGrabSide
 }
 
 /// <summary>
-/// Immutable geometry and anchor for one native grab side. The values are final platform-root
-/// local coordinates; the native anchor's z coordinate is always zero and is not configurable.
+/// Immutable geometry and anchor recipe for one native grab side. An explicit anchor axis is a
+/// final platform-root local coordinate. An automatic axis is relative to the native side root,
+/// whose position depends on the configured solid. The native anchor's z coordinate is always zero.
 /// </summary>
 internal sealed class LedgeGrabSidePlan
 {
@@ -34,7 +35,9 @@ internal sealed class LedgeGrabSidePlan
         float offsetX,
         float offsetY,
         float anchorX,
-        float anchorY)
+        float anchorY,
+        bool anchorXIsExplicit,
+        bool anchorYIsExplicit)
     {
         Side = side;
         SizeX = sizeX;
@@ -43,6 +46,8 @@ internal sealed class LedgeGrabSidePlan
         OffsetY = offsetY;
         AnchorX = anchorX;
         AnchorY = anchorY;
+        AnchorXIsExplicit = anchorXIsExplicit;
+        AnchorYIsExplicit = anchorYIsExplicit;
     }
 
     internal LedgeGrabSide Side { get; }
@@ -52,11 +57,14 @@ internal sealed class LedgeGrabSidePlan
     internal float OffsetY { get; }
     internal float AnchorX { get; }
     internal float AnchorY { get; }
+    internal bool AnchorXIsExplicit { get; }
+    internal bool AnchorYIsExplicit { get; }
 
     /// <summary>
-    /// Builds one side only when both final anchors are finite Unity floats. A supplied explicit
-    /// anchor is the final local coordinate for that axis and is kept unchanged. Each omitted axis
-    /// uses the approved float arithmetic whenever it produces a finite result. If a float
+    /// Builds one side only when both planned anchors are finite Unity floats. A supplied explicit
+    /// anchor is the final platform-root local coordinate for that axis and is kept unchanged; the
+    /// installer subtracts the resolved side origin. Each omitted axis uses the approved float
+    /// arithmetic relative to that origin whenever it produces a finite result. If a float
     /// intermediate overflows, the same formula is evaluated with double intermediates so a
     /// cancelling offset may still produce a finite, correctly rounded anchor. An automatic anchor
     /// that rounds to infinity is reported as out of range instead of being installed.
@@ -151,7 +159,9 @@ internal sealed class LedgeGrabSidePlan
             resolvedOffsetX,
             resolvedOffsetY,
             anchorX,
-            anchorY);
+            anchorY,
+            explicitAnchorX.HasValue,
+            explicitAnchorY.HasValue);
         return true;
     }
 
