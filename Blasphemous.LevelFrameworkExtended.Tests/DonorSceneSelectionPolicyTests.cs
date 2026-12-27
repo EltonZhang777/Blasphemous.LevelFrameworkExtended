@@ -21,6 +21,21 @@ public class DonorSceneSelectionPolicyTests
         Assert.Empty(selection.Diagnostic);
     }
 
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(-17018)]
+    [InlineData(int.MinValue)]
+    public void NonZeroSignedHandlesAreAcceptedAsSceneIdentity(int handle)
+    {
+        DonorSceneSelection selection = DonorSceneSelectionPolicy.Select(
+            new[] { 11, 17 },
+            new[] { 11, 17, handle });
+
+        Assert.True(selection.IsSelected);
+        Assert.Equal(handle, selection.Handle);
+        Assert.Empty(selection.Diagnostic);
+    }
+
     [Fact]
     public void LoadThatAddsNoSceneIsRejected()
     {
@@ -34,7 +49,7 @@ public class DonorSceneSelectionPolicyTests
     }
 
     [Fact]
-    public void OnlyNewHandleMustBeValid()
+    public void ZeroNewHandleIsRejected()
     {
         DonorSceneSelection selection = DonorSceneSelectionPolicy.Select(
             new[] { 11 },

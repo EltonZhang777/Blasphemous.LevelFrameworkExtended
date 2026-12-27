@@ -36,11 +36,15 @@ Rules the loader enforces:
   whole window, and `DonorLevelInitPatch` skips `LevelInitializer.Awake` while
   `DonorLoader.IsLoadingDonorScene` is set.
 - The identity token comes from `Scene.GetHashCode()`, a public override that returns the scene's
-  stored handle. Do not read `Scene.handle` directly: the getter is internal in the runtime
-  `UnityEngine.CoreModule`, and although the publicized GameLibs compile-time reference allows the
-  call to compile, Mono rejects it from the mod with `MethodAccessException`. That exception was
-  observed live when a donor-backed creator loaded, and `DonorLoaderRuntimeApiTests` inspects the
-  compiled loader IL so a direct `get_handle` call cannot return unnoticed.
+  stored signed handle. Real scenes can have negative handles, so every nonzero value is valid
+  identity and only zero is invalid. Do not read `Scene.handle` directly: the getter is internal in
+  the runtime `UnityEngine.CoreModule`, and although the publicized GameLibs compile-time reference
+  allows the call to compile, Mono rejects it from the mod with `MethodAccessException`. That
+  exception was observed live when a donor-backed creator loaded, and `DonorLoaderRuntimeApiTests`
+  inspects the compiled loader IL so a direct `get_handle` call cannot return unnoticed. After that
+  switch, a Real-profile run logged a newly loaded donor scene with handle `-17018`; the former
+  positive-only policy rejected it. `DonorSceneSelectionPolicyTests` pins negative signed handles,
+  including `-17018`, as valid and zero as invalid. The corrected path still awaits live confirmation.
 - The clone is given the donor's world position in that additive scene. An unparented
   `Object.Instantiate` copies the donor's local transform, which would put a donor that sits
   under a moved root at its local coordinates. `CompositeLoader(preserveOffset: true)` subtracts
