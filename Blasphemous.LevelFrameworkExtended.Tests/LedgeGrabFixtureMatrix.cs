@@ -294,13 +294,13 @@ internal static class LedgeGrabFixtureMatrix
                     "platform-solid-brotherhood-1", "lg-anchor-x-only",
                     [
                         "ledge_grab = both",
-                        "ledge_grab_left_anchor_x = -1.25",
-                        "ledge_grab_right_anchor_x = 2.5",
+                        "ledge_grab_left_anchor_x = 1.375",
+                        "ledge_grab_right_anchor_x = -1.625",
                     ],
                     sides:
                     [
-                        Left(1f, 1f, 0f, -0.5f, -1.25f, -2.09375f),
-                        Right(1f, 1f, 0f, -0.5f, 2.5f, -2.09375f),
+                        Left(1f, 1f, 0f, -0.5f, 1.375f, -2.09375f),
+                        Right(1f, 1f, 0f, -0.5f, -1.625f, -2.09375f),
                     ])),
 
             ["positive-anchor-y-only"] = Positive(

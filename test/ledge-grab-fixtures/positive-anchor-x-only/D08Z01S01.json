@@ -10,8 +10,8 @@
       },
       "properties": [
         "ledge_grab = both",
-        "ledge_grab_left_anchor_x = -1.25",
-        "ledge_grab_right_anchor_x = 2.5"
+        "ledge_grab_left_anchor_x = 1.375",
+        "ledge_grab_right_anchor_x = -1.625"
       ]
     }
   ],
