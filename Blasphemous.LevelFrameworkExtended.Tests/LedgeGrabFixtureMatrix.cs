@@ -277,16 +277,16 @@ internal static class LedgeGrabFixtureMatrix
                     [
                         "ledge_grab = both",
                         "ledge_grab_left_size_x = 2",
-                        "ledge_grab_left_offset_x = 1",
-                        "ledge_grab_left_anchor_y = 7.5",
-                        "ledge_grab_right_size_y = 4",
-                        "ledge_grab_right_offset_y = -2",
-                        "ledge_grab_right_anchor_x = -6.25",
+                        "ledge_grab_left_offset_x = -0.25",
+                        "ledge_grab_left_anchor_y = -1",
+                        "ledge_grab_right_size_y = 1.2",
+                        "ledge_grab_right_offset_y = -0.6",
+                        "ledge_grab_right_anchor_x = -3.25",
                     ],
                     sides:
                     [
-                        Left(2f, 1f, 1f, -0.5f, 1.3125f, 7.5f),
-                        Right(1f, 4f, 0f, -2f, -6.25f, -8.375f),
+                        Left(2f, 1f, -0.25f, -0.5f, 0.0625f, -1f),
+                        Right(1f, 1.2f, 0f, -0.6f, -3.25f, -2.5125f),
                     ])),
 
             ["positive-anchor-x-only"] = Positive(
