@@ -43,6 +43,12 @@
 
 玩家随后亲报：“**全部行为按你所述的预期，全部预期坐标准确。**”这是紧接上述四项列表之后的直接实机确认，无本轮新截图；它确认了原平台正常、修正版左右检测框约 1×1.2／2×1 的最终布局、两侧各自声明几何与混合显式/自动锚点的挂点及上攀位置，以及两侧独立、正常抓取/悬挂/上攀并站回顶面，没有旧轮停在虚空的表现。记录的是玩家确认的行为与读数，不额外声称为独立像素测量或逐动作连续录屏。据此 **P05 修正版记为玩家报告通过；P05 首轮失败继续保留为历史，其他项目未被此报告覆盖。**
 
+**P01 未配置对照实机记录（2026-12-28，玩家报告通过）。** 用户在当次启动前列出 P01 目标与预期并文字回复“批准启动 P01”；启动前已确认无运行中的游戏进程，并把 profile 中上一轮 P05 通过夹具备份为 `.tmp\real-profile-228\D08Z01S01.p05-passed-5261.json`（578 字节，SHA-256 `5261906C6DEEEF9397A45AADB86B694786321A8F8B8A5C1A1157DD7E0D9F125B`）。随后部署 `positive-unconfigured-control` 夹具到 profile 的 `Modding\levels\Level Framework Extended\D08Z01S01.json`；部署时与玩家退出后复核均为 325 字节、SHA-256 `3E7A4167CBF9B94A32299F1CAB39590F28238756C524F6E699007BC1129F8D7D`。Real-profile session `461f1a7571024e1bb398789bb3b8dcc5`，PID `31904`，启动于 `2026-12-28T14:29:20.883094+08:00`，helper 记录 `mod_loaded` / `ready`；实际部署插件 SHA-256 `d9bdda354f0955304629c921a13b7ca1dbe7366425ab3e87ee2439cb102402ef`（216064 字节），数据依赖 SHA-256 `79f362ea4dd2402c99f06401cf80c800985e90e5eba46f22bb709f27ae7c2761`（65536 字节）未改。
+
+玩家在同一 session 退出后亲报：“**全部测试项无误。继续**”。该报告覆盖启动前列出的 P01 预期：原 `platform-solid-brotherhood-1` 平台按原版与原 `x_boundary=outer` 属性出现、可站立/使用且原属性未被剥离；左右外缘均未出现抓边、悬挂或上攀；玩家未报告新的可见异常。本轮没有截图或连续录屏，记录的是玩家本人直接操作与观察结论；启动日志只核对版本、夹具、session 和运行范围，不替代玩法证据。
+
+用户退出后确认游戏进程已结束，helper `snapshot` 状态 `complete`、进程状态 `exited`，捕获于 `2026-12-28T14:42:22+08:00`。完整日志 BepInEx `113304` 字节、SHA-256 `5BD75570AE67D2866CD35FCBB448CE2589DBBCD2D99FD15FDBF2441D7769F0E9`；Unity `131335` 字节、SHA-256 `8A4B51244BD358E13D20A56A2155BF04E51D4529AE1687F65AE885588CB73F63`。日志中 `D08Z01S01` 加载并激活；未见 `MethodAccessException`、`Scene.get_handle`、donor invalid handle、`lg-unconfigured-control` 抓边计划/拒绝或 Level Framework Extended 安装异常。Level Framework Extended 自身既有错误仍是无关的 `Editor Mode\D03Z01S02.json` malformed JSON。完整快照还保留来自其他测试 mod 的 Custom Backgrounds 启动 logo 负向探测错误：`InvalidAnimationImportInfo`（`probe-animated-invalid-duration`：`SecondsPerFrame must be positive and finite`）与 `UnstableNativeStructure`（`probe-fit-screen`：原生 Landing 缺少唯一 MainMenu/PressAKey/TextPress/Version/Copyright 对象，无法安全定制）；这些行属于 `Blasphemous.CustomBackgrounds.TestMod` / Custom Backgrounds，不是 LFE 抓边行为证据，日志未删改。据此 **P01 未配置对照记为玩家报告通过；该通过不覆盖 P02 或其他未执行项，“继续”也不是下一次启动批准。**
+
 ## 运行前提
 
 - 夹具只属于测试项目：[夹具根目录](../../test/ledge-grab-fixtures/)。每个场景夹具是一个完整的候选 LevelEdit 文档，内部含合法的 `additions`、`modifications`、`deletions` 结构；需要观察的目标在 `additions`。自动测试已证明发布、`publish` 与 zip 包装不包含这些夹具，且仓库没有为测试启用永久部署 opt-in。人工执行时只把双方确认过的测试夹具交给获批的测试 profile，不把夹具或测试输出复制进发布包，不修改任何真实 profile。
@@ -67,7 +73,7 @@
 
 ## 运行项目
 
-以下 22 项的初始状态均为**未执行**。目前 P03、修正后的 P04 与修正后的 P05 已取得玩家的实机通过报告，共 **3/22 项通过**；P04、P05 的各自首轮失败保留为历史，不计入通过。其余 **19 项仍为未执行/待确认**：P01、P02、P06–P13 共 10 项正例/对照，R01–R08 共 8 项拒绝，以及 E01 探索性观察 1 项（探索项不设保证性通过门槛，不能计入保证性实机通过）。这些项目的目标、起始、动作和预期须先由用户确认场景与可达性、实际操作与阈值；未取得新的当次启动批准前不启动游戏。
+以下 22 项的初始状态均为**未执行**。目前 P01、P03、修正后的 P04 与修正后的 P05 已取得玩家的实机通过报告，共 **4/22 项通过**；P04、P05 的各自首轮失败保留为历史，不计入通过。其余 **18 项仍为未执行/待确认**：P02、P06–P13 共 9 项正例/对照，R01–R08 共 8 项拒绝，以及 E01 探索性观察 1 项（探索项不设保证性通过门槛，不能计入保证性实机通过）。这些项目的目标、起始、动作和预期须先由用户确认场景与可达性、实际操作与阈值；未取得新的当次启动批准前不启动游戏。P01 的当次玩家通过与日志快照见开头记录；“继续”只授权完成该轮证据归档，不构成 P02 或后续项目的启动批准。
 
 ### 1. P01 未配置的支持平台对照（`positive-unconfigured-control`）
 
