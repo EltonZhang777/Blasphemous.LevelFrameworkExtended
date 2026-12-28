@@ -49,6 +49,12 @@
 
 用户退出后确认游戏进程已结束，helper `snapshot` 状态 `complete`、进程状态 `exited`，捕获于 `2026-12-28T14:42:22+08:00`。完整日志 BepInEx `113304` 字节、SHA-256 `5BD75570AE67D2866CD35FCBB448CE2589DBBCD2D99FD15FDBF2441D7769F0E9`；Unity `131335` 字节、SHA-256 `8A4B51244BD358E13D20A56A2155BF04E51D4529AE1687F65AE885588CB73F63`。日志中 `D08Z01S01` 加载并激活；未见 `MethodAccessException`、`Scene.get_handle`、donor invalid handle、`lg-unconfigured-control` 抓边计划/拒绝或 Level Framework Extended 安装异常。Level Framework Extended 自身既有错误仍是无关的 `Editor Mode\D03Z01S02.json` malformed JSON。完整快照还保留来自其他测试 mod 的 Custom Backgrounds 启动 logo 负向探测错误：`InvalidAnimationImportInfo`（`probe-animated-invalid-duration`：`SecondsPerFrame must be positive and finite`）与 `UnstableNativeStructure`（`probe-fit-screen`：原生 Landing 缺少唯一 MainMenu/PressAKey/TextPress/Version/Copyright 对象，无法安全定制）；这些行属于 `Blasphemous.CustomBackgrounds.TestMod` / Custom Backgrounds，不是 LFE 抓边行为证据，日志未删改。据此 **P01 未配置对照记为玩家报告通过；该通过不覆盖 P02 或其他未执行项，“继续”也不是下一次启动批准。**
 
+**P02 不受支持类型对照实机记录（2026-12-28，玩家报告通过；实际观察轮为玩家手动重启）。** 用户在当次启动前列出 P02 目标与预期并文字回复“批准启动 P02”。启动前确认无运行中的游戏进程，profile 中上一轮 P01 通过夹具备份为 `.tmp\real-profile-228\D08Z01S01.p01-passed-3e7a.json`（325 字节，SHA-256 `3E7A4167CBF9B94A32299F1CAB39590F28238756C524F6E699007BC1129F8D7D`）；随后部署 `positive-out-of-support` 夹具到 profile 的 `Modding\levels\Level Framework Extended\D08Z01S01.json`，部署时为 252 字节、SHA-256 `407E2FA8B8DD95C7FC2E4B4C20A23902F72C2F6CEE9B263CDDED634E6F7D34FE`。helper 首次部署/启动 Real-profile session `d13f503762f24e6fba486dbb76c931be`，PID `32468`，进程启动于 `2026-12-28T15:51:59+08:00`；helper 记录 deployment `deployed`、launch `launched`、`mod_loaded` / `ready`，部署插件 SHA-256 `D5337FCFCB10C1315242D2D2E4CA25B6BDC639A099AD94443D452A005F4FD7DA`（216064 字节），数据依赖 SHA-256 `79F362EA4DD2402C99F06401CF80C800985E90E5EBA46F22BB709F27AE7C2761`（65536 字节）未改。helper 启动器随后以 exit 0 结束，游戏进程分离；之后只读复核发现 PID `32468` 已退出，按进程名统计 Blasphemous 数量为 0。
+
+玩家随后亲报：“我自己重开了测试进程。platform-droppable-peaks全部行为与改动前的基线一致正常。继续任务”；在 session 关联追问中又明确“刚才是手动直接启动测试profile 的exe的”。因此 P02 的实际玩法观察来自玩家手动直接重启同一测试 profile exe 后的进程，不是 helper `d13f503762f24e6fba486dbb76c931be` 的 PID `32468`。手动重启观察轮没有新的 helper session ID、helper 启动元数据或 helper 日志快照，存档槽/起点也无 helper 记录；`d13f...` 的 manifest 与首次启动输出只证明 helper 部署和启动 ready，且 PID `32468` 在玩家手动重开前已退出。为避免把手动重启后可能覆盖或追加的日志错配到首次 helper 轮次，未对 `d13f...` 执行 snapshot。玩家手动进程退出后只读复核：无 Blasphemous 进程，profile 活动夹具仍为 252 字节、SHA-256 `407E2FA8B8DD95C7FC2E4B4C20A23902F72C2F6CEE9B263CDDED634E6F7D34FE`，`d13f...` manifest 存在，工作树 HEAD `81db1b89eaae09948421ada5bb2ad9f7d7a33093` 干净。
+
+在启动前列出的 P02 预期语境下，玩家报告覆盖：`platform-droppable-peaks` 保持原版单向平台外观与站立、下落/下穿等基线功能，左右两侧没有新增吸附、悬挂或上攀，也没有报告新异常。该夹具没有追加 ledge-grab 键，仍是“未向不受支持对象写选择器”的对照，不是 R 系列“请求抓边后被拒绝”测试；离线 `OutOfSupport` / 原 `NoModifier` 路径意图不变。本轮无截图、连续录屏或观察轮 helper 日志，玩法结论以玩家本人直接观察为准；首次 helper 启动日志不替代手动观察轮日志，也不把日志无错误当作玩法通过。据此 **P02 不受支持类型对照记为玩家报告通过；#228/#220 仍保持 OPEN，“继续”只授权归档本轮证据，不构成 P06 或后续项目的启动批准。**
+
 ## 运行前提
 
 - 夹具只属于测试项目：[夹具根目录](../../test/ledge-grab-fixtures/)。每个场景夹具是一个完整的候选 LevelEdit 文档，内部含合法的 `additions`、`modifications`、`deletions` 结构；需要观察的目标在 `additions`。自动测试已证明发布、`publish` 与 zip 包装不包含这些夹具，且仓库没有为测试启用永久部署 opt-in。人工执行时只把双方确认过的测试夹具交给获批的测试 profile，不把夹具或测试输出复制进发布包，不修改任何真实 profile。
@@ -73,7 +79,7 @@
 
 ## 运行项目
 
-以下 22 项的初始状态均为**未执行**。目前 P01、P03、修正后的 P04 与修正后的 P05 已取得玩家的实机通过报告，共 **4/22 项通过**；P04、P05 的各自首轮失败保留为历史，不计入通过。其余 **18 项仍为未执行/待确认**：P02、P06–P13 共 9 项正例/对照，R01–R08 共 8 项拒绝，以及 E01 探索性观察 1 项（探索项不设保证性通过门槛，不能计入保证性实机通过）。这些项目的目标、起始、动作和预期须先由用户确认场景与可达性、实际操作与阈值；未取得新的当次启动批准前不启动游戏。P01 的当次玩家通过与日志快照见开头记录；“继续”只授权完成该轮证据归档，不构成 P02 或后续项目的启动批准。
+以下 22 项的初始状态均为**未执行**。目前 P01、P02、P03、修正后的 P04 与修正后的 P05 已取得玩家的实机通过报告，共 **5/22 项通过**；P04、P05 的各自首轮失败保留为历史，不计入通过。其余 **17 项仍为未执行/待确认**：P06–P13 共 8 项正例/对照，R01–R08 共 8 项拒绝，以及 E01 探索性观察 1 项（探索项不设保证性通过门槛，不能计入保证性实机通过）。这些项目的目标、起始、动作和预期须先由用户确认场景与可达性、实际操作与阈值；未取得新的当次启动批准前不启动游戏。P01 的当次玩家通过与日志快照、P02 的玩家手动重启观察及无 helper 快照边界见开头记录；“继续”只授权完成 P02 证据归档，不构成 P06 或后续项目的启动批准。
 
 ### 1. P01 未配置的支持平台对照（`positive-unconfigured-control`）
 
