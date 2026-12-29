@@ -10,10 +10,10 @@
       },
       "properties": [
         "ledge_grab = both",
-        "ledge_grab_left_offset_x = 0.5",
-        "ledge_grab_left_offset_y = 1.25",
-        "ledge_grab_right_offset_x = -1",
-        "ledge_grab_right_offset_y = 0.25"
+        "ledge_grab_left_offset_x = -0.09375",
+        "ledge_grab_left_offset_y = -0.25",
+        "ledge_grab_right_offset_x = 0.09375",
+        "ledge_grab_right_offset_y = -0.375"
       ]
     }
   ],

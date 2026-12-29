@@ -366,15 +366,15 @@ internal static class LedgeGrabFixtureMatrix
                     "platform-solid-santos", "lg-offset-only",
                     [
                         "ledge_grab = both",
-                        "ledge_grab_left_offset_x = 0.5",
-                        "ledge_grab_left_offset_y = 1.25",
-                        "ledge_grab_right_offset_x = -1",
-                        "ledge_grab_right_offset_y = 0.25",
+                        "ledge_grab_left_offset_x = -0.09375",
+                        "ledge_grab_left_offset_y = -0.25",
+                        "ledge_grab_right_offset_x = 0.09375",
+                        "ledge_grab_right_offset_y = -0.375",
                     ],
                     sides:
                     [
-                        Left(1f, 1f, 0.5f, 1.25f, 0.65625f, -0.34375f),
-                        Right(1f, 1f, -1f, 0.25f, -1.15625f, -1.34375f),
+                        Left(1f, 1f, -0.09375f, -0.25f, 0.0625f, -1.84375f),
+                        Right(1f, 1f, 0.09375f, -0.375f, -0.0625f, -1.96875f),
                     ])),
 
             ["positive-combined-geometry"] = Positive(
