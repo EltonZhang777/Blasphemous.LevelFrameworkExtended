@@ -382,19 +382,19 @@ internal static class LedgeGrabFixtureMatrix
                     "platform-solid-brotherhood-1", "lg-combined-geometry",
                     [
                         "ledge_grab = both",
-                        "ledge_grab_left_size_x = 2",
-                        "ledge_grab_left_size_y = 4",
-                        "ledge_grab_left_offset_x = 1",
-                        "ledge_grab_left_offset_y = -2",
-                        "ledge_grab_right_size_x = 4",
-                        "ledge_grab_right_size_y = 2",
-                        "ledge_grab_right_offset_x = -3",
-                        "ledge_grab_right_offset_y = 1.5",
+                        "ledge_grab_left_size_x = 1.5",
+                        "ledge_grab_left_size_y = 1.25",
+                        "ledge_grab_left_offset_x = 0.125",
+                        "ledge_grab_left_offset_y = -0.375",
+                        "ledge_grab_right_size_x = 1.25",
+                        "ledge_grab_right_size_y = 1.125",
+                        "ledge_grab_right_offset_x = -0.125",
+                        "ledge_grab_right_offset_y = -0.4375",
                     ],
                     sides:
                     [
-                        Left(2f, 4f, 1f, -2f, 1.3125f, -8.375f),
-                        Right(4f, 2f, -3f, 1.5f, -3.625f, -1.6875f),
+                        Left(1.5f, 1.25f, 0.125f, -0.375f, 0.359375f, -2.3671875f),
+                        Right(1.25f, 1.125f, -0.125f, -0.4375f, -0.3203125f, -2.23046875f),
                     ])),
 
             ["positive-unrelated-malformed-row"] = Positive(
