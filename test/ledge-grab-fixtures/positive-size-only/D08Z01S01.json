@@ -10,10 +10,10 @@
       },
       "properties": [
         "ledge_grab = both",
-        "ledge_grab_left_size_x = 4",
-        "ledge_grab_left_size_y = 2",
-        "ledge_grab_right_size_x = 2",
-        "ledge_grab_right_size_y = 3"
+        "ledge_grab_left_size_x = 1.5",
+        "ledge_grab_left_size_y = 1.125",
+        "ledge_grab_right_size_x = 1.125",
+        "ledge_grab_right_size_y = 1.25"
       ]
     }
   ],

@@ -350,15 +350,15 @@ internal static class LedgeGrabFixtureMatrix
                     "platform-solid-brotherhood-1", "lg-size-only",
                     [
                         "ledge_grab = both",
-                        "ledge_grab_left_size_x = 4",
-                        "ledge_grab_left_size_y = 2",
-                        "ledge_grab_right_size_x = 2",
-                        "ledge_grab_right_size_y = 3",
+                        "ledge_grab_left_size_x = 1.5",
+                        "ledge_grab_left_size_y = 1.125",
+                        "ledge_grab_right_size_x = 1.125",
+                        "ledge_grab_right_size_y = 1.25",
                     ],
                     sides:
                     [
-                        Left(4f, 2f, 0f, -0.5f, 0.625f, -3.6875f),
-                        Right(2f, 3f, 0f, -0.5f, -0.3125f, -5.28125f),
+                        Left(1.5f, 1.125f, 0f, -0.5f, 0.234375f, -2.29296875f),
+                        Right(1.125f, 1.25f, 0f, -0.5f, -0.17578125f, -2.4921875f),
                     ])),
 
             ["positive-offset-only"] = Positive(
