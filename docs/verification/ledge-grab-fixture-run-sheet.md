@@ -123,6 +123,18 @@ helper `run` 以 Debug 重建、部署并启动 Real-profile session `f66f8ef4ad
 
 据此 **P12 原夹具的无关畸形行仍被原级别报告、未被当作抓边拒绝，左侧默认几何实际可抓取/稳定悬挂/上攀站稳，右侧不抓边并按正常下落，玩家报告全部测试项符合预期且无可见异常；该证据记为玩家实机通过，原生脚步尘六次 NRE 作为未解决归因但非 P12 独有的运行环境噪音单独披露**。经玩家确认累计 **12/22 项通过**，尚余 P13 1 项正例、R01–R08 共 8 项拒绝、E01 1 项探索，共 10 项；“继续任务”只授权归档本轮证据及准备后续项目，不构成 P13 或任何后续项目的启动批准。**#228 与 #220 保持 OPEN。**
 
+**P13 格式正确的未知键只保留原警告的 Real-profile 实机记录（2026-12-31，玩家报告通过）。** 启动前按当次列出的夹具、观察范围、默认候选几何与日志判定条件取得玩家文字批准“批准启动 P13”；该批准仅用于 P13。此前离线复核无需修改生产代码或夹具：`positive-unknown-key-warning` 夹具为 355 字节、SHA-256 `355CADCBEC0FAE9F48C418161B04E9C2747A29D0EABA18E4CC2A23C6866B70D2`，目标为 `platform-solid-brotherhood-1`、id `lg-unknown-key-warning`、候选位置 `(-100,13,0)`，`properties` 只有 `ledge_grab = left` 与格式正确却非已知调优键的 `ledge_grab_typo = 2`。构建来源为本地提交 `fb550922e2e7bf273c133b91d2f4e9e4c7a3fba8`（启动时工作树干净，普通推送后远端与本地一致；P13 只归档/验证，不改代码或夹具）。启动前确认按名统计无运行中的游戏进程；只读检查发现 profile 活动夹具当时已恢复为原始基线 226 字节、SHA-256 `E62E0885F7ABB7F6DDB385750DC0ED2716B5408555D127CB8D2BB20938D8EA3F`，与 `.tmp\real-profile-228\D08Z01S01.original.json` 相同，并非上一轮 P12 文件；P12 通过夹具的独立备份 `.tmp\real-profile-228\D08Z01S01.p12-passed-4f67.json` 仍为 363 字节、SHA-256 `4F67138AC9FF2E85A8F94002F9C4690FE2508CBC729BEE7B46A637B38E8DE522` 且校验一致。随后把仓库 P13 夹具部署到 profile 的 `Modding\levels\Level Framework Extended\D08Z01S01.json`；部署时、helper 重建部署后及玩家退出后复核均为 355 字节、SHA-256 `355CADCBEC0FAE9F48C418161B04E9C2747A29D0EABA18E4CC2A23C6866B70D2`，与仓库夹具一致。
+
+helper `run` 以 Debug 重建、部署并启动 Real-profile session `555f1d2931e04296bce24c5dd5e3415e`，PID `29820`；系统进程对象记录启动于 `2026-12-31 20:37:25.589 +08:00`，helper 清单记录进程启动于 `2026-12-31T20:37:26.174664+08:00`（原始 UTC `12:37:26.174664+00:00`）。helper 记录 deployment `deployed`、launch `launched`、启动证据 `mod_loaded=True` / `ready=True` / 未超时，记录时间为 `2026-12-31T20:37:38.403107+08:00`（仅启动证据）。实际部署的本次新构建插件 `Modding\plugins\LevelFrameworkExtended.dll` 为 216064 字节、SHA-256 `099FE7CEA4BFD8B11B40B77E1EF0A437120E6E7851FA60395F4BF91C5C69CAE4`，与本次 `publish` 产物、部署清单及退出后的实际文件一致；数据依赖 `Modding\data\Blasphemous.NewbieEltonLibs.dll` 为 65536 字节、SHA-256 `79F362EA4DD2402C99F06401CF80C800985E90E5EBA46F22BB709F27AE7C2761`，亦与本次 `publish` 产物、manifest 及退出后的实际文件一致。启动后只读核对时 PID `29820` 存在、响应正常、窗口标题 `Blasphemous`；未代替玩家输入或观察。
+
+启动前已列明本轮实际项目与候选：原平台 S 正常；`left`／原生 `Left`／物理右端按默认 `size=(1,1)`、`offset=(0,-0.5)` 和相对侧根的自动锚点 `(+0.15625,-2.09375)` 生效，候选世界挂点约 `(-98.84375,11.16875)`，应可实际抓取、稳定悬挂并上攀回顶站稳；`right`／原生 `Right`／物理左端不启用，应不抓取、不悬挂并按正常下落；未知键由原平台绑定器只警告并忽略，不改变默认几何，也不整体拒绝该实例。玩家随后亲报：“**全部按预期。查看log并继续任务**”。该报告紧接上述观察范围，按玩家直接报告记为 P13 通过：原平台基础表现正常，左侧实际正常抓边、悬挂和上攀站稳，右侧不触发且正常下落，未知键警告没有阻断左侧或改变观察到的默认行为，无早抓、悬停、嵌入、错侧或其他可见异常报告。本轮未附新截图或连续录屏，记录的是玩家本人直接操作与观察；候选坐标与实际可见行为相符来自“全部按预期”的肯定报告，不扩写为独立像素、逐帧或精确坐标测量，也不将离线矩阵或警告本身当作玩法证据。
+
+玩家退出后按名统计 Blasphemous 进程为 0；helper `snapshot` 返回状态 `complete`、进程状态 `exited`、`process_running=false`，捕获于 `2026-12-31T20:41:36.707080+08:00`（原始 UTC `12:41:36.707080+00:00`），`stop_decision=not_requested`，未请求或执行停止游戏。完整快照 BepInEx `397079` 字节（1477 行），SHA-256 `D539DFB4A545B7E2F08C5D727CA42B6B0A57C0D787445AD3135B3C292D8C29FE`；Unity `482188` 字节（4299 行），SHA-256 `43FCCE5F1F563B53BE6B42C74CCA011590BB5808AC517A5ADF6799411DB2B326`。日志核对版本与范围：BepInEx 第 29 行加载 `Level Framework Extended 0.2.0`、第 53 行注册插件，第 1363 行 `Applying level modifications for D08Z01S01`、第 1364 行目标警告、第 1379 行 `Loaded level D08Z01S01`，其后有玩家输入与游戏运行记录，第 1476 行保存全局数据、第 1477 行 `All mods disposed!`；Unity 第 44 行加载插件、第 76 行注册，第 4118 行应用修改、第 4119 行目标警告、第 4171 行完成加载，第 4299 行 `All mods disposed!`，有正常退出清理记录。
+
+**P13 目标诊断与日志边界。** BepInEx 第 1364 行／Unity 第 4119 行各出现目标事件一次，原文均为 `[Warning:Level Framework Extended] lg-unknown-key-warning: Unknown property 'ledge_grab_typo'; it was ignored.`，紧接 `Applying level modifications for D08Z01S01`、在完成加载之前；这是原平台属性绑定器对格式正确未知键的预期 `UnknownKey` 警告，不是抓边拒绝或安装失败。两份日志中均未见该 id 的抓边拒绝/安装异常，也没有抓取成功、悬挂或上攀计数；原平台对未知键的保留与绑定由离线矩阵检查，运行时日志只佐证用户报告的警告确实出现且未伴随本项拒绝，不能代替玩法观察。全快照带 `[Error` 的记录每份原始日志只有既存的无关两类：Level Framework Extended 启动时读取损坏的 `Editor Mode\D03Z01S02.json`（`JsonReaderException: Unexpected end of content while loading JObject. Path 'additions', line 1, position 16.`，BepInEx 第 75 行／Unity 第 147 行，早于受控场景加载）；Custom Backgrounds 的启动 logo 负向探针 `probe-animated-invalid-duration`（`InvalidAnimationImportInfo`，`SecondsPerFrame must be positive and finite`，BepInEx 第 106 行／Unity 第 178 行）。其它 Editor Mode、Debug、Newbie 输入、Stats 等输出属于既有环境噪音，未删改，不归为本项抓边问题；全快照未见本项抓边拒绝/安装错误，也未见 P12 曾披露的原生 `StepDustSpawner.GetStepDust` 空引用，及 `MethodAccessException`、`Scene.get_handle`、donor invalid handle 或其它未归类异常。
+
+据此 **P13 的格式正确未知键仍以原级别报告一条可预期的原平台 `UnknownKey` 警告并被忽略，无抓边拒绝 Error；左侧按默认几何实际可抓取、稳定悬挂、上攀站稳，右侧不抓且正常下落，玩家报告全部按预期且无可见异常；该证据记为玩家实机通过**。经玩家确认累计 **13/22 项通过**，P01–P13 正例/对照均已有玩家通过报告；尚余 R01–R08 共 8 项拒绝与 E01 1 项探索性观察，共 9 项。“查看log并继续任务”只授权归档本轮证据及准备后续项目，不构成 R01 或任何后续项目的启动批准。**#228 与 #220 保持 OPEN。**
+
 ## 运行前提
 
 - 夹具只属于测试项目：[夹具根目录](../../test/ledge-grab-fixtures/)。每个场景夹具是一个完整的候选 LevelEdit 文档，内部含合法的 `additions`、`modifications`、`deletions` 结构；需要观察的目标在 `additions`。自动测试已证明发布、`publish` 与 zip 包装不包含这些夹具，且仓库没有为测试启用永久部署 opt-in。人工执行时只把双方确认过的测试夹具交给获批的测试 profile，不把夹具或测试输出复制进发布包，不修改任何真实 profile。
@@ -147,7 +159,7 @@ helper `run` 以 Debug 重建、部署并启动 Real-profile session `f66f8ef4ad
 
 ## 运行项目
 
-以下 22 项的初始状态均为**未执行**。目前 P01、P02、P03、修正后的 P04、修正后的 P05、修正后的 P06、修正后的 P07、修正后的 P08、修正后的 P09、修正后的 P10、修正后的 P11 与 P12 已取得玩家的实机通过报告，共 **12/22 项通过**；P04、P05 的各自首轮失败保留为历史，P06–P11 未启动的旧提案只作离线修正历史，均不计入通过。其余 **10 项仍为未执行/待确认**：P13 1 项正例/对照，R01–R08 共 8 项拒绝，以及 E01 探索性观察 1 项（探索项不设保证性通过门槛，不能计入保证性实机通过）。这些项目的目标、起始、动作和预期须先由用户确认场景与可达性、实际操作与阈值；未取得新的当次启动批准前不启动游戏。P01、P04–P12 的当次玩家通过与日志快照、P11 单帧静态几何核对、P02 的玩家手动重启观察及无 helper 快照边界见开头记录；“继续”只授权完成本轮证据归档及后续准备，不构成后续项目的启动批准。
+以下 22 项的初始状态均为**未执行**。目前 P01、P02、P03、修正后的 P04、修正后的 P05、修正后的 P06、修正后的 P07、修正后的 P08、修正后的 P09、修正后的 P10、修正后的 P11、P12 与 P13 已取得玩家的实机通过报告，共 **13/22 项通过**；P04、P05 的各自首轮失败保留为历史，P06–P11 未启动的旧提案及离线修正记录只作历史，均不计入通过。其余 **9 项仍为未执行/待确认**：R01–R08 共 8 项拒绝，以及 E01 探索性观察 1 项（探索项不设保证性通过门槛，不能计入保证性实机通过）。这些项目的目标、起始、动作和预期须先由用户确认场景与可达性、实际操作与阈值；未取得新的当次启动批准前不启动游戏。P01、P04–P13 的当次玩家通过与日志快照、P11 单帧静态几何核对、P02 的玩家手动重启观察及无 helper 快照边界见开头记录；“继续”只授权完成本轮证据归档及后续准备，不构成后续项目的启动批准。
 
 ### 1. P01 未配置的支持平台对照（`positive-unconfigured-control`）
 
@@ -277,6 +289,8 @@ helper `run` 以 Debug 重建、部署并启动 Real-profile session `f66f8ef4ad
 - 动作（待确认）：先 S；做 A-left、挂上后 C-left；回稳做 A-right。不要为了“消掉警告”改写 typo 或增加真实调优键。
 - 预期可见结果（待实机核实）：离线为 `Planned` 左默认几何，未知拼写按原平台绑定规则只警告并忽略，不改变几何也不拒绝整实例。启动应看到该 id 一条原 `UnknownKey` 警告，正文 `Unknown property 'ledge_grab_typo'; it was ignored.`；没有抓边拒绝 Error。玩家可见左侧仍按默认几何抓边/悬挂，右侧不抓；记录实际挂点/顶部只是默认候选观察，不把警告视为安装失败。
 - 回传证据：该 id 全部日志原文（离线预期恰好一条 Warning、无 Error）；左右 A 及左 C 的录屏/截图与 S；若运行安装失败产生 Error，与这条无关警告分开回报。
+
+- **运行状态（2026-12-31）：玩家报告全部按预期，见开头 P13 实机记录。** 目标 `UnknownKey` 警告各原始日志一条，无本项抓边拒绝 Error；玩法由玩家直接确认，本轮无新截图或连续录屏。
 
 ### 14. R01 空值拒绝（`reject-empty-values`）
 
