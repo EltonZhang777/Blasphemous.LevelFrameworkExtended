@@ -432,6 +432,122 @@ public class ChimeRingerPolicyTests
         Assert.Equal(new[] { "call-audio" }, port.BellEvents);
     }
 
+    [Fact]
+    public void MissingManagerIsEstablishedAsPrivateFallbackAndRevalidatedBeforeGuardInstallation()
+    {
+        RecordingChimePort port = new();
+        port.Startup.HasLiveManager = false;
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.Activate, plan.Decision);
+        Assert.Equal(
+            new[] { "establish-startup-manager", "install", "verify", "activate" },
+            port.Events);
+        Assert.Equal(1, port.EstablishmentAttempts);
+        Assert.Equal(2, port.StartupObservationCount);
+        Assert.True(port.Linkage.ManagerPresent);
+        Assert.True(port.Linkage.ManagerEnabled);
+        Assert.False(port.Linkage.ManagerActiveInHierarchy);
+        Assert.True(port.Linkage.ManagerIsOwnerPrivateFallback);
+        Assert.Empty(port.Diagnostics);
+        Assert.NotNull(port.ActiveGuard);
+
+        Ring(port);
+
+        Assert.Equal(1, port.DispatchCount);
+        Assert.Equal(new[] { "dispatch:SHOCK:instance-1", "call-audio" }, port.BellEvents);
+        Assert.Empty(port.Diagnostics);
+    }
+
+    [Fact]
+    public void UnavailableManagerPreparationIsTerminalAndInstallsNoGuard()
+    {
+        RecordingChimePort port = new() { EstablishReturns = false };
+        port.Startup.HasLiveManager = false;
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(
+            new[] { "establish-startup-manager", "deactivate", "destroy", "error" },
+            port.Events);
+        Assert.Equal(1, port.EstablishmentAttempts);
+        Assert.Equal(1, port.StartupObservationCount);
+        Assert.Empty(port.RegisteredGuards);
+        Assert.Equal(ChimeDiagnosticCategory.MissingManager, Assert.Single(port.Diagnostics).Category);
+        Assert.Equal(0, port.DispatchCount);
+    }
+
+    [Fact]
+    public void ThrowingManagerPreparationIsContainedAsPlacementProbeFailure()
+    {
+        RecordingChimePort port = new() { EstablishmentThrows = true };
+        port.Startup.HasLiveManager = false;
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(
+            new[] { "establish-startup-manager", "deactivate", "destroy", "error" },
+            port.Events);
+        Assert.Empty(port.RegisteredGuards);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticMode.TerminalSkip, error.Mode);
+        Assert.Equal(ChimeDiagnosticCategory.PlacementProbeFailed, error.Category);
+    }
+
+    [Fact]
+    public void PreparationClaimStillRequiresManagerInFreshStartupObservation()
+    {
+        RecordingChimePort port = new() { EstablishmentCompletesStartup = false };
+        port.Startup.HasLiveManager = false;
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(
+            new[] { "establish-startup-manager", "deactivate", "destroy", "error" },
+            port.Events);
+        Assert.Equal(2, port.StartupObservationCount);
+        Assert.Empty(port.RegisteredGuards);
+        Assert.Equal(ChimeDiagnosticCategory.MissingManager, Assert.Single(port.Diagnostics).Category);
+    }
+
+    [Fact]
+    public void ThrowingReobservationAfterPreparationBecomesPlacementProbeFailure()
+    {
+        RecordingChimePort port = new() { ThrowsOnReobservedStartup = true };
+        port.Startup.HasLiveManager = false;
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(
+            new[] { "establish-startup-manager", "deactivate", "destroy", "error" },
+            port.Events);
+        Assert.Equal(2, port.StartupObservationCount);
+        Assert.Empty(port.RegisteredGuards);
+        Assert.Equal(ChimeDiagnosticCategory.PlacementProbeFailed, Assert.Single(port.Diagnostics).Category);
+    }
+
+    [Fact]
+    public void PrivateFallbackExceptionCannotExcuseDisabledManager()
+    {
+        RecordingChimePort port = new();
+        port.Linkage.ManagerEnabled = false;
+        port.Linkage.ManagerActiveInHierarchy = false;
+        port.Linkage.ManagerIsOwnerPrivateFallback = true;
+        Activate(port);
+
+        Ring(port);
+
+        Assert.Equal(0, port.DispatchCount);
+        ChimeDiagnostic warning = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticCategory.ProviderDisabled, warning.Category);
+        Assert.Equal(TrapProviderState.Disabled, warning.ProviderState);
+    }
+
     [Theory]
     [InlineData((int)ActivationFault.MissingTriggerer, (int)ChimeDiagnosticCategory.MissingTriggerer)]
     [InlineData((int)ActivationFault.MissingManager, (int)ChimeDiagnosticCategory.MissingManager)]
@@ -446,11 +562,17 @@ public class ChimeRingerPolicyTests
         ChimeDiagnosticCategory expected = (ChimeDiagnosticCategory)expectedValue;
         RecordingChimePort port = new();
         ActivationFaultExtensions.Apply(fault, port.Startup);
+        if (fault == ActivationFault.MissingManager)
+            port.EstablishReturns = false;
 
         EnemyActivationPlan plan = Activate(port);
 
         Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
-        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        Assert.Equal(
+            fault == ActivationFault.MissingManager
+                ? new[] { "establish-startup-manager", "deactivate", "destroy", "error" }
+                : new[] { "deactivate", "destroy", "error" },
+            port.Events);
         Assert.Null(port.ActiveGuard);
         Assert.Equal(0, port.DispatchCount);
         Assert.Empty(port.BellEvents);
@@ -506,7 +628,9 @@ public class ChimeRingerPolicyTests
         EnemyActivationPlan plan = Activate(port);
 
         Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
-        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        Assert.Equal(
+            new[] { "deactivate", "destroy", "error" },
+            port.Events);
         Assert.Empty(port.RegisteredGuards);
         ChimeDiagnostic error = Assert.Single(port.Diagnostics);
         Assert.Equal(ChimeDiagnosticCategory.PlacementProbeFailed, error.Category);
@@ -552,6 +676,7 @@ public class ChimeRingerPolicyTests
     {
         RecordingChimePort port = new();
         port.Startup.HasLiveManager = false;
+        port.EstablishReturns = false;
 
         EnemyActivationPlan plan = Activate(port);
         string[] afterFirst = port.Events.ToArray();
@@ -651,11 +776,14 @@ public class ChimeRingerPolicyTests
     {
         RecordingChimePort port = new() { DeactivateThrows = true };
         port.Startup.HasLiveManager = false;
+        port.EstablishReturns = false;
 
         EnemyActivationPlan plan = Activate(port);
 
         Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
-        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        Assert.Equal(
+            new[] { "establish-startup-manager", "deactivate", "destroy", "error" },
+            port.Events);
         Assert.Empty(port.RegisteredGuards);
         Assert.Equal(1, port.DeactivateCount);
         Assert.Equal(1, port.DestroyCount);
@@ -994,6 +1122,135 @@ public class ChimeRingerPolicyTests
         Assert.Equal(ChimeDiagnosticMode.TerminalSkip, error.Mode);
         Assert.Equal(ChimeDiagnosticCategory.MissingLayer, error.Category);
         Assert.Equal("Base Layer", error.CapabilityDetail);
+    }
+
+    [Fact]
+    public void UninitializedNativeAnimatorDefersShapeToAuthenticAssetInsteadOfReportingMissingLayer()
+    {
+        RecordingChimePort port = new();
+        // The exact shape a never-enabled clone returned in the Real-profile probe: the native
+        // controller is assigned, but Unity has not populated runtime tables yet.
+        port.Animator.AnimatorInitialized = false;
+        port.Animator.ControllerIsNativeRuntimeController = true;
+        port.Animator.Layers = Array.Empty<string?>();
+        port.Animator.Parameters = Array.Empty<ChimeAnimatorParameterObservation?>();
+        port.Animator.States = null;
+        port.Animator.DeathBehaviourTypePresent = false;
+
+        ChimeAnimatorCapabilityAssessment assessment =
+            ChimeRingerPolicy.EvaluateAnimatorCapability(port.Animator);
+
+        Assert.False(assessment.ProbeFailed);
+        Assert.False(assessment.HasRequiredObservableShape);
+        Assert.True(assessment.ShapeAwaitsRuntimeInitialization);
+        Assert.Empty(assessment.Missing);
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.Activate, plan.Decision);
+        Assert.Equal(new[] { "install", "verify", "activate" }, port.Events);
+        Assert.NotNull(port.ActiveGuard);
+        Assert.True(port.ActiveGuard!.IsActive);
+        Assert.Empty(port.Diagnostics);
+
+        Ring(port);
+
+        Assert.Equal(1, port.DispatchCount);
+        Assert.Equal(new[] { "dispatch:SHOCK:instance-1", "call-audio" }, port.BellEvents);
+        Assert.Empty(port.Diagnostics);
+    }
+
+    [Fact]
+    public void InitializedAnimatorStillRejectsAnEmptyOrWrongSerializedShape()
+    {
+        ChimeAnimatorObservation observation = SupportedAnimator();
+        observation.Layers = Array.Empty<string?>();
+        observation.Parameters = Array.Empty<ChimeAnimatorParameterObservation?>();
+        observation.States = null;
+
+        ChimeAnimatorCapabilityAssessment assessment =
+            ChimeRingerPolicy.EvaluateAnimatorCapability(observation);
+
+        Assert.False(assessment.ProbeFailed);
+        Assert.False(assessment.HasRequiredObservableShape);
+        Assert.False(assessment.ShapeAwaitsRuntimeInitialization);
+        Assert.Equal(
+            new[]
+            {
+                ChimeDiagnosticCategory.MissingLayer,
+                ChimeDiagnosticCategory.MissingTrigger,
+                ChimeDiagnosticCategory.MissingTrigger,
+                ChimeDiagnosticCategory.MissingTrigger,
+            },
+            assessment.Missing.Select(missing => missing.Category));
+    }
+
+    [Fact]
+    public void UninitializedControllerOverrideIsNotTrustedAsTheAuthenticNativeController()
+    {
+        RecordingChimePort port = new();
+        port.Animator.AnimatorInitialized = false;
+        port.Animator.ControllerIsNativeRuntimeController = false;
+        port.Animator.Layers = null;
+        port.Animator.Parameters = null;
+        port.Animator.States = null;
+
+        ChimeAnimatorCapabilityAssessment assessment =
+            ChimeRingerPolicy.EvaluateAnimatorCapability(port.Animator);
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.True(assessment.ProbeFailed);
+        Assert.False(assessment.HasRequiredObservableShape);
+        Assert.False(assessment.ShapeAwaitsRuntimeInitialization);
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        Assert.Empty(port.RegisteredGuards);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticSeverity.Error, error.Severity);
+        Assert.Equal(ChimeDiagnosticMode.TerminalSkip, error.Mode);
+        Assert.Equal(ChimeDiagnosticCategory.AnimatorProbeFailed, error.Category);
+    }
+
+    [Fact]
+    public void UninitializedAnimatorCannotDeferAConfirmedMissingInjectorOwner()
+    {
+        RecordingChimePort port = new();
+        port.Animator.AnimatorInitialized = false;
+        port.Animator.ControllerIsNativeRuntimeController = true;
+        port.Animator.InjectorOwnerLinked = false;
+        port.Animator.Layers = Array.Empty<string?>();
+        port.Animator.Parameters = Array.Empty<ChimeAnimatorParameterObservation?>();
+        port.Animator.States = null;
+        port.Animator.DeathBehaviourTypePresent = false;
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        Assert.Empty(port.RegisteredGuards);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticCategory.MissingAnimatorInyectorOwner, error.Category);
+        Assert.Equal("OwnerEntity", error.CapabilityDetail);
+    }
+
+    [Fact]
+    public void UninitializedAnimatorWithoutAControllerStillReportsMissingController()
+    {
+        RecordingChimePort port = new();
+        port.Animator.AnimatorInitialized = false;
+        port.Animator.ControllerPresent = false;
+        port.Animator.ControllerIsNativeRuntimeController = false;
+        port.Animator.Layers = null;
+        port.Animator.Parameters = null;
+        port.Animator.States = null;
+
+        EnemyActivationPlan plan = Activate(port);
+
+        Assert.Equal(EnemyActivationDecision.TerminalSkip, plan.Decision);
+        Assert.Equal(new[] { "deactivate", "destroy", "error" }, port.Events);
+        Assert.Empty(port.RegisteredGuards);
+        ChimeDiagnostic error = Assert.Single(port.Diagnostics);
+        Assert.Equal(ChimeDiagnosticCategory.MissingController, error.Category);
     }
 
     [Theory]
@@ -1665,6 +1922,8 @@ public class ChimeRingerPolicyTests
             InjectorEnabled = true,
             InjectorReachableAfterRootEnabled = true,
             ControllerPresent = true,
+            AnimatorInitialized = true,
+            ControllerIsNativeRuntimeController = true,
             Layers = new string?[] { ChimeRingerAnimationProfile.BaseLayer, "Unused Extra Layer" },
             Parameters = new[]
             {
@@ -1840,7 +2099,9 @@ public class ChimeRingerPolicyTests
             switch (fault)
             {
                 case ActivationFault.MissingTriggerer: startup.HasLiveTriggerer = false; break;
-                case ActivationFault.MissingManager: startup.HasLiveManager = false; break;
+                case ActivationFault.MissingManager:
+                    startup.HasLiveManager = false;
+                    break;
                 case ActivationFault.UnexpectedType: startup.IsOwnedChime = false; break;
                 case ActivationFault.DeadOwner: startup.IsAlive = false; break;
                 case ActivationFault.AlreadyActive: startup.IsInactive = false; break;
@@ -1901,6 +2162,8 @@ public class ChimeRingerPolicyTests
         internal ChimeTrapGuard? ActiveGuard { get; private set; }
         internal int DispatchCount { get; private set; }
         internal int ObservationCount { get; private set; }
+        internal int StartupObservationCount { get; private set; }
+        internal int EstablishmentAttempts { get; private set; }
         internal int AnimatorObservationCount { get; private set; }
         internal int DeactivateCount { get; private set; }
         internal int DestroyCount { get; private set; }
@@ -1911,6 +2174,10 @@ public class ChimeRingerPolicyTests
         internal bool ThrowsWhileObserving { get; set; }
         internal bool ObservationIsNull { get; set; }
         internal bool ThrowsWhilePreparingStartup { get; set; }
+        internal bool ThrowsOnReobservedStartup { get; set; }
+        internal bool EstablishmentThrows { get; set; }
+        internal bool EstablishReturns { get; set; } = true;
+        internal bool EstablishmentCompletesStartup { get; set; } = true;
         internal bool ThrowsWhileProbingAnimator { get; set; }
         internal bool AnimatorObservationIsNull { get; set; }
         internal bool InstallThrows { get; set; }
@@ -1954,9 +2221,31 @@ public class ChimeRingerPolicyTests
 
         public ChimeStartupObservation ObserveStartup()
         {
+            StartupObservationCount++;
             if (ThrowsWhilePreparingStartup)
                 throw new InvalidOperationException("startup probe failed before installation");
+            if (StartupObservationCount > 1 && ThrowsOnReobservedStartup)
+                throw new InvalidOperationException("startup reobservation failed after preparation");
             return Startup;
+        }
+
+        public bool TryEstablishMissingStartupManager()
+        {
+            EstablishmentAttempts++;
+            Events.Add("establish-startup-manager");
+            if (EstablishmentThrows)
+                throw new InvalidOperationException("startup manager preparation failed");
+            if (!EstablishReturns)
+                return false;
+            if (!EstablishmentCompletesStartup)
+                return true;
+
+            Startup.HasLiveManager = true;
+            Linkage.ManagerPresent = true;
+            Linkage.ManagerEnabled = true;
+            Linkage.ManagerActiveInHierarchy = false;
+            Linkage.ManagerIsOwnerPrivateFallback = true;
+            return true;
         }
 
         public ChimeAnimatorObservation? ObserveAnimator()

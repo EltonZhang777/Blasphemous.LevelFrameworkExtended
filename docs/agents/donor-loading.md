@@ -23,8 +23,13 @@ Rules the loader enforces:
   chosen for what it is, not for where it currently sits among its siblings.
 - Names are matched exactly, against direct children of the previous segment; only the first
   segment is matched against the scene's root objects. Duplicate names resolve to the first match.
-- The scene is loaded additively. `DonorLoader` snapshots every loaded scene handle before the
-  load and, when it completes, accepts exactly one valid handle that was not present before.
+- The scene is loaded additively. `DonorLoader` snapshots every loaded scene identity before the
+  load and, when it completes, accepts exactly one valid identity that was not present before. It
+  reads Unity's public `Scene.GetHashCode()`, which returns the numeric scene handle in this
+  runtime; the internal `Scene.handle` property is inaccessible to the mod assembly at runtime and
+  throws `MethodAccessException` if read directly. Loaded runtime scenes can have a signed negative
+  handle (observed for additive donors); zero is the invalid identity. The scan never consults a
+  scene name.
   It resolves and uses only that newly loaded scene; it never looks a donor up by name. An older
   same-name scene, including the level being played, is therefore excluded even though Unity can
   hold several additive instances of one scene. No new handle, an invalid handle, or more than one

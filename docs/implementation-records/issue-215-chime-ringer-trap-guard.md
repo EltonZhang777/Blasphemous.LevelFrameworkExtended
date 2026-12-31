@@ -8,6 +8,14 @@ coordinator review; this worker did not stage, commit, push, or write to GitHub.
 
 ## Status and claim boundary
 
+- **Runtime amendment (later on 2026-12-26):** the real-profile diagnosis and the user's
+  instruction to continue fixing it added a bounded startup-reference preparation. The original
+  decision text below records the first implementation and review accurately, but statements
+  that no manager reference is ever written or that a provider is never created are superseded
+  for this one startup fallback. See
+  [`issue-217-real-profile-chime-runtime.md`](issue-217-real-profile-chime-runtime.md). Bell-time
+  protection and the prohibition on repairing/relinking/replacing an existing live provider are
+  unchanged. The real-profile automated counts and pending manual boundary are recorded there.
 - **Implementation and automated evidence: complete for #215's approved scope; both Standards
   major findings confirmed fixed on re-review, and its one remaining minor diagnostic-wording
   finding is corrected and awaiting final review.** The initial independent review recorded
@@ -66,7 +74,7 @@ the prior T1 research and unresolved runtime limits; it was not re-performed as 
 
 | Source fact | Consequence for #215 |
 | --- | --- |
-| `SRC\Gameplay\GameControllers\Enemies\ChimeRinger\AI\ChimeRingerBehaviour.cs:18–24`: `OnStart` calls `base.OnStart()`, stores the entity, then reads `this.trapTriggerer.trapManager.GetSceneTrapLapse()` at line 22 and `...GetFirstTrapLapse()` at line 23. There is no null/enabled guard. | Without a live triggerer and its live manager, native `OnStart` can fault before any bell exists. A bell prefix cannot make that placement a normal combatant. No catch, provider synthesis, or replacement is authorized. |
+| `SRC\Gameplay\GameControllers\Enemies\ChimeRinger\AI\ChimeRingerBehaviour.cs:18–24`: `OnStart` calls `base.OnStart()`, stores the entity, then reads `this.trapTriggerer.trapManager.GetSceneTrapLapse()` at line 22 and `...GetFirstTrapLapse()` at line 23. There is no null/enabled guard. | Without a live triggerer and its live manager, native `OnStart` can fault before any bell exists. A bell prefix cannot make that placement a normal combatant. No catch is authorized. The original no-provider-synthesis boundary was later amended only for the owner-private startup fallback described in the runtime record above. |
 | `SRC\Tools\Level\Actionables\TriggerTrapManager.cs:19–28`: both getters only return serialized `loopTrapLapse` / `firstTrapLapse`. `OnStart` does not enumerate traps or use a pooled effect. | A live cached manager is the startup prerequisite proven by source. A disabled/inactive/wrong-scene manager, an uninitialized `traps` list, or missing matching facilities does not block these two direct C# property-return calls. The timer can initialize; a later bell is the point at which trap dispatch must be policed. |
 | `SRC\Gameplay\GameControllers\Enemies\ChimeRinger\ChimeRinger.cs:22,45–53`: `Behaviour` is resolved once in `OnAwake` via `GetComponentInChildren<ChimeRingerBehaviour>()`; lines 56–61 are the Chime's own `OnStart`. | Pre-activation preparation runs before native activation/`OnStart`. The guard targets the actual authentic Chime behaviour of this clone, not a global provider. |
 
@@ -176,7 +184,7 @@ lifetimes cannot fail later.
 | `Blasphemous.LevelFrameworkExtended/ObjectModifiers/ChimeRingerPolicyCore.cs:230–265` | Pure `ChimePoolReusePolicy.IsEligibleAfterReusedRootEnabled`: fail-closed hierarchy eligibility for the component path and strict pooled-root ancestors; the queued root's pre-reuse state is excluded. |
 | `Blasphemous.LevelFrameworkExtended/ObjectModifiers/ChimeRingerPolicyCore.cs:272–389` | Per-clone `ChimeTrapGuard`: fresh observations, total dispatch decision, warning dedup/summary, and permanent retirement. |
 | `Blasphemous.LevelFrameworkExtended/ObjectModifiers/ChimeRingerPolicyCore.cs:396–626` | `TypeId = "enemy-brassRinger"`; pure total linkage predicate; `PrepareActivation` decides activation vs terminal, installs/verifies protection, and delegates every terminal outcome to the shared exception-isolated, exactly-once `TerminalPlan` cleanup (lines 565–626). |
-| `Blasphemous.LevelFrameworkExtended/ObjectModifiers/ChimeRingerRuntimeAdapter.cs:22–435` | Thin Unity/Harmony side: `ModLog` formatting, fresh read-only native observations, pool probes including rooted strict-ancestor evaluation, per-clone inert `ChimeTrapGuardLease`, install/verify/rollback, terminal deactivate/destroy commands, and the instance-filtered prefix. It never repairs or dispatches a provider. |
+| `Blasphemous.LevelFrameworkExtended/ObjectModifiers/ChimeRingerRuntimeAdapter.cs` | Thin Unity/Harmony side: `ModLog` formatting, fresh native observations, pool probes including rooted strict-ancestor evaluation, per-clone inert `ChimeTrapGuardLease`, install/verify/rollback, terminal deactivate/destroy commands, and the instance-filtered prefix. The original implementation never repaired or dispatched a provider. The current adapter additionally performs only the private startup-manager preparation in the runtime amendment; it still does not dispatch or repair an existing live provider. |
 | `Blasphemous.LevelFrameworkExtended.Tests/ChimeRingerPolicyTests.cs:13–1063` | 46 executed xUnit cases through the single production core entry points with recording fake ports, including pure pool-eligibility and failure-injected terminal cleanup cases. No new harness, fixture, Test Mod, Unity execution, or adapter test claim. |
 
 ### Generic and Chime responsibilities
@@ -272,7 +280,7 @@ results formatted by the thin sink in the native build; these tests do not execu
 | --- | --- | --- |
 | Supported linkage | Fresh usable snapshot permits original once per bell; caller audio follows; no warning; guard installed and verified before activation. | Lines 17–57 (ordering/quiet, three bells and three fresh observations); 78–99 (initialized empty or non-matching list is harmless original no-op). |
 | Unrelated original defect | A supported predicate does not catch/produce a blanket degradation for a thrown original `NullReferenceException`. | Lines 59–76. |
-| Missing instance | Event-time missing triggerer or manager warns `MissingTriggerer`/`MissingManager`, skips dispatch and still allows caller audio. Missing manager at startup is terminal before activation. | Event-time theory lines 153–192 (both missing rows); startup lines 433–462, repeated cleanup lines 548–569. |
+| Missing instance | Event-time missing triggerer or manager warns `MissingTriggerer`/`MissingManager`, skips dispatch and still allows caller audio. Missing manager at startup invokes the bounded preparation; failed or unconfirmed preparation is still terminal before activation. | Original event-time theory and startup cases are recorded in the historical gate below. The amended preparation, fresh reobservation and negative cases are in the runtime record; the recording-port line references below shifted accordingly. |
 | Missing/unusable target or facilities | Every exact-id matching trap is inspected. Unusable matching target or missing facility warns its own category and suppresses the **whole** dispatch, avoiding partial native `Use` loop; non-matching defects do not block. Null entry is unavailable because stock filter would fault. | Lines 101–151 (mixed targets, whole suppression, null entry vs facility category). Facilities remain distinct from target and readiness states. |
 | Uninitialized or disabled provider | Event-time disabled/inactive triggerer or manager and uninitialized list are classified, skipped, and warned. A still-live manager at startup permits guarded activation even if disabled/uninitialized, because its getters can initialize stock timer; first bell then warns/skips. | Theory lines 153–192 (disabled/inactive triggerer and manager, uninitialized row); activation lines 410–431. |
 | Wrong scene scope | Triggerer and manager scene names must both be non-empty and ordinal-equal to the active scene; otherwise `WrongSceneScope/WrongScene`. A missing/unknown manager scene also fails closed. Active scene is in the warning. | Theory lines 160–162, assertions lines 182–190. Adapter supplies native `Scene.name` values at runtime; not exercised here. |
@@ -386,8 +394,11 @@ test counts or from assuming an environment variable took effect.
 - **Stock does not repair itself.** No automatic retry/relink exists for an already-created
   missing provider; existing managers are not auto-updated on additive scenes; triggerers
   resolve a manager only in `Awake`; a stale list is not pruned. Policy re-evaluates only what
-  the game actually exposes at each bell. It never writes a reference, appends traps, retries
-  `LinkToSceneTraps`, or synthesizes a provider. A frozen unusable graph stays suppressed
+  the game actually exposes at each bell. Originally it never wrote a reference, appended traps,
+  retried `LinkToSceneTraps`, or synthesized a provider. The later startup amendment allows
+  exactly one owner-private native manager preparation when the clone's triggerer has no
+  manager; it does not change stock or patch any existing provider. A frozen unusable graph at
+  bell time stays suppressed
   (bounded warnings); late recovery works only when native readiness/state really changes
   (including reload/respawn or another authorized owner of that state).
 - **Delayed trap activation is outside the prefix once dispatch is allowed.** `TriggerBasedTrap`

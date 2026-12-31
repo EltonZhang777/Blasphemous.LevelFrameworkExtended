@@ -8,6 +8,23 @@ This worker did not stage, commit, push, change refs, write GitHub, or change an
 
 ## Status and claim boundary
 
+- **Runtime amendments (later on 2026-12-26):** two prerequisites were exposed only in the
+  real-profile investigation documented in
+  [`issue-217-real-profile-chime-runtime.md`](issue-217-real-profile-chime-runtime.md). First,
+  the authentic D08 placement had no startup trap manager; the shared policy now permits only
+  an owner-private startup preparation and reobserves it before this animator screen. Second,
+  after that fix reached the animator, the still-inactive clone's never-enabled Animator
+  reported `isInitialized=false` with zero layers/parameters while already holding its native
+  controller. Empty runtime tables in that condition are not evidence of missing capabilities.
+  The policy now defers the serialized shape only for an uninitialized Animator whose assigned
+  controller's concrete type is native `RuntimeAnimatorController` (not an override/subclass),
+  with a healthy runnable Animator and injector and no earlier confirmed defect. This is an
+  eligibility screen, not asset-identity proof: another native-typed controller instance or a
+  runtime-modified same-type asset is not distinguished. Initialized Animators and all earlier
+  injector/Animator defects still take the unchanged real shape checks and terminal decisions.
+  No initialization is forced, no callback is invoked, and the deferral trusts T1's evidence
+  for the unobserved shape until after activation. It does not establish that the final path
+  works in game or prove runtime binding/enabled state. The history below is retained.
 - **Current disposition: F1 is handled under the user's Option A evidence standard; F2, F3,
   and F4 remain fixed. Independent re-review and integration are pending, not passed.**
   The first delivery was reviewed with changes requested. F1 correctly showed that the

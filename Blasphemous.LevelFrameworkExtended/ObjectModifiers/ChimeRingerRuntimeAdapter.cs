@@ -127,7 +127,9 @@ internal sealed class ChimeModLogSink : IChimeDiagnosticSink
 /// <summary>
 /// Thin Unity-facing side of the Chime policy. It reads the native Chime, trap provider and pool
 /// facts, owns one inert lease component per successfully prepared clone, and applies the core's
-/// generic cleanup commands. It never calls the provider's dispatch or repairs/link/replaces it.
+/// generic cleanup commands. For a missing startup manager it may attach one private inactive
+/// native manager to that clone; it never repairs another actor's provider, calls its dispatch or
+/// replaces a live native manager.
 /// </summary>
 internal static class ChimeRingerActivationAdapter
 {
@@ -158,6 +160,7 @@ internal sealed class ChimeRingerActivationPort : IChimeActivationPort
     private readonly Enemy _enemy;
     private readonly ChimeModLogSink _sink = new ChimeModLogSink();
     private GameObject? _guardHost;
+    private TriggerTrapManager? _privateStartupFallbackManager;
 
     internal ChimeRingerActivationPort(Enemy enemy)
     {
@@ -197,6 +200,86 @@ internal sealed class ChimeRingerActivationPort : IChimeActivationPort
 
     /// <inheritdoc/>
     /// <remarks>
+    /// The authentic prefab roots are active, so Instantiate can run native Awake before the
+    /// spawn modifier makes the clone inactive. GlobalTrapTriggerer.Awake only caches a manager
+    /// once. Real-profile D08 evidence shows the authentic prefab serializes that field as null,
+    /// while D08 provides neither a TriggerTrapManager nor the native autogenerator that would
+    /// create one. When that one-time lookup found nothing, this method supplies its missing
+    /// reference before OnStart without waking the enemy.
+    ///
+    /// A native manager found by the same lookup is adopted. Otherwise a native manager component
+    /// is attached as a child of this exact clone and linked with the stock LinkToSceneTraps
+    /// routine. Its GameObject is then made inactive: the stock manager is directly callable by
+    /// its owner's native triggerer, while keeping this private fallback invisible to other
+    /// actors' FindObjectOfType lookups. The guard's policy allows this inactive provider only
+    /// while the port still identifies that exact child. No other Chime, triggerer or trap is
+    /// modified. The stock Trigger/TriggerAllTrapsInTheScene path still performs all dispatch.
+    /// </remarks>
+    public bool TryEstablishMissingStartupManager()
+    {
+        Enemy enemy = _enemy;
+        if (enemy == null || !(enemy is ChimeRinger) || enemy.gameObject.activeSelf)
+            return false;
+
+        ChimeRingerBehaviour? behaviour = ResolveBehaviour();
+        GlobalTrapTriggerer? triggerer = behaviour != null ? behaviour.trapTriggerer : null;
+        if (triggerer == null)
+            return false;
+        if (triggerer.trapManager != null)
+            return true;
+
+        TriggerTrapManager? existing = UnityEngine.Object.FindObjectOfType<TriggerTrapManager>();
+        if (existing != null)
+        {
+            triggerer.trapManager = existing;
+            return triggerer.trapManager != null;
+        }
+
+        GameObject? candidate = null;
+        TriggerTrapManager? fallback = null;
+        try
+        {
+            // New GameObject receives the active scene; parenting makes its scope and lifetime
+            // exactly those of this clone, including terminal destruction and scene unload.
+            candidate = new GameObject("ChimeRingerStartupTrapManager");
+            candidate.transform.SetParent(enemy.transform, false);
+            fallback = candidate.AddComponent<TriggerTrapManager>();
+            if (fallback == null)
+            {
+                DestroyIncompleteFallback(candidate);
+                return false;
+            }
+
+            fallback.LinkToSceneTraps();
+            candidate.SetActive(false);
+            triggerer.trapManager = fallback;
+            if (!ReferenceEquals(triggerer.trapManager, fallback))
+            {
+                triggerer.trapManager = null;
+                DestroyIncompleteFallback(candidate);
+                return false;
+            }
+
+            _privateStartupFallbackManager = fallback;
+            return true;
+        }
+        catch (Exception)
+        {
+            if (triggerer != null
+                && fallback != null
+                && ReferenceEquals(triggerer.trapManager, fallback))
+            {
+                triggerer.trapManager = null;
+            }
+
+            _privateStartupFallbackManager = null;
+            DestroyIncompleteFallback(candidate);
+            return false;
+        }
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>
     /// Reads only the animator already cached by Entity.Awake and the injector cached by the
     /// authentic Chime. EnemyAnimatorInyector.Start assigns that owner's Animator to the injector
     /// used by the behaviour, so the probe reads whether the injector is enabled and whether its
@@ -213,6 +296,11 @@ internal sealed class ChimeRingerActivationPort : IChimeActivationPort
     /// This is not direct runtime proof and cannot exclude a runtime-modified controller which
     /// preserves the observed shape while disabling or relocating the behaviour. That residual risk
     /// and native query behavior remain for separately authorized #217 runtime validation.
+    /// An inactive, never-enabled Animator on the inert clone can report isInitialized=false and
+    /// expose empty runtime tables. Those reads prove no missing capability; the adapter returns
+    /// immediately with only the animator/injector/controller facts and lets the core defer the
+    /// serialized shape to the authentic-asset trust anchor only for the exact native controller
+    /// type. No initialization is forced. An initialized Animator is still fully inspected here.
     /// Fresh plain-data copies are returned for every preparation. The native semantics of these
     /// queries on a never-started clone remain Real-profile evidence, not net48 test coverage.
     /// </remarks>
@@ -249,6 +337,11 @@ internal sealed class ChimeRingerActivationPort : IChimeActivationPort
         if (controller == null)
             return observation;
         observation.ControllerPresent = true;
+        observation.AnimatorInitialized = animator.isInitialized;
+        observation.ControllerIsNativeRuntimeController =
+            controller.GetType() == typeof(RuntimeAnimatorController);
+        if (!observation.AnimatorInitialized)
+            return observation;
 
         int layerCount = animator.layerCount;
         string?[] layers = new string?[layerCount > 0 ? layerCount : 0];
@@ -354,6 +447,9 @@ internal sealed class ChimeRingerActivationPort : IChimeActivationPort
         observation.ManagerPresent = true;
         observation.ManagerEnabled = manager.enabled;
         observation.ManagerActiveInHierarchy = manager.gameObject.activeInHierarchy;
+        observation.ManagerIsOwnerPrivateFallback = ReferenceEquals(manager, _privateStartupFallbackManager)
+            && manager.gameObject.activeSelf == false
+            && manager.transform.parent == enemy.transform;
         observation.ManagerScene = SceneName(manager.gameObject);
 
         List<TriggerBasedTrap>? traps = manager.traps;
@@ -470,6 +566,20 @@ internal sealed class ChimeRingerActivationPort : IChimeActivationPort
         if (chime.Behaviour != null)
             return chime.Behaviour;
         return chime.GetComponentInChildren<ChimeRingerBehaviour>(true);
+    }
+
+    private static void DestroyIncompleteFallback(GameObject? candidate)
+    {
+        try
+        {
+            if (candidate != null)
+                UnityEngine.Object.DestroyImmediate(candidate);
+        }
+        catch (Exception)
+        {
+            // The clone is still never active and terminal cleanup also destroys its hierarchy.
+            // Cleanup failure must not escape preparation or disguise the missing-manager result.
+        }
     }
 
     private static string ActiveSceneName()
