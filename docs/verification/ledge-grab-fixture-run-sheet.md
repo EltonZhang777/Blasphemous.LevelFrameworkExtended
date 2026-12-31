@@ -135,6 +135,26 @@ helper `run` 以 Debug 重建、部署并启动 Real-profile session `555f1d2931
 
 据此 **P13 的格式正确未知键仍以原级别报告一条可预期的原平台 `UnknownKey` 警告并被忽略，无抓边拒绝 Error；左侧按默认几何实际可抓取、稳定悬挂、上攀站稳，右侧不抓且正常下落，玩家报告全部按预期且无可见异常；该证据记为玩家实机通过**。经玩家确认累计 **13/22 项通过**，P01–P13 正例/对照均已有玩家通过报告；尚余 R01–R08 共 8 项拒绝与 E01 1 项探索性观察，共 9 项。“查看log并继续任务”只授权归档本轮证据及准备后续项目，不构成 R01 或任何后续项目的启动批准。**#228 与 #220 保持 OPEN。**
 
+**R01 空值整体拒绝且不损坏原平台的 Real-profile 实机记录（2026-12-31，玩家报告通过）。** 启动前按当次列出的三个空值实例、预期原平台碰撞及抓边行为、三条目标 Error 的判定条件取得玩家文字批准“批准启动 R01”（仅用于 R01）。此前离线复核无需修改生产代码、夹具或矩阵：`reject-empty-values` 夹具为 853 字节、SHA-256 `0207D00ECE43C62753627FFF0947CAA7B892688B5A4BDC8F440B942FE67019D1`。当前 Release 全量 `1560/1560` 与 `LedgeGrabFixture` 过滤 `51/51` 通过；三项分别期望整体 `Rejected`、无安装计划、各一条抓边 Error 且无通用空值 Warning。启动前按名统计无运行中的游戏进程；工作树干净，HEAD 为 `a73320b49444efe479a65c6606fd436b989d9c36`。此时只读发现 profile 活动夹具已变成另一份无关的 290 字节诊断夹具（SHA-256 `178EEDCCD59AD7A4C1124F64FC076CABF677BB8DC5F98EFF2D4B0BA8B3959DCD`，含 `diag-trap-target-1`、`diag-trap-owner-1`），并非 P13 或 R01；先原样保存在 `.tmp\real-profile-228\D08Z01S01.before-r01-unexpected-diag-trap-178e.json`，并再次校验 P13 通过夹具独立备份 `.tmp\real-profile-228\D08Z01S01.p13-passed-355c.json` 为 355 字节、SHA-256 `355CADCBEC0FAE9F48C418161B04E9C2747A29D0EABA18E4CC2A23C6866B70D2`。随后部署仓库 R01 夹具到 profile 的 `Modding\levels\Level Framework Extended\D08Z01S01.json`；部署时、helper 重建部署后及玩家退出后复核均为 853 字节、SHA-256 `0207D00ECE43C62753627FFF0947CAA7B892688B5A4BDC8F440B942FE67019D1`。
+
+helper `run` 以 Debug 重建、部署并启动 Real-profile session `c7704117dc0c4b4d8f4ab07d0396100f`，PID `34268`；系统进程对象记录启动于 `2026-12-31T21:50:36.2788183+08:00`，helper 清单记录进程启动于 `2026-12-31T21:50:36.922527+08:00`。helper 记录 deployment `deployed`、launch `launched`、启动证据 `mod_loaded=True` / `ready=True` / 未超时，记录时间为 `2026-12-31T21:50:50.051904+08:00`（仅启动证据）。实际部署的本次新构建插件 `Modding\plugins\LevelFrameworkExtended.dll` 为 216064 字节、SHA-256 `3208AB4D9229F08660313DC76BF790EDC430AC6351C0070D46B68C717EECD80B`，与本次 `publish` 产物、部署清单及退出后的实际文件一致；数据依赖 `Modding\data\Blasphemous.NewbieEltonLibs.dll` 为 65536 字节、SHA-256 `79F362EA4DD2402C99F06401CF80C800985E90E5EBA46F22BB709F27AE7C2761`，亦与本次 `publish` 产物、manifest 及退出后的实际文件一致。启动后只读核对时 PID `34268` 存在、响应正常、窗口标题 `Blasphemous`；未代替玩家输入或观察。
+
+启动前已列明本轮实际项目与候选：`lg-empty-selector`、`lg-empty-size`、`lg-empty-anchor` 三个 `platform-solid-santos` 实例均应保留原平台可站立、移动及碰撞，两侧均不出现抓边、悬挂或上攀；空 size 不得只丢弃坏值后安装左侧，空 anchor 不得保留看似有效的 `both` 左/任一侧；日志各预期一条相应抓边 Error。玩家随后亲报：“**观测到3个平台碰撞正常但均无任何抓边hitbox。继续任务**”。该报告紧接上述观察范围，按玩家直接报告记为 R01 通过：三个实例的原平台碰撞仍正常，三个实例均未出现任何抓边判定框（自然无任何一侧实际抓取、悬挂或上攀），未报告部分安装或原平台损坏。本轮没有新截图或连续录屏；记录的是玩家本人直接观察到的碰撞与可见判定框结果，不扩写成独立坐标、隐藏组件或逐动作测量，也不以日志或离线 `Rejected` 冒充玩法证据。
+
+玩家报告时只读确认按名统计 Blasphemous 进程为 0；helper `snapshot` 返回状态 `complete`、进程状态 `exited`、`process_running=false`，捕获于 `2026-12-31T21:55:17.453081+08:00`，`stop_decision=not_requested`，未请求或执行停止游戏。完整快照 BepInEx `261322` 字节（1802 行），SHA-256 `9442B15BFECE814D849ADA9082559F90B7872F07898BF551960475270EC72BA0`；Unity `349378` 字节（4672 行），SHA-256 `0B1A2B743D84652F75C1BC655892548C78EAFA93A25625371FC701E2ABFC4399`。日志核对版本与范围：BepInEx 第 29 行加载 `Level Framework Extended 0.2.0`、第 53 行注册插件，第 1271 行 `Applying level modifications for D08Z01S01`、第 1272–1274 行三条目标拒绝、第 1299 行 `Loaded level D08Z01S01`，其后持续有运行日志与原生游戏栈，第 1801 行保存全局数据、第 1802 行 `All mods disposed!`；Unity 第 44 行加载插件，第 3756 行应用修改、第 3757–3759 行三条目标拒绝、第 3825 行完成加载，第 4669 行 `All mods disposed!`，有正常退出清理记录。快照不含逐对象安装清单或抓取计数；碰撞与无任何抓边框由玩家直接报告，日志用于核对这轮实际部署、范围及预期的三条拒绝。
+
+**R01 目标诊断与数值归于可预期的三条拒绝。** BepInEx 第 1272–1274 行与 Unity 第 3757–3759 行分别逐行对应，每条在每份原始日志中各出现一次，原文如下：
+
+- BepInEx 1272／Unity 3757：`[Error  :Level Framework Extended] lg-empty-selector: properties[0]: the ledge-grab selector 'ledge_grab' has an empty value; expected 'left', 'right' or 'both', so no ledge grab was installed.`
+- BepInEx 1273／Unity 3758：`[Error  :Level Framework Extended] lg-empty-size: properties[1]: the ledge-grab geometry key 'ledge_grab_left_size_x' has an empty value, so no ledge grab was installed.`
+- BepInEx 1274／Unity 3759：`[Error  :Level Framework Extended] lg-empty-anchor: properties[1]: the ledge-grab anchor key 'ledge_grab_right_anchor_y' has an empty value, so no ledge grab was installed.`
+
+三条均位于 `Applying level modifications` 之后、加载完成之前；分别由对应的空 selector、空 geometry size、空 anchor 触发，未出现只忽略坏键后仍装另一侧的信息。BepInEx 中 `[Warning:Level Framework Extended]` 零匹配，三 id 也无额外通用空值 Warning。它们与离线 `EmptySelector`／`EmptyGeometryValue`／`EmptyAnchorValue` 预期的整实例拒绝及“未安装”声明一致，是预期拒绝证据，不是安装失败或玩法证明。
+
+**本轮原生运行时异常数量显著增多，须原样披露。** BepInEx 快照共 109 条带 `[Error` 的记录；除上述三条目标拒绝和两条既有无关项外，其余 104 条均为 `[Error  : Unity Log]`，对应 52 次原生 `NullReferenceException`，每次各有一条 NRE 头和一条 `Ups! There was an unhandled exception` 头。按出现栈归为两组：27 次 `Gameplay.GameControllers.Effects.Player.Dust.StepDustSpawner.GetStepDust (Vector2 stepDustPosition)` ← `Gameplay.GameControllers.Penitent.Animator.PenitentMoveAnimations.GetStepDust ()`；25 次 `Gameplay.GameControllers.Effects.Player.GhostTrail.GhostTrailGenerator.GetGhostTrail ()`。BepInEx 中第一次 StepDust 成对记录在第 1279–1286 行、第一次 GhostTrail 在第 1329–1334 行，之后两组多次交错直至第 1740–1760 行，所录栈均只有原生游戏类型，不含 LFE 方法；Unity 原始日志则有 52 条对应 `Ups!`。两组栈在 helper 已归档的早期 Real-profile session `8eb7b212a7f64041a870666ee80b1023`（2026-12-27，另一早期插件 SHA-256 `6638C100E529C0B4E81BC45CC29EE6A651FABFCD39502160341EBAF895C31284`）就已出现（该快照分别有 11 次 GhostTrail、1 次 StepDust，栈各出现两遍）；紧邻上一轮 P13 快照这两组均为 0 次。故它们不是 P13 的延续、也不是本项新增栈族或抓边调用栈内的异常，但 R01 的频数明显更高、归因未解决；历史对照不是受控 A/B，不能断言毫无视觉效果或将其归功于本插件。玩家未报告除目标观察外的可见异常，本轮无录屏可独立审查脚步尘或残影，故只把这两类记为栈落在原生游戏类型上的未归因运行环境噪音并保留全部原始日志，不写成“整份日志仅五条 Error”。除此批 NRE 外，全快照未见 `MethodAccessException`、`Scene.get_handle`、donor invalid handle、`MissingMethodException`、`FileNotFoundException`、`TypeInitializationException`、`InvalidOperationException`、`ArgumentException` 或其它未归类异常。
+
+据此 **R01 三个空值实例均整体拒绝，原平台碰撞仍正常，三个实例均无任何可见抓边 hitbox；三条目标抓边 Error 各一条、无抓边 Warning 或部分安装证据，该证据记为玩家报告通过；本轮大量原生 StepDust／GhostTrail NRE 作为未解决归因的运行环境噪音单独披露**。经玩家确认累计 **14/22 项通过**；尚余 R02–R08 共 7 项拒绝与 E01 1 项探索性观察，共 8 项。“继续任务”只授权归档本轮证据及准备后续项目，不构成 R02 或任何后续项目的启动批准。**#228 与 #220 保持 OPEN。**
+
 ## 运行前提
 
 - 夹具只属于测试项目：[夹具根目录](../../test/ledge-grab-fixtures/)。每个场景夹具是一个完整的候选 LevelEdit 文档，内部含合法的 `additions`、`modifications`、`deletions` 结构；需要观察的目标在 `additions`。自动测试已证明发布、`publish` 与 zip 包装不包含这些夹具，且仓库没有为测试启用永久部署 opt-in。人工执行时只把双方确认过的测试夹具交给获批的测试 profile，不把夹具或测试输出复制进发布包，不修改任何真实 profile。
@@ -159,7 +179,7 @@ helper `run` 以 Debug 重建、部署并启动 Real-profile session `555f1d2931
 
 ## 运行项目
 
-以下 22 项的初始状态均为**未执行**。目前 P01、P02、P03、修正后的 P04、修正后的 P05、修正后的 P06、修正后的 P07、修正后的 P08、修正后的 P09、修正后的 P10、修正后的 P11、P12 与 P13 已取得玩家的实机通过报告，共 **13/22 项通过**；P04、P05 的各自首轮失败保留为历史，P06–P11 未启动的旧提案及离线修正记录只作历史，均不计入通过。其余 **9 项仍为未执行/待确认**：R01–R08 共 8 项拒绝，以及 E01 探索性观察 1 项（探索项不设保证性通过门槛，不能计入保证性实机通过）。这些项目的目标、起始、动作和预期须先由用户确认场景与可达性、实际操作与阈值；未取得新的当次启动批准前不启动游戏。P01、P04–P13 的当次玩家通过与日志快照、P11 单帧静态几何核对、P02 的玩家手动重启观察及无 helper 快照边界见开头记录；“继续”只授权完成本轮证据归档及后续准备，不构成后续项目的启动批准。
+以下 22 项的初始状态均为**未执行**。目前 P01、P02、P03、修正后的 P04、修正后的 P05、修正后的 P06、修正后的 P07、修正后的 P08、修正后的 P09、修正后的 P10、修正后的 P11、P12、P13 与 R01 已取得玩家的实机通过报告，共 **14/22 项通过**；P04、P05 的各自首轮失败保留为历史，P06–P11 未启动的旧提案及离线修正记录只作历史，均不计入通过。其余 **8 项仍为未执行/待确认**：R02–R08 共 7 项拒绝，以及 E01 探索性观察 1 项（探索项不设保证性通过门槛，不能计入保证性实机通过）。这些项目的目标、起始、动作和预期须先由用户确认场景与可达性、实际操作与阈值；未取得新的当次启动批准前不启动游戏。P01、P04–P13、R01 的当次玩家通过与日志快照、P11 单帧静态几何核对、P02 的玩家手动重启观察及无 helper 快照边界见开头记录；“继续”只授权完成本轮证据归档及后续准备，不构成后续项目的启动批准。
 
 ### 1. P01 未配置的支持平台对照（`positive-unconfigured-control`）
 
@@ -300,6 +320,8 @@ helper `run` 以 Debug 重建、部署并启动 Real-profile session `555f1d2931
 - 动作（待确认）：每个实例先做 S，再分别做 A-left、A-right；对 `lg-empty-size`（写了 left）与 `lg-empty-anchor`（写了 both）尤其要试预期“看似启用”的那一侧，验证整实例拒绝而不是只丢坏值后仍装另一侧。
 - 预期可见结果（待实机核实）：三者均整体拒绝，原平台仍可站立/使用且两侧均无抓边/悬挂残留，原平台未因空值丢失默认可用状态。离线状态均 `Rejected`、无计划；各 id 预期各一条抓边 Error，而非原平台通用空值 Warning：`EmptySelector`（核心 `the ledge-grab selector 'ledge_grab' has an empty value`）；`EmptyGeometryValue`（`the ledge-grab geometry key 'ledge_grab_left_size_x' has an empty value`）；`EmptyAnchorValue`（`the ledge-grab anchor key 'ledge_grab_right_anchor_y' has an empty value`）。
 - 回传证据：三 id S 与左右 A 的各自录屏/截图（明确原平台依旧站得住且无抓边）；每 id 过滤原始日志逐字文本及总 Error 数（离线预期各 1、Warning 0）；任何部分侧被装上即为失败证据，不改记为通过。
+
+- **运行状态（2026-12-31）：玩家报告通过，见开头 R01 实机记录。** 玩家亲报三个平台碰撞正常、均无任何抓边 hitbox；每份原始日志恰有三条对应整实例拒绝 Error，无目标 Warning。玩法由玩家直接确认，本轮无新截图或连续录屏；大量原生 StepDust／GhostTrail NRE 已在该条单列并保留原文，不因目标通过而清理或抹去。
 
 ### 15. R02 畸形数值拒绝（`reject-malformed-numbers`）
 
