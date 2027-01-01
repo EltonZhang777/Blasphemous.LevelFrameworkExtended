@@ -27,12 +27,16 @@ rewrite their historical review evidence or turn any automated result into playe
   later used that final artifact: the 20:18 minimal Chime-only run and the 20:56 linked-trap T3
   run. Both and their distinct dispositions are recorded in the 2026-12-31 sections at the end.
   Earlier diagnostic sessions and their artifacts remain distinct from those runs.
-- **Current disposition after the linked-trap player report and its complete log snapshot:
-  the supported-path T3 positive outcome passed for that explicitly placed fixture and
-  session, including repeated natural rings and recovery after death/respawn. Runtime
-  acceptance is still partial and #217/#213 remain open for the unsupported trap-linkage and
-  unsupported-animation paths and the other boundaries listed below.** The pass is
-  player-performed evidence, not an inference from startup or log success.
+- **Current disposition after the controlled multi-Chime/shared-provider diagnostic and its
+  complete log snapshot:** the supported-path T3 positive outcome passed for its explicitly
+  placed fixture and session, including repeated natural rings and recovery after
+  death/respawn. The separately approved controlled multi-Chime diagnostic passed **only
+  within its disclosed facilities-unavailable scope**; its player report, snapshot evidence,
+  and remaining boundaries are recorded in the 2027-01-01 section at the end. Runtime
+  acceptance for #217 overall remains partial and #217/#213 remain open: that diagnostic is
+  not an unmodified final Release run and does not establish the untested non-interference,
+  other-provider, or other-animation boundaries. Every pass is player-performed evidence
+  where claimed, not an inference from startup or log success.
 - **Controlled-fault diagnostic amendment:** the user approved a test-only perturbation plan
   but initially limited approval to **one launch**. That animation-capability diagnostic
   (`fb24cb4d037347cfb28615c313f7bbed`) passed within its explicitly diagnostic scope, as
@@ -45,6 +49,12 @@ rewrite their historical review evidence or turn any automated result into playe
   initial warning plus one `repeated=2` summary, and no repeated warning thereafter. It
   likewise used a distinct test-only diagnostic artifact and passed within that disclosed
   controlled-fault scope, not as an unmodified final Release run.
+- **Controlled multi-Chime/shared-provider amendment:** the user separately approved one
+  diagnostic launch with two `enemy-brassRinger` additions sharing the single disabled-animator
+  `SHOCK` trap. That run (`77fd1c9c1ea848c6bd369d935ce50498`) passed within its disclosed
+  controlled scope. Its complete snapshot and the player's report are recorded in the
+  2027-01-01 section below. This was another temporary diagnostic deployment, not a change
+  to the frozen final Release package or product source.
 
 ## Findings from the player-performed runs
 
@@ -798,3 +808,127 @@ shared-provider edge cases, or release readiness of uncommitted changes. Issues 
 are not closed by this record. The disposable profile still reflects the last approved
 diagnostic deployment unless separately restored; no further launch or profile change was
 made while closing this round.
+
+## Controlled multi-Chime/shared-provider diagnostic — 2027-01-01
+
+### Authority, scope, and artifacts
+
+After reviewing the earlier controlled results, the user approved one further diagnostic
+launch for two `enemy-brassRinger` additions sharing one target provider. The proposed scope
+was: both Chimes remain active and fight normally; neither produces the deliberately disabled
+stock trap bell/effect; both remain killable; after one is killed the other still acts and
+attempts its bell; reload/respawn behavior and diagnostics are observed; any ambiguity is
+recorded as partial or unknown. The disposable profile was the same authorized Real profile.
+The game installation, production assets, repository fixtures, product source, and frozen
+final Release package were not changed. No second launch or cleanup was performed.
+
+The test-only package was the already recorded
+`%TEMP%\bfle217-diag-trap-20261231-2124\artifacts\LevelFrameworkExtended.diag-trap.zip`
+(101965 bytes, SHA-256
+`7C20EB9876A18AEAB507A25B0401A1204A7FD6DAED6F0D4AA1E339E317F6A178`). Its plugin DLL has
+202240 bytes and SHA-256
+`A1C55BC9EA45B27B80E907B5E511943221367F443AE68672C31162E524256DC3`. It is distinct from
+the frozen final Release package (101581 bytes, SHA-256
+`1C0448D462AD00A0B3C5FC5001DC1F25E63EDD94E3D917F0D5D3D94C0724EE12`; DLL 200192 bytes,
+SHA-256 `FF057F399CC6A8C835C6DC4BE325F207D6CB9845679D5047E1FE1DAFD9003FF5`).
+
+The temporary profile fixture was a 468-byte JSON document with SHA-256
+`32D7E0EF075EF0FA0C22CFBFEF0B4FEB18B0F3911E79B4A41C62744FE822AE92`. Its ordered
+additions were `trap-bell-face` id `diag-trap-target-1` at `(-100, 10, 0)`,
+`enemy-brassRinger` id `diag-trap-owner-1` at `(-70, 8, 0)`, and `enemy-brassRinger` id
+`diag-trap-shared-2` at `(-84, 8, 0)`; modifications and deletions were empty. The original
+853-byte profile fixture was backed up before replacement to
+`%TEMP%\bfle217-diag-multi-profile-20270101-101401\D08Z01S01.original.json` (SHA-256
+`0207D00ECE43C62753627FFF0947CAA7B892688B5A4BDC8F440B942FE67019D1`). The temporary helper
+copy was `%TEMP%\bfle217-helper-diag-trap-20261231-2128\scripts\blasphemous_modding_test.py`;
+the installed helper was not edited.
+
+The helper `run --configuration Release --artifact ... --startup-timeout 60` returned exit
+code 0 for session `77fd1c9c1ea848c6bd369d935ce50498`, PID `6148`, launcher
+`Blasphemous.exe` in that profile. The launch attempt was 2027-01-01 10:14:51 +08:00, the
+process manifest records `started_at` 10:14:53.801632 +08:00, and the product reached
+`mod_loaded`/ready at 10:15:06. These startup facts are lifecycle evidence only, not gameplay
+evidence. The deployed profile plugin had SHA-256 `A1C55BC9...` and the fixture remained the
+468-byte proposal throughout the run.
+
+### Player observation
+
+The player report bound to this session was: **“两只怪物动作都正常，但铃铛不被触发，测试项均无异常。判断是否通过并继续”**.
+The player was asked to move naturally, fight both Chimes, ring bells repeatedly, kill one
+and then the other, test reload/respawn behavior, and report visible effects and anomalies.
+No exact key presses, per-action timestamps, or player-counted ring totals were supplied, so
+those details are **unknown** and are not reconstructed from logs. “铃铛不被触发” is read
+as the expected absence of the deliberately disabled stock trap bell/effect; the logs below
+show that both Chime instances did reach the bell-dispatch path. The player reported both
+Chimes' actions normal and no visible anomaly.
+
+### Complete snapshot evidence
+
+The snapshot was collected only after the player's explicit report. The manifest records
+`snapshot.status=complete`, `capture_condition=process_exited`,
+`captured_at=2027-01-01T10:20:35.03583+08:00`, `stop_decision=not_requested`, and PID 6148
+`exited`. The helper did not kill the process. The copied BepInEx log is 221892 bytes,
+1532 lines, SHA-256
+`2DC5B90FF4F09CA4A9F9F12B0824D47679EFC3A2CCC36039F4FFE57263D16949`; the copied Unity log
+is 307227 bytes, 4339 lines, SHA-256
+`B501E4FE3516D35F23E533106EBB52C456B490321400F8168A3470C65783C115`.
+
+The BepInEx log records three fresh D08 loads. On each load the diagnostic hook found the
+single active `SHOCK` trigger and disabled that trap animator before preparation:
+
+| Fresh D08 load | BepInEx lines | Injection | First `TrapDispatchSkipped` | `repeated=2` summary | Hit events | Enemy-bar events | `ENTITY_DEAD` |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: |
+| 1 | 1047–1235 | L1074 | shared L1086; owner L1087 | shared L1090; owner L1091 | 8 | 8 | 2 |
+| 2 | 1236–1394 | L1271 | shared L1280; owner L1281 | shared L1307 | 7 | 7 | 1 |
+| 3 | 1395–1532 | L1430 | shared L1442; owner L1443 | shared L1469 | 8 | 8 | 2 |
+
+Across the session: **3** successful injections and **0** `INJECTION_FAILED`; **10**
+`TrapDispatchSkipped` events (4 for `diag-trap-owner-1`, 6 for `diag-trap-shared-2`),
+including **4** `repeated=2` summaries; **0** skipped dispatches with a linkage other than
+`TrapFacilitiesUnavailable`; **23** `PenitentSimpleEnemyHit`, **23** `SHOW_ENEMY_BAR`, and
+**5** `ENTITY_DEAD` events. Every skip reports `linkage=TrapFacilitiesUnavailable
+providerReadiness=Ready`. `repeated=2` is emitted exactly at the second suppressed dispatch;
+later same-state suppressions are intentionally silent. Thus the log establishes at least
+two dispatch attempts by each Chime on load 1, at least two by the shared Chime and one by
+the owner on each of loads 2 and 3, but it does not expose later unlogged attempt counts or
+name the victim of each generic hit/death event. The player observed both Chimes acting
+normally. After the third load's deaths, the log records one Prie-Dieu use (L1482), one
+respawn (L1489), then MainMenu (L1512) and EXIT_GAME (L1523); direct post-respawn ringing
+was therefore not observed. Two door round trips produced the three D08 loads, so reload
+persistence of both placements is observed even though a single process stayed alive.
+
+The planned expectation had been one injection. The diagnostic hook runs on every fresh D08
+load, so three reloads produced three successful injections, each matching the single
+active target trap before preparation. This is a deviation in the temporary test harness's
+per-load behavior, not a product behavior or anomaly; there was no injection failure.
+
+Targeted scanning found **0** occurrences of `NullReferenceException`, `Animator.GotoState`,
+`Invalid Layer Index`, `TerminalSkip`, `missingCapability=AnimatorDisabled`, or
+`INJECTION_FAILED`. Existing unrelated BepInEx/Unity noise (the malformed Editor Mode
+`D03Z01S02.json` import, the CustomBackgrounds probe logo, and unrelated menu/font warnings)
+was still present and is not claimed absent. No Chime-specific exception or unbounded
+diagnostic was found.
+
+### Verdict and limits
+
+**PASS for the controlled multi-Chime/shared-provider facilities-unavailable diagnostic
+only.** Combined player and auxiliary log evidence supports two active, normal-acting,
+vulnerable Chime instances sharing one target provider; per-instance independent suppression;
+bounded first-warning/second-summary diagnostics on each fresh load; continued activity and
+combat events; reload persistence; and absence of target exceptions. The player's report is
+the authority for visible activity and absence of visible anomalies; logs only corroborate
+that both instances reached dispatch and that the bounded diagnostic state was active.
+
+This result is not an unmodified final Release run. It does not demonstrate outgoing
+Chime-to-player damage, non-interference with unrelated enemies or traps, other provider
+states or animation shapes, or direct post-PWR-respawn ringing. Exact player inputs and
+per-action times/counts are unknown. The multi-instance/shared-provider gap in the earlier
+controlled facilities-unavailable evidence is now covered only to the extent above; #217
+overall and #213 remain open for the remaining boundaries and final acceptance.
+
+After the complete snapshot and player report, and with no game process running, the
+original 853-byte D08 profile fixture was restored from its backup and rechecked (SHA-256
+`0207D00ECE43C62753627FFF0947CAA7B892688B5A4BDC8F440B942FE67019D1`); the backup was
+unchanged. The diagnostic plugin remains deployed in the disposable profile because no
+cleanup or redeployment was authorized or performed. The repository still has no product
+code change from this diagnostic; only this implementation record is updated.
