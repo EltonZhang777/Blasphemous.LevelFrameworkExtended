@@ -44,11 +44,11 @@ The audit finds the repository root by walking up from `AppContext.BaseDirectory
 
 | Source | Registration form |
 | --- | --- |
-| `Blasphemous.LevelFrameworkExtended/LevelFrameworkExtended.cs` | `new LevelObject("<id>"` |
+| `Blasphemous.LevelFrameworkExtended/LevelFrameworkExtended.cs` | `new LevelObject("<id>"` or `LedgeGrabPlatformRegistration.Create("<id>"` |
 | `Blasphemous.LevelFrameworkExtended/Components/EnemySpawnObjects.cs` | `new LevelObject("<id>"` |
 | `Blasphemous.LevelFrameworkExtended/Components/ElderBrotherObjects.cs` | `internal const string ObjectId = "<id>"` |
 
-All three lists reach the registry through the same `OnRegisterServices` loop, so all three are governed by the convention. A line whose trimmed start is `//` is a comment and is skipped. That is deliberate: the three parked `enemy-*` registrations are commented out on purpose, and counting them as registered would report a violation that is not one.
+All three lists reach the registry through the same `OnRegisterServices` loop, so all three are governed by the convention. The main source is read for both direct `new LevelObject` registrations and the explicit opt-in `LedgeGrabPlatformRegistration.Create` wrapper, which returns a `LevelObject` for the same list. Both forms contribute their literal id to the same registry set and the same convention checks. A line whose trimmed start is `//` is a comment and is skipped. That is deliberate: the three parked `enemy-*` registrations are commented out on purpose, and counting them as registered would report a violation that is not one.
 
 ## What it checks
 
@@ -57,7 +57,7 @@ All three lists reach the registry through the same `OnRegisterServices` loop, s
 3. **Casing.** No two registered ids are equal when compared case-insensitively. Level Framework resolves types with an ordinal dictionary, so `Foo` and `foo` are two ids and a case mismatch resolves nothing, silently.
 4. **Framework collision.** No id equals one of the ids Level Framework registers itself: `item-ground`, `item-shrine`, `chest-iron`, `chest-gold`, `chest-relic`, `platform-wood`, `platform-blood`, `spikes-wasteland`, `lantern`, `bell-iron`. The list is copied from the framework's `RegisterObjectCreator` calls (around lines 279-314 of the vendored `LevelFramework.cs`) and can drift: a stale copy can miss a newly added framework id or flag an id the framework has since removed, and it cannot distinguish the two.
 5. **Fixtures resolve.** Every `"type"` value in every `*.json` file under `test/` names a registered id or one of the ten framework ids, and every registered id is named by at least one fixture. The fixtures are read from the checkout, not from `bin/`: only one fixture is copied to the output directory.
-6. **Display name equals id.** For each `new NoModifier("…")`, `new CenteredColliderModifier("…")`, `new StaticMovingPlatformModifier("…")`, `new LeverModifier("…", …)` and `new GlassSwitchModifier("…")` whose name is a literal, the name equals the id of the nearest preceding non-comment `new LevelObject("<id>"` line. This is the check that would have caught the 70 registrations the naming spec corrects.
+6. **Display name equals id.** For each `new NoModifier("…")`, `new CenteredColliderModifier("…")`, `new StaticMovingPlatformModifier("…")`, `new LeverModifier("…", …)` and `new GlassSwitchModifier("…")` whose name is a literal, the name equals the id of the nearest preceding non-comment recognized registration line listed under [What it reads](#what-it-reads). This is the check that would have caught the 70 registrations the naming spec corrects.
 7. **Deleted ids stay deleted.** Six ids are a fixed removal set, and the check prints the reason each one went. A creator that registers one again fails with the id, the reason and its source line; a fixture `"type"` that names one fails with the fixture path, the id and the reason, without also reporting the generic unresolved-type line.
    - Ticket #165 deleted `collectible`, `sprite-albero-stone`, `enemy-EN10`, `enemy-EN18` and `enemy-EV05` because the audit proved each could not work as a distinct creator. The per-id evidence is in [the registration audit](../registration-audit.md).
    - The lostdreams live review deleted `platform-droppable-wasteland-rock` for a different reason: it is not a broken registration but an art duplicate, loading the same `churches-field-spritesheet-improved_0` sub-sprite as `platform-solid-wasteland-floor`, and the product owner dropped it for that. The guard treats it like the other five — it may not come back silently — but the message says which cleanup removed it, so a future reader does not go looking for a #165 audit row that does not exist.
@@ -70,7 +70,7 @@ The region vocabulary is deliberately **not** a hard check. A region token is on
 - It cannot know whether a name is the one the game uses. It checks spelling against the convention, not against the game's own scene objects, characters or map labels.
 - It cannot know whether a region segment was chosen well. It has no scene-to-region table and does not read the loader's scene path.
 - It cannot see the framework's live registrations. The ten framework ids are a copied list, and the copy will drift when the framework adds or removes one.
-- It cannot see registrations elsewhere. It reads the three source files named above; a new registration path is invisible until this audit learns to read it.
+- It cannot see registrations elsewhere. It reads the three source files and only the registration forms named above; a new registration path is invisible until this audit learns to read it.
 - It deliberately ignores commented-out registrations. A parked creator is not audited, so re-enabling one is the moment its id becomes visible to the audit again.
 - It cannot check the shipped level edits outside `test/`. Check 5 covers fixtures only; the `Modding/levels` files are outside this audit.
 - It cannot see a deletion that is not on its list. The deletion set is a fixed list of six ids — five from #165 and one from the lostdreams live review — not a live registry census: an id removed by a later change stays unguarded until it is added to the list, and the check says nothing about ids other specs add or remove.

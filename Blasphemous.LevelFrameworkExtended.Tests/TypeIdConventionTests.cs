@@ -33,8 +33,10 @@ public class TypeIdConventionTests
     private const string EnemySourceFile = "Components/EnemySpawnObjects.cs";
     private const string ElderBrotherSourceFile = "Components/ElderBrotherObjects.cs";
 
-    private static readonly Regex LevelObjectRegex = new(
-        @"new\s+LevelObject\s*\(\s*""([^""]+)""",
+    // Registrations in the main source use either the direct LevelObject form or the explicit
+    // platform opt-in wrapper. Keep both forms visible to the advisory convention audit.
+    private static readonly Regex CreatorRegistrationRegex = new(
+        @"(?:new\s+LevelObject|LedgeGrabPlatformRegistration\.Create)\s*\(\s*""([^""]+)""",
         RegexOptions.CultureInvariant);
     private static readonly Regex ObjectIdConstantRegex = new(
         @"internal\s+const\s+string\s+ObjectId\s*=\s*""([^""]+)""",
@@ -475,7 +477,7 @@ public class TypeIdConventionTests
                 continue;
             }
 
-            Match match = LevelObjectRegex.Match(line);
+            Match match = CreatorRegistrationRegex.Match(line);
             if (match.Success &&
                 match.Groups[1].Value.StartsWith("climbableWall-", StringComparison.Ordinal) &&
                 !expectationIds.Contains(match.Groups[1].Value))
@@ -729,12 +731,12 @@ public class TypeIdConventionTests
             registered,
             Path.Combine(root, ModSourceDirectory, MainSourceFile),
             $"{ModSourceDirectory}/{MainSourceFile}",
-            LevelObjectRegex);
+            CreatorRegistrationRegex);
         ReadIdsFromSource(
             registered,
             Path.Combine(root, ModSourceDirectory, EnemySourceFile),
             $"{ModSourceDirectory}/{EnemySourceFile}",
-            LevelObjectRegex);
+            CreatorRegistrationRegex);
         ReadIdsFromSource(
             registered,
             Path.Combine(root, ModSourceDirectory, ElderBrotherSourceFile),
@@ -750,6 +752,15 @@ public class TypeIdConventionTests
         Regex regex)
     {
         string[] lines = File.ReadAllLines(path);
+        ReadIdsFromLines(registered, lines, source, regex);
+    }
+
+    private static void ReadIdsFromLines(
+        List<RegisteredId> registered,
+        string[] lines,
+        string source,
+        Regex regex)
+    {
         for (int index = 0; index < lines.Length; index++)
         {
             string line = lines[index];
@@ -764,6 +775,23 @@ public class TypeIdConventionTests
                 registered.Add(new RegisteredId(match.Groups[1].Value, source, index + 1));
             }
         }
+    }
+
+    [Fact]
+    public void RegistrationAuditReadsDirectAndOptInWrappedCreatorIds()
+    {
+        string[] lines =
+        [
+            "new LevelObject(\"direct-test-id\",",
+            "// new LevelObject(\"commented-test-id\",",
+            "LedgeGrabPlatformRegistration.Create(\"wrapped-test-id\","
+        ];
+        List<RegisteredId> registered = [];
+
+        ReadIdsFromLines(registered, lines, SyntheticSource, CreatorRegistrationRegex);
+
+        Assert.Equal(["direct-test-id", "wrapped-test-id"], registered.Select(entry => entry.Id));
+        Assert.Equal([1, 3], registered.Select(entry => entry.Line));
     }
 
     private static void CheckPatternAndFamily(
@@ -957,7 +985,7 @@ public class TypeIdConventionTests
                 continue;
             }
 
-            Match idMatch = LevelObjectRegex.Match(line);
+            Match idMatch = CreatorRegistrationRegex.Match(line);
             if (idMatch.Success)
             {
                 currentId = idMatch.Groups[1].Value;
