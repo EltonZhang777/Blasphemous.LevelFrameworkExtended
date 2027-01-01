@@ -2,8 +2,9 @@
 
 This page states the naming convention for the `type` ids registered by this mod, and records the
 registry as it stands at the commit this page was written against. The convention is a community
-guideline, not an enforced grammar: the opt-in audit reports naming deviations, and one ungated check
-verifies the climbable-wall registrations described below.
+guideline, not an enforced grammar: the opt-in audit reports naming deviations, while separate
+ungated normal-run checks cover the shipped climbable-wall associations and the audit's accepted
+registration forms.
 
 The registry holds **312 registered creators**, and all 312 satisfy the pattern below. The number is
 final for this batch: the registration-repair batch (#163) ran last and deleted the redundant entries,
@@ -46,9 +47,11 @@ Expressed as a regular expression, for readers who want to check an id by eye:
 This pattern is descriptive. It is not wired into the build, and no test or tool enforces it. The
 opt-in advisory audit at [docs/agents/id-audit.md](agents/id-audit.md) (`BFLE_ID_AUDIT=1`) reports ids
 that break the convention, but it is not a gate: it does not run in CI and it does not fail a build.
-One check in the same file is ungated: the nine `climbableWall` registrations must construct
-a `WallClimbModifier`, parameterless or configured with its own size and offset, so that
-association does fail a normal test run.
+The same file also contains ungated normal-run checks: the nine `climbableWall` registrations must
+construct a `WallClimbModifier`, parameterless or configured with its own size and offset, and the
+climbable-wall art expectations and accepted registration forms have source-based tests. Those
+shipped associations do fail a normal test run when broken; they do not turn the naming convention
+itself into a build gate.
 
 ### Casing is significant at runtime
 

@@ -20,9 +20,9 @@ namespace Blasphemous.LevelFrameworkExtended.Tests;
 /// audit collects every violation and reports them in one assertion message, one
 /// <c>id: rule: detail</c> line each.
 /// <para>
-/// The climbable-wall registration check in this class is the one exception: it is not gated,
-/// because the association it asserts is a shipped contract. See
-/// <c>docs/agents/id-audit.md</c>.
+/// The climbable-wall registration and art checks in this class are deliberately ungated because
+/// those associations are shipped contracts. A synthetic parser regression for accepted
+/// registration forms also runs without the gate. See <c>docs/agents/id-audit.md</c>.
 /// </para>
 /// </remarks>
 public class TypeIdConventionTests

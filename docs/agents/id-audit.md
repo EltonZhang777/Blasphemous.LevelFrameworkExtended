@@ -1,6 +1,6 @@
 # Object creator id audit
 
-`Blasphemous.LevelFrameworkExtended.Tests/TypeIdConventionTests.cs` is an **advisory** audit of the type ids this mod registers. It reads source text only, adds no reference, and its convention checks evaluate nothing in a normal test run: they are gated on the environment variable `BFLE_ID_AUDIT`, and they do not fail anything unless that gate is deliberately opened. The one ungated check in the same file is described in [The ungated registration check](#the-ungated-registration-check).
+`Blasphemous.LevelFrameworkExtended.Tests/TypeIdConventionTests.cs` is an **advisory** audit of the type ids this mod registers. It reads source text only, adds no reference, and its convention checks evaluate nothing in a normal test run: they are gated on the environment variable `BFLE_ID_AUDIT`, and they do not fail anything unless that gate is deliberately opened. The same class also contains ungated normal-run checks for shipped climbable-wall associations and a synthetic parser regression for accepted registration forms; see [Ungated normal-run checks](#ungated-normal-run-checks).
 
 The convention it checks is recorded in [Object Creator type ids](../level-object-type-ids.md) and [ADR 0006](../adr/0006-object-creator-type-id-naming.md). The audit does not decide a rename. It reports what it sees, and a human decides.
 
@@ -10,11 +10,15 @@ The registry does not yet exhaust the object kinds the mod will grow, and the fa
 
 The audit also cannot make the decision a rename needs. It can detect that two ids are equal under a case-insensitive comparison, but it cannot know whether a name is the one the game uses, or whether a region segment describes the right place. Those are judgements about content. Renaming an id changes a public level-edit identifier, so the decision stays with a human even when the audit reports a violation.
 
-## The ungated registration check
+## Ungated normal-run checks
 
-One check in the same file is not gated on `BFLE_ID_AUDIT`: `EveryClimbableWallRegistrationUsesWallClimbModifier` asserts that each of the nine `climbableWall` registrations is built with a `WallClimbModifier`, parameterless or configured with its own size and offset. That association is a shipped contract rather than an open spelling convention, so reverting one registration to the pass-through modifier must fail a normal test run. The check reads the same source file with the same repository-root lookup and adds no assembly reference.
+Several checks in the same file do not depend on `BFLE_ID_AUDIT`:
 
-This is a deliberate exception to ADR 0007's statement that the audit does not run in CI and does not fail a build. The wall-climb spec requires this one association to be a normal-run gate; ADR 0007's advisory stance still governs every convention check above.
+- `EveryClimbableWallRegistrationUsesWallClimbModifier` asserts that each of the nine `climbableWall` registrations is built with a `WallClimbModifier`, parameterless or configured with its own size and offset. That association is a shipped contract rather than an open spelling convention, so reverting one registration to the pass-through modifier must fail a normal test run.
+- `OnlyTheHorizontalClimbableWallTilesRotateTheirArt` and its synthetic `[Fact]`/`[Theory]` companions assert the measured source-tile expectations and art rotations: the three horizontal tiles must rotate 90 degrees, the six upright tiles must not rotate, and malformed or contradictory source associations are rejected. These are normal-run source checks for shipped climbable-wall behavior.
+- `RegistrationAuditReadsDirectAndOptInWrappedCreatorIds` runs the registration parser on synthetic source to verify that both direct and opt-in wrapped registrations contribute their literal id and original line while whole-line comments are skipped. It is an ungated regression for the audit parser itself; it does not assert registry naming conventions and does not require the environment gate.
+
+These checks read source or synthetic text and add no assembly reference. They are deliberate exceptions to ADR 0007's statement that the audit does not run in CI and does not fail a build. The wall-climb spec requires the association checks to gate normal tests, while ADR 0007's advisory stance still governs every convention check above.
 
 ## How to run it
 
@@ -28,7 +32,7 @@ dotnet test Blasphemous.LevelFrameworkExtended.Tests --nologo -v q
 Remove-Item Env:BFLE_ID_AUDIT
 ```
 
-With the variable unset the convention checks return without asserting and pass; the climbable-wall registration check always runs. With `BFLE_ID_AUDIT=1` the convention checks collect every violation and fail once, with one `id: rule: detail` line per violation, so a single run shows all of them. On the tree this page was written against the audit reports:
+With the variable unset the convention checks return without asserting and pass; the ungated climbable-wall association and art checks and the synthetic registration-parser regression still run. With `BFLE_ID_AUDIT=1` the convention checks collect every violation and fail once, with one `id: rule: detail` line per violation, so a single run shows all of them. On the tree this page was written against the audit reports:
 
 ```text
 id-audit: 312 registered ids across 12 families; 0 violation(s).
@@ -61,7 +65,7 @@ All three lists reach the registry through the same `OnRegisterServices` loop, s
 7. **Deleted ids stay deleted.** Six ids are a fixed removal set, and the check prints the reason each one went. A creator that registers one again fails with the id, the reason and its source line; a fixture `"type"` that names one fails with the fixture path, the id and the reason, without also reporting the generic unresolved-type line.
    - Ticket #165 deleted `collectible`, `sprite-albero-stone`, `enemy-EN10`, `enemy-EN18` and `enemy-EV05` because the audit proved each could not work as a distinct creator. The per-id evidence is in [the registration audit](../registration-audit.md).
    - The lostdreams live review deleted `platform-droppable-wasteland-rock` for a different reason: it is not a broken registration but an art duplicate, loading the same `churches-field-spritesheet-improved_0` sub-sprite as `platform-solid-wasteland-floor`, and the product owner dropped it for that. The guard treats it like the other five — it may not come back silently — but the message says which cleanup removed it, so a future reader does not go looking for a #165 audit row that does not exist.
-8. **Climbable-wall association.** Each of the nine `climbableWall` registrations constructs a `WallClimbModifier`, parameterless or configured with its own size and offset. Unlike the checks above, this one is not gated on `BFLE_ID_AUDIT`; see [The ungated registration check](#the-ungated-registration-check).
+8. **Climbable-wall association.** Each of the nine `climbableWall` registrations constructs a `WallClimbModifier`, parameterless or configured with its own size and offset. Unlike the checks above, this one is not gated on `BFLE_ID_AUDIT`; see [Ungated normal-run checks](#ungated-normal-run-checks).
 
 The region vocabulary is deliberately **not** a hard check. A region token is only knowable from the scene a creator loads, which is a judgement about where a family lives, so the audit does not infer one.
 
