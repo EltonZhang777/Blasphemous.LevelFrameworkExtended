@@ -211,6 +211,23 @@ helper `run` 以 Debug 重建、部署并启动 Real-profile session `08bd53385b
 
 据此 **R04 三个重复键实例均整体拒绝，最后的看似有效值未被采用，原平台物理碰撞、站立和行走正常且所有测试平台均无任何抓边 hitbox；三条目标抓边 Error 各一条、无抓边 Warning 或部分安装证据；本轮无原生 NRE，仅保留既有无关启动项，该证据记为玩家报告通过**。经玩家确认累计 **17/22 项通过**；尚余 R05–R08 共 4 项拒绝与 E01 1 项探索性观察，共 5 项。“结合log判断是否通过。继续任务”只授权归档本轮证据及准备后续项目，不构成 R05 或任何后续项目的启动批准。**#228 与 #220 保持 OPEN。**
 
+**R05 保留 `ledge_grab` 命名空间缺分隔符行整实例拒绝且不损坏原平台的 Real-profile 实机记录（2027-01-01，玩家报告通过）。** 启动前按当次列出的两个保留命名空间畸形行实例、预期原平台碰撞及抓边行为、两条目标 Error 与不额外出现通用解析 Error 的判定条件取得玩家文字批准“批准启动 R05”，批准仅用于 R05。此前离线复核无需修改生产代码、夹具或矩阵：`reject-reserved-missing-separator` 夹具为 662 字节、SHA-256 `586CD3EA988DCCC4E610607F9EE1C175C1EAD36A4820424D8FB66A098D4B1BE6`，两个 `platform-solid-santos` 实例分别在有效选择器旁放置缺少 `=` 的保留几何键行与锚点键行。矩阵期望两者均整体 `Rejected`、无安装计划、各恰好一条 `MalformedGrabRow` Error 且无 Warning；缺少分隔符的保留行应由抓边消费者认领，而不是当普通未知行忽略后继续安装，也不应再产生一条通用解析 Error。当前同代码 Release 全量 `1560/1560` 与 `LedgeGrabFixture` 过滤 `51/51` 通过。启动前按名统计无运行中的游戏进程；工作树干净，HEAD 为 `40c9217a4aaac13830e6a51595e0b58bbf67f710`。profile 当时仍为 R04 通过夹具，1019 字节、SHA-256 `386A36A0C34E14B36E1BB9A99BE1E5E2CBF294384DB9241D984658F5B15AFF6A`，独立备份 `.tmp\real-profile-228\D08Z01S01.r04-passed-386a.json` 校验一致。随后把仓库 R05 夹具部署到 profile 的 `Modding\levels\Level Framework Extended\D08Z01S01.json`；部署时、helper 重建部署后及玩家退出后复核均为 662 字节、SHA-256 `586CD3EA988DCCC4E610607F9EE1C175C1EAD36A4820424D8FB66A098D4B1BE6`，与仓库夹具一致。
+
+helper `run` 以 Debug 重建、部署并启动 Real-profile session `ed9d8e3428c44388b921cc2d33c86c49`，PID `29396`；系统进程对象记录启动于 `2027-01-01T11:40:20.6972120+08:00`，helper 清单记录进程启动于 `2027-01-01T11:40:21.243899+08:00`（原始 UTC `2027-01-01T03:40:21.243899+00:00`）。helper 记录 deployment `deployed`、launch `launched`、启动证据 `mod_loaded=True` / `ready=True` / 未超时，记录时间为 `2027-01-01T11:40:36.145422+08:00`（仅启动证据）。实际部署的本次新构建插件 `Modding\plugins\LevelFrameworkExtended.dll` 为 216064 字节、SHA-256 `7EE3ADF0EE5AFBEAD8FEA2F9EC728AC90D80AED7200AE46E027B8C688B807138`，与本次 `publish` 产物、部署清单及玩家退出后的实际文件一致；数据依赖 `Modding\data\Blasphemous.NewbieEltonLibs.dll` 为 65536 字节、SHA-256 `79F362EA4DD2402C99F06401CF80C800985E90E5EBA46F22BB709F27AE7C2761`，同样一致。玩家首次回报可见结果时只读检查 PID 29396 仍在运行并响应，helper 清单仍为 `active`／`launched`、无快照，因此没有抓取最终快照或强杀覆盖；收到玩家明确回复“已退出”后复查按名统计 Blasphemous 进程为 0，才调用 helper `snapshot`。快照返回状态 `complete`、进程状态 `exited`、`process_running=false`，捕获于 `2027-01-01T11:45:56.195926+08:00`，`stop_decision=not_requested`，未请求或执行停止游戏。完整快照 BepInEx `290413` 字节（1626 行），SHA-256 `C0B6372102254E23D431FB78B24ADD850C7E470B116A21EA9DE471476B293A81`；Unity `388100` 字节（4867 行），SHA-256 `CCEAF166DE398BE484242DA9801CDFBDC334CD2F4CF825E6B965BE1A9D99865D`。
+
+日志核对版本与范围：BepInEx 第 29 行加载 `Level Framework Extended 0.2.0`，第 1463 行加载并激活 `D08Z01S01`、第 1466 行 `Applying level modifications for D08Z01S01`、第 1467–1468 行两条目标拒绝、第 1483 行 `Loaded level D08Z01S01`，第 1625 行 `Saving global data`、第 1626 行 `All mods disposed!`；Unity 第 44 行加载插件，第 4512 行加载并激活、第 4527 行应用修改、第 4528–4529 行两条目标拒绝、第 4581 行完成加载，第 4857 行 `Saving global data`、第 4867 行 `All mods disposed!`。两份日志均只记录一次 D08Z01S01 加载与一次应用修改，每个 id 的目标 Error 在每份原始日志中各出现一次；均有保存全局数据及正常退出清理记录。快照不含逐对象安装清单或抓取计数；所有测试平台的物理碰撞、站立和行走及无任何抓边 hitbox 由玩家直接报告，日志用于核对部署、范围、两条预期拒绝及所录异常。
+
+**R05 目标诊断与两个保留命名空间畸形行均归于可预期的整实例拒绝。** BepInEx 第 1467–1468 行与 Unity 第 4528–4529 行逐行对应，每条在每份原始日志中各出现一次，原文如下：
+
+- BepInEx 1467／Unity 4528：`[Error  :Level Framework Extended] lg-reserved-geometry-missing-equals: properties[1]: row 'ledge_grab_left_size_x 2' starts with the ledge-grab key 'ledge_grab_left_size_x' but has no '=' separator, so no ledge grab was installed.`
+- BepInEx 1468／Unity 4529：`[Error  :Level Framework Extended] lg-reserved-anchor-missing-equals: properties[1]: row 'ledge_grab_right_anchor_x -2' starts with the ledge-grab key 'ledge_grab_right_anchor_x' but has no '=' separator, so no ledge grab was installed.`
+
+两条均位于 `Applying level modifications` 之后、加载完成之前，分别指认索引 1 的原始畸形行及保留键名，并明确报告未安装抓边。两份原始日志中 `[Warning:Level Framework Extended]` 均为零匹配；对两个保留键名、`MissingSeparator`、`MalformedGrabRow` 与 `properties[1]` 的全文筛选各只命中这两条目标原文，没有第二条通用解析 Error、Warning 或忽略坏行后仍安装有效侧的记录。它们与离线 `MalformedGrabRow` 单条认领及“未安装”声明一致，是预期拒绝证据，不是玩法证明。
+
+**R05 日志边界及异常噪音。** 两份原始日志各恰有 4 条带 `[Error` 的记录：两条上述目标拒绝，加上既有的两类无关启动项，即损坏的 `Editor Mode\D03Z01S02.json`（BepInEx 第 75 行／Unity 第 147 行，`Newtonsoft.Json.JsonReaderException`）及 Custom Backgrounds 的 `probe-animated-invalid-duration`（BepInEx 第 106 行／Unity 第 178 行）。除这 4 条外无其它 `[Error`；原始日志中 `NullReferenceException`、`Ups! There was an unhandled exception`、StepDust 与 GhostTrail 栈均为 0，异常类型扫描也只见启动项的一次 `JsonReaderException`，未见 `MethodAccessException`、`Scene.get_handle`、donor invalid handle、`MissingMethodException`、`FileNotFoundException`、`TypeInitializationException`、`InvalidOperationException`、`ArgumentException` 或其它未归类异常。其它模组既有非 Error 提示或警告仍在（例如 Editor Mode 的导入诊断与 Debug Mod 提示），不归为本项抓边诊断，未删改任何原始日志。紧邻 R04 与 R02 的原生 StepDust／GhostTrail NRE 均为 0 次，R03 曾出现 37 次，R01 曾出现 52 次；历史频数不是受控 A/B，不据此推断根因已解决。玩家报告只陈述所有测试平台的物理碰撞、站立和行走均正常且无任何抓边 hitbox，未进一步说明其它可见异常；本轮无新截图或连续录屏。
+
+据此 **R05 两个保留 `ledge_grab` 命名空间畸形行实例均整体拒绝，未被当普通未知行忽略后继续安装；每份原始日志恰有一条 `MalformedGrabRow` 对应各 id，无额外通用解析诊断、抓边 Warning 或部分安装证据；所有测试平台的物理碰撞、站立和行走正常且均无任何抓边 hitbox，本轮无原生 NRE；该证据记为玩家报告通过**。经玩家确认累计 **18/22 项通过**；尚余 R06–R08 共 3 项拒绝与 E01 1 项探索性观察，共 4 项。“结合log判断是否通过。继续任务”只授权归档本轮证据及准备后续项目，不构成 R06 或任何后续项目的启动批准。**#228 与 #220 保持 OPEN。**
+
 ## 运行前提
 
 - 夹具只属于测试项目：[夹具根目录](../../test/ledge-grab-fixtures/)。每个场景夹具是一个完整的候选 LevelEdit 文档，内部含合法的 `additions`、`modifications`、`deletions` 结构；需要观察的目标在 `additions`。自动测试已证明发布、`publish` 与 zip 包装不包含这些夹具，且仓库没有为测试启用永久部署 opt-in。人工执行时只把双方确认过的测试夹具交给获批的测试 profile，不把夹具或测试输出复制进发布包，不修改任何真实 profile。
@@ -235,7 +252,7 @@ helper `run` 以 Debug 重建、部署并启动 Real-profile session `08bd53385b
 
 ## 运行项目
 
-以下 22 项的初始状态均为**未执行**。目前 P01、P02、P03、修正后的 P04、修正后的 P05、修正后的 P06、修正后的 P07、修正后的 P08、修正后的 P09、修正后的 P10、修正后的 P11、P12、P13、R01、R02、R03 与 R04 已取得玩家的实机通过报告，共 **17/22 项通过**；P04、P05 的各自首轮失败保留为历史，P06–P11 未启动的旧提案及离线修正记录只作历史，均不计入通过。其余 **5 项仍为未执行/待确认**：R05–R08 共 4 项拒绝，以及 E01 探索性观察 1 项（探索项不设保证性通过门槛，不能计入保证性实机通过）。这些项目的目标、起始、动作和预期须先由用户确认场景与可达性、实际操作与阈值；未取得新的当次启动批准前不启动游戏。P01、P04–P13、R01、R02、R03、R04 的当次玩家通过与日志快照、P11 单帧静态几何核对、P02 的玩家手动重启观察及无 helper 快照边界见开头记录；“继续”只授权完成本轮证据归档及后续准备，不构成后续项目的启动批准。
+以下 22 项的初始状态均为**未执行**。目前 P01、P02、P03、修正后的 P04、修正后的 P05、修正后的 P06、修正后的 P07、修正后的 P08、修正后的 P09、修正后的 P10、修正后的 P11、P12、P13、R01、R02、R03、R04 与 R05 已取得玩家的实机通过报告，共 **18/22 项通过**；P04、P05 的各自首轮失败保留为历史，P06–P11 未启动的旧提案及离线修正记录只作历史，均不计入通过。其余 **4 项仍为未执行/待确认**：R06–R08 共 3 项拒绝，以及 E01 探索性观察 1 项（探索项不设保证性通过门槛，不能计入保证性实机通过）。这些项目的目标、起始、动作和预期须先由用户确认场景与可达性、实际操作与阈值；未取得新的当次启动批准前不启动游戏。P01、P04–P13、R01、R02、R03、R04、R05 的当次玩家通过与日志快照、P11 单帧静态几何核对、P02 的玩家手动重启观察及无 helper 快照边界见开头记录；“继续”只授权完成本轮证据归档及后续准备，不构成后续项目的启动批准。
 
 ### 1. P01 未配置的支持平台对照（`positive-unconfigured-control`）
 
@@ -420,6 +437,8 @@ helper `run` 以 Debug 重建、部署并启动 Real-profile session `08bd53385b
 - 动作（待确认）：每 id 先 S，再分别做 A-left 与 A-right；对有效选择器指向的 left/right 侧重点试着抓边，确认保留命名空间的坏行不会被当普通未知行后照常安装。
 - 预期可见结果（待实机核实）：两个实例均整体拒绝，原平台保留可站立/可用，左右无抓边/悬挂残留。离线均 `Rejected`、无计划；各 id 预期恰好一条抓边 `MalformedGrabRow` Error（由抓边消费者认领，不应另报一条通用解析 Error），分别含 `starts with the ledge-grab key 'ledge_grab_left_size_x' but has no '=' separator` 与 `starts with the ledge-grab key 'ledge_grab_right_anchor_x' but has no '=' separator`。
 - 回传证据：每 id 的 S 与左右 A 视频/截图；日志完整原文并数清错误条数（离线各一条抓边 Error、无重复通用诊断）；记录原平台是否原样可用及是否出现堆栈/部分安装。
+
+- **运行状态（2027-01-01）：玩家报告通过，见开头 R05 实机记录。** 玩家亲报所有测试平台的物理碰撞、站立和行走均正常，均无任何抓边 hitbox；首次报告时进程仍在运行，等待玩家确认退出后才抓取快照。一次实际加载中各出现一条对应整实例拒绝的 `MalformedGrabRow` Error，无额外通用解析诊断或目标 Warning，无原生 NRE。玩法由玩家直接确认，本轮无新截图或连续录屏。
 
 ### 19. R06 调优键指向未选择侧拒绝（`reject-tuning-unselected-side`）
 
