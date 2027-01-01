@@ -22,6 +22,13 @@ rewrite their historical review evidence or turn any automated result into playe
   installation, production assets and historical verdicts were not edited. The old profile
   D08 files were preserved as timestamped backups under `%TEMP%`, not deleted. Each
   temporary replacement was limited to the separately disclosed fixture for its run.
+- **Explicit final-review specification approval (2027-01-01).** Final-review round 1 reported
+  two P1 conflicts between the frozen requirements and the runtime amendments below. The earlier
+  runtime text inferred authorization from a general instruction to continue; that inference
+  was not a specification amendment. The user was shown the exact boundaries and explicitly
+  approved remediation specification #229, `[Spec] Authorize the verified Chime Ringer startup exceptions`, on 2027-01-01. That approval is the authority for the two narrow amendments
+  recorded below. It does not retroactively change the historical issue snapshots or broaden
+  either exception.
 - The genuinely final Release artifact described below was built and tested locally. At the
   time the runtime-fix findings were written it had not been deployed or launched; the most
   recent deployment then was a temporary diagnostic build. Two separately approved player runs
@@ -115,10 +122,13 @@ prediction would have left the real requested placement terminally skipped.
 
 ## Startup-manager amendment
 
-The instruction to continue fixing the observed absence authorizes a narrowly owner-scoped
-repair of the missing startup reference. It does not authorize globally creating native trap
-managers, modifying unrelated enemies/traps or catching the original bell dispatch exception.
-The bell-time protection from #215 remains in force.
+Final-review round 1 correctly found that the frozen #213/#215 requirement snapshots did not
+authorize the private fallback below; a general instruction to continue resolving the observed
+absence was not itself a specification amendment. On 2027-01-01 the user explicitly approved
+remediation specification #229, which authorizes this narrowly owner-scoped startup-reference
+preparation. It does not authorize globally creating native trap managers, modifying unrelated
+enemies/traps or catching the original bell dispatch exception. The bell-time protection from
+#215 remains in force.
 
 `IChimeActivationPort.TryEstablishMissingStartupManager` is called only after the core has freshly
 observed a live, owned, still-inactive Chime with a live triggerer and a null manager:
@@ -155,12 +165,12 @@ inactive provider does not bypass the guard. Neither successful startup preparat
 supported animation shape constitutes proof that a particular bell will be allowed to dispatch:
 that remains a fresh event-time decision with bounded diagnostics.
 
-This additive amendment supersedes the original #215 design statements that the adapter could
-never write a manager reference or synthesize any provider. Those statements accurately record
-the original approval boundary. The live implementation now permits only the private startup
-fallback described above; it still never repairs an arbitrary live provider, relinks a live
-manager's trap list, replaces a cached manager, suppresses a native dispatch exception, or calls
-`Trigger` from the adapter.
+The original #215 design statements that the adapter could never write a manager reference or
+synthesize any provider accurately record the earlier approval boundary; they were not silently
+superseded by the runtime work. Remediation specification #229 now explicitly authorizes only
+the private startup fallback described above. The implementation still never repairs an
+arbitrary live provider, relinks a live manager's trap list, replaces a cached manager,
+suppresses a native dispatch exception, or calls `Trigger` from the adapter.
 
 ### Runtime observation after the manager-only fix
 
@@ -193,8 +203,11 @@ those uninitialized empty tables as proof that the real controller lacked its ca
 
 ## Uninitialized-native-Animator amendment
 
-This is a narrow eligibility amendment to the #216 Option A screen, not a claim that the
-unobserved controller shape was runtime-confirmed.
+Final-review round 1 correctly found that the frozen #216 requirement snapshot required the
+runtime shape check and did not authorize this deferral. On 2027-01-01 the user explicitly
+approved remediation specification #229, which authorizes this narrow eligibility amendment to
+the #216 Option A screen for the exact conditions below. It is not a claim that the unobserved
+controller shape was runtime-confirmed.
 
 - `ChimeAnimatorObservation` now carries `AnimatorInitialized` and
   `ControllerIsNativeRuntimeController`. After the adapter has checked that a controller is

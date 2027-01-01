@@ -8,11 +8,15 @@ coordinator review; this worker did not stage, commit, push, or write to GitHub.
 
 ## Status and claim boundary
 
-- **Runtime amendment (later on 2026-12-26):** the real-profile diagnosis and the user's
-  instruction to continue fixing it added a bounded startup-reference preparation. The original
-  decision text below records the first implementation and review accurately, but statements
-  that no manager reference is ever written or that a provider is never created are superseded
-  for this one startup fallback. See
+- **Runtime amendment and explicit specification approval:** the real-profile diagnosis added a
+  bounded startup-reference preparation. Final-review round 1 found that the frozen #215 and
+  #213 requirements did not authorize it. On 2027-01-01 the user explicitly approved remediation
+  specification #229, which authorizes only the owner-scoped startup trap-manager fallback and
+  preserves the bell-time guard and the prohibitions on repairing or replacing existing
+  providers and on synthesizing a global provider. The original decision text below records
+  the first implementation and review accurately; statements that no manager reference is ever
+  written or that a provider is never created are superseded only for this approved fallback.
+  See
   [`issue-217-real-profile-chime-runtime.md`](issue-217-real-profile-chime-runtime.md). Bell-time
   protection and the prohibition on repairing/relinking/replacing an existing live provider are
   unchanged. The real-profile automated counts and pending manual boundary are recorded there.
@@ -395,9 +399,10 @@ test counts or from assuming an environment variable took effect.
   missing provider; existing managers are not auto-updated on additive scenes; triggerers
   resolve a manager only in `Awake`; a stale list is not pruned. Policy re-evaluates only what
   the game actually exposes at each bell. Originally it never wrote a reference, appended traps,
-  retried `LinkToSceneTraps`, or synthesized a provider. The later startup amendment allows
-  exactly one owner-private native manager preparation when the clone's triggerer has no
-  manager; it does not change stock or patch any existing provider. A frozen unusable graph at
+  retried `LinkToSceneTraps`, or synthesized a provider. The later owner-scoped startup fallback,
+  explicitly authorized by remediation specification #229, allows exactly one owner-private
+  native manager preparation when the clone's triggerer has no manager; it does not change
+  stock or patch any existing provider. A frozen unusable graph at
   bell time stays suppressed
   (bounded warnings); late recovery works only when native readiness/state really changes
   (including reload/respawn or another authorized owner of that state).
