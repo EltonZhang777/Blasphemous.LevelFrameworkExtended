@@ -246,6 +246,23 @@ helper `run` 以 Debug 重建、部署并启动 Real-profile session `f8ba6275b5
 
 据此 **R06 两个跨侧调优实例均整体拒绝，未只忽略未选侧的键而安装已选侧；第一实例的 `GeometryForUnselectedSide` 与 `AnchorForUnselectedSide`、第二实例的 `GeometryForUnselectedSide` 各一条，无抓边 Warning 或部分安装证据；所有测试平台的物理碰撞、站立和行走正常且均无任何抓边 hitbox，本轮无原生 NRE；该证据记为玩家报告通过**。经玩家确认累计 **19/22 项通过**；尚余 R07–R08 共 2 项拒绝与 E01 1 项探索性观察，共 3 项。“结合log判断是否通过。继续任务”只授权归档本轮证据及准备后续项目，不构成 R07 或任何后续项目的启动批准。**#228 与 #220 保持 OPEN。**
 
+**R07 无选择器调优键整实例拒绝且保留原平台属性的 Real-profile 实机记录（2027-01-01，玩家报告通过）。** 启动前按当次列出的两个无选择器调优实例、预期原平台碰撞及抓边行为、两条目标 Error 与无未知键 Warning 的判定条件取得玩家文字批准“批准启动 R07”，批准仅用于 R07。此前离线复核无需修改生产代码、夹具或矩阵：`reject-tuning-without-selector` 夹具为 694 字节、SHA-256 `48C1EA272C57F70205A6A5EFC0CE35CDD8448998CB7A0D2127D42B441D763E1A`，两个 `platform-solid-santos` 实例分别只带几何调优键或锚点调优键，均无 `ledge_grab` 选择器，并携带 `object_method = single` 等原平台属性。矩阵期望两者均整体不安装抓边、各一条 `GeometryWithoutSelector`／`AnchorWithoutSelector` Error、无未知键 Warning，且 `PlatformProperties` 保留原平台键（第一实例保留 `object_method = single`；第二实例保留 `object_method = single` 与 `x_boundary = outer`，绑定为 `Outer`）。当前同代码 Release 全量 `1560/1560` 与 `LedgeGrabFixture` 过滤 `51/51` 通过。启动前按名统计无运行中的游戏进程；工作树干净，HEAD 为 `9e2bb952584c163cd777ce1dd07df8f553ee65e2`。profile 当时仍为 R06 通过夹具，712 字节、SHA-256 `ED4718EF2F065224D97C0676550EE94BC11EFE23F7FE9F3B090E45F56A3E8909`，独立备份 `.tmp\real-profile-228\D08Z01S01.r06-passed-ed47.json` 校验一致。随后把仓库 R07 夹具部署到 profile 的 `Modding\levels\Level Framework Extended\D08Z01S01.json`；部署时、helper 重建部署后及玩家退出后复核均为 694 字节、SHA-256 `48C1EA272C57F70205A6A5EFC0CE35CDD8448998CB7A0D2127D42B441D763E1A`，与仓库夹具一致。
+
+helper `run` 以 Debug 重建、部署并启动 Real-profile session `d230e8caf5ff472fa7a8fdb31ba4e77f`，PID `30032`；系统进程对象记录启动于 `2027-01-01T12:37:54.4913514+08:00`，helper 清单记录进程启动于 `2027-01-01T12:37:55.072234+08:00`（原始 UTC `2027-01-01T04:37:55.072234+00:00`）。helper 记录 deployment `deployed`、launch `launched`、启动证据 `mod_loaded=True` / `ready=True` / 未超时，记录时间为 `2027-01-01T12:38:07.586872+08:00`（仅启动证据）。实际部署的本次新构建插件 `Modding\plugins\LevelFrameworkExtended.dll` 为 216064 字节、SHA-256 `EA469075154FD48E1C8F0B99AF2EE11C7117E48E7986F7D2EAED7D9C2A5D206E`，与本次 `publish` 产物、部署清单及玩家退出后的实际文件一致；数据依赖 `Modding\data\Blasphemous.NewbieEltonLibs.dll` 为 65536 字节、SHA-256 `79F362EA4DD2402C99F06401CF80C800985E90E5EBA46F22BB709F27AE7C2761`，同样一致。玩家报告时只读确认按名统计 Blasphemous 进程为 0；helper `snapshot` 返回状态 `complete`、进程状态 `exited`、`process_running=false`，捕获于 `2027-01-01T12:42:53.902831+08:00`，`stop_decision=not_requested`，未请求或执行停止游戏。完整快照 BepInEx `55733` 字节（653 行，末行在退出时截断为不完整文本），SHA-256 `71DFAB627C4FB99377A120E56659D08CDBBA333A1B75D3A07F10A72558329631`；Unity `75735` 字节（1238 行），SHA-256 `1E3003F8AF2D118C15A1601D08B74AC9A63B4A95B0AC682AFFA5C8C8E9F7B92A`。
+
+日志核对版本、范围与截断边界：BepInEx 第 29 行加载 `Level Framework Extended 0.2.0`，第 559 行加载并激活 `D08Z01S01`、第 562 行 `Applying level modifications for D08Z01S01`、第 563–564 行两条目标拒绝、第 580 行 `Loaded level D08Z01S01`；其后仍有运行与返回 MainMenu 的记录（第 648 行），但原始快照止于第 653 行不完整文本 `[Warning: Unity Log] SpawnManager: Pending spawn PrieDieu wi`，未见本文件内的 `Saving global data` 或 `All mods disposed!`，不补写或声称其自身清理记录完整。Unity 第 44 行加载插件，第 935 行加载并激活、第 950 行应用修改、第 951–952 行两条目标拒绝、第 1005 行完成加载，第 1228 行 `Saving global data`、第 1238 行 `All mods disposed!`，有保存全局数据及正常退出清理记录。两份日志均只记录一次 D08Z01S01 加载与一次应用修改，两个 id 的目标 Error 在每份原始日志中各出现一次，且均在已确认加载完成之前记录，不受 BepInEx 末行截断影响。快照不含逐对象安装清单、抓取计数或运行时属性绑定读取；原平台属性保留与 `Outer` 绑定由离线矩阵／测试证明，日志用于核对部署、范围、两条预期拒绝及无未知键 Warning，原平台物理碰撞、站立、行走及无任何抓边 hitbox 由玩家直接报告。
+
+**R07 目标诊断与两个无选择器调优键均归于可预期的整实例拒绝。** BepInEx 第 563–564 行与 Unity 第 951–952 行逐行对应，每条在每份原始日志中各出现一次，原文如下：
+
+- BepInEx 563／Unity 951：`[Error  :Level Framework Extended] lg-geometry-without-selector: properties[0]: the ledge-grab geometry key 'ledge_grab_left_size_x' was supplied without a 'ledge_grab' selector, so no ledge grab was installed.`
+- BepInEx 564／Unity 952：`[Error  :Level Framework Extended] lg-anchor-without-selector: properties[1]: the ledge-grab anchor key 'ledge_grab_right_anchor_x' was supplied without a 'ledge_grab' selector, so no ledge grab was installed.`
+
+两条均位于 `Applying level modifications` 之后、加载完成之前，分别指认第一实例索引 0 的几何调优键及第二实例索引 1 的锚点调优键，明确说明没有 `ledge_grab` 选择器、未安装抓边。两份原始日志中 `[Warning:Level Framework Extended]` 均为零匹配，无未知键 Warning 或静默禁用信息。它们与离线 `GeometryWithoutSelector`／`AnchorWithoutSelector` 预期一致；离线矩阵还确认两个实例的 `PlatformProperties` 保留原平台键，第二实例的原平台绑定为 `Outer`。玩家报告原平台物理碰撞、站立和行走正常且均无任何抓边 hitbox，与保留原平台配置的预期并存；本轮无新截图或连续录屏，不把未直接可见的边界差异写成玩家观察。
+
+**R07 日志边界及异常噪音。** 两份原始日志各恰有 3 条带 `[Error` 的记录：两条上述目标拒绝，加既有的损坏 `Editor Mode\D03Z01S02.json` 启动项（BepInEx 第 74 行／Unity 第 146 行，`Newtonsoft.Json.JsonReaderException`）。本轮 Custom Backgrounds 测试模组仍输出了非 Error 的系列配置与观察消息，但此前多轮快照中出现的 `probe-animated-invalid-duration` Error 本轮未出现，不把未出现的行写成已观察到。除这 3 条外无其它 `[Error`；原始日志中 `NullReferenceException`、`Ups! There was an unhandled exception`、StepDust 与 GhostTrail 栈均为 0，异常类型扫描也只见启动项的一次 `JsonReaderException`，未见 `MethodAccessException`、`Scene.get_handle`、donor invalid handle、`MissingMethodException`、`FileNotFoundException`、`TypeInitializationException`、`InvalidOperationException`、`ArgumentException` 或其它未归类异常。其它模组既有非 Error 提示或警告仍在（例如 HarmonyX 与 Modding API 的启动警告、Editor Mode 的上下文提示），不归为本项抓边诊断，未删改任何原始日志。紧邻 R06、R05、R04 与 R02 的原生 StepDust／GhostTrail NRE 均为 0 次，R03 曾出现 37 次，R01 曾出现 52 次；历史频数不是受控 A/B，不据此推断根因已解决。玩家报告只陈述所有测试平台的物理碰撞、站立和行走均正常且无任何抓边 hitbox，未进一步说明其它可见异常。
+
+据此 **R07 两个无选择器调优实例均整体拒绝，未被当作未知键或静默禁用；日志各一条 `GeometryWithoutSelector` 与 `AnchorWithoutSelector`，无目标 Warning，离线确认原平台 `object_method = single` 与第二实例 `x_boundary = outer` 被保留并绑定；玩家报告所有测试平台的物理碰撞、站立和行走正常且均无任何抓边 hitbox，本轮无原生 NRE；BepInEx 快照末行截断与 Unity 完整清理如实记录，该证据记为玩家报告通过**。经玩家确认累计 **20/22 项通过**；尚余 R08 1 项拒绝与 E01 1 项探索性观察，共 2 项。“结合log判断是否通过。继续任务”只授权归档本轮证据及准备后续项目，不构成 R08 或任何后续项目的启动批准。**#228 与 #220 保持 OPEN。**
+
 ## 运行前提
 
 - 夹具只属于测试项目：[夹具根目录](../../test/ledge-grab-fixtures/)。每个场景夹具是一个完整的候选 LevelEdit 文档，内部含合法的 `additions`、`modifications`、`deletions` 结构；需要观察的目标在 `additions`。自动测试已证明发布、`publish` 与 zip 包装不包含这些夹具，且仓库没有为测试启用永久部署 opt-in。人工执行时只把双方确认过的测试夹具交给获批的测试 profile，不把夹具或测试输出复制进发布包，不修改任何真实 profile。
@@ -270,7 +287,7 @@ helper `run` 以 Debug 重建、部署并启动 Real-profile session `f8ba6275b5
 
 ## 运行项目
 
-以下 22 项的初始状态均为**未执行**。目前 P01、P02、P03、修正后的 P04、修正后的 P05、修正后的 P06、修正后的 P07、修正后的 P08、修正后的 P09、修正后的 P10、修正后的 P11、P12、P13、R01、R02、R03、R04、R05 与 R06 已取得玩家的实机通过报告，共 **19/22 项通过**；P04、P05 的各自首轮失败保留为历史，P06–P11 未启动的旧提案及离线修正记录只作历史，均不计入通过。其余 **3 项仍为未执行/待确认**：R07–R08 共 2 项拒绝，以及 E01 探索性观察 1 项（探索项不设保证性通过门槛，不能计入保证性实机通过）。这些项目的目标、起始、动作和预期须先由用户确认场景与可达性、实际操作与阈值；未取得新的当次启动批准前不启动游戏。P01、P04–P13、R01、R02、R03、R04、R05、R06 的当次玩家通过与日志快照、P11 单帧静态几何核对、P02 的玩家手动重启观察及无 helper 快照边界见开头记录；“继续”只授权完成本轮证据归档及后续准备，不构成后续项目的启动批准。
+以下 22 项的初始状态均为**未执行**。目前 P01、P02、P03、修正后的 P04、修正后的 P05、修正后的 P06、修正后的 P07、修正后的 P08、修正后的 P09、修正后的 P10、修正后的 P11、P12、P13、R01、R02、R03、R04、R05、R06 与 R07 已取得玩家的实机通过报告，共 **20/22 项通过**；P04、P05 的各自首轮失败保留为历史，P06–P11 未启动的旧提案及离线修正记录只作历史，均不计入通过。其余 **2 项仍为未执行/待确认**：R08 1 项拒绝，以及 E01 探索性观察 1 项（探索项不设保证性通过门槛，不能计入保证性实机通过）。这些项目的目标、起始、动作和预期须先由用户确认场景与可达性、实际操作与阈值；未取得新的当次启动批准前不启动游戏。P01、P04–P13、R01、R02、R03、R04、R05、R06、R07 的当次玩家通过与日志快照、P11 单帧静态几何核对、P02 的玩家手动重启观察及无 helper 快照边界见开头记录；“继续”只授权完成本轮证据归档及后续准备，不构成后续项目的启动批准。
 
 ### 1. P01 未配置的支持平台对照（`positive-unconfigured-control`）
 
@@ -477,6 +494,8 @@ helper `run` 以 Debug 重建、部署并启动 Real-profile session `f8ba6275b5
 - 动作（待确认）：每 id 先 S；做 A-left、A-right，不能因为没写 `ledge_grab` 就把它们当作与 P01 相同的未配置对照而跳过验证。
 - 预期可见结果（待实机核实）：虽无 selector，只要提供了抓边调优键就拒绝整个实例，不安装任何侧；原平台配置仍应用，`object_method = single` 与第二实例的 `x_boundary = outer` 不被剥离或改写，平台可站立/使用，无抓边残留。离线均 `Rejected`、无计划，`PlatformProperties` 保留这些原平台键，绑定到原平台属性；第一 id 预期一条 `GeometryWithoutSelector` Error，说明 `ledge_grab_left_size_x` 是在没有 `ledge_grab` 选择器时提供；第二 id 预期一条 `AnchorWithoutSelector` Error，说明 `ledge_grab_right_anchor_x` 是在没有选择器时提供。它们不是未知键 Warning，也不是静默禁用。
 - 回传证据：两 id 的 S/左右 A 录屏；启动日志原文及 Error/Warning 数（离线各一条抓边 Error、无未知键 Warning）；可观察的原平台行为说明；若第二实例 x 边界在 single 下没有直接可见变化，不臆造可见差异，离线保留绑定证据只证明保留配置，原平台可靠站立仍由实机观察。
+
+- **运行状态（2027-01-01）：玩家报告通过，见开头 R07 实机记录。** 玩家亲报所有测试平台的物理碰撞、站立和行走均正常，均无任何抓边 hitbox；一次实际加载中各出现一条 `GeometryWithoutSelector`／`AnchorWithoutSelector`，无目标 Warning，无原生 NRE。原平台属性保留与绑定由离线矩阵确认；本轮无新截图或连续录屏，BepInEx 快照末行截断与 Unity 完整清理已如实记录。
 
 ### 21. R08 抓边与 effective Fill 冲突：拒绝抓边、保留原 Fill（`reject-grab-with-fill`）
 
