@@ -155,6 +155,25 @@ helper `run` 以 Debug 重建、部署并启动 Real-profile session `c7704117dc
 
 据此 **R01 三个空值实例均整体拒绝，原平台碰撞仍正常，三个实例均无任何可见抓边 hitbox；三条目标抓边 Error 各一条、无抓边 Warning 或部分安装证据，该证据记为玩家报告通过；本轮大量原生 StepDust／GhostTrail NRE 作为未解决归因的运行环境噪音单独披露**。经玩家确认累计 **14/22 项通过**；尚余 R02–R08 共 7 项拒绝与 E01 1 项探索性观察，共 8 项。“继续任务”只授权归档本轮证据及准备后续项目，不构成 R02 或任何后续项目的启动批准。**#228 与 #220 保持 OPEN。**
 
+**R02 畸形数值整实例拒绝且不损坏原平台的 Real-profile 实机记录（2027-01-01，玩家报告通过）。** 启动前按当次列出的四个畸形数值实例、预期原平台碰撞及抓边行为、四条目标 Error 的判定条件取得玩家文字批准“批准部署并启动 R02”；工具中断后玩家再次明确“继续批准部署并启动 R02”，批准仅用于 R02。此前离线复核无需修改生产代码、夹具或矩阵：`reject-malformed-numbers` 夹具为 1247 字节、SHA-256 `5A33FEC6A510042BA1FEC86C86D56F42C51CAC28AAC82B904D287E60BB1407E5`。四个实例均期望整体 `Rejected`、无安装计划、各一条抓边 Error 且无通用畸形数值 Warning；前三项为 `InvalidGeometryValue`，第四项为 `InvalidAnchorValue`。当前同代码 Release 全量 `1560/1560` 与 `LedgeGrabFixture` 过滤 `51/51` 通过，本轮无需重新修改或重跑代码测试。启动前按名统计无运行中的游戏进程；工作树干净，HEAD 为 `931b48283f4f3a18461d1ad53239ab2d3ed77001`。profile 当时仍为 R01 通过夹具，853 字节、SHA-256 `0207D00ECE43C62753627FFF0947CAA7B892688B5A4BDC8F440B942FE67019D1`；先原样备份至 `.tmp\real-profile-228\D08Z01S01.r01-passed-0207.json` 并校验一致。随后把仓库 R02 夹具部署到 profile 的 `Modding\levels\Level Framework Extended\D08Z01S01.json`；部署时、helper 重建部署后及玩家退出后复核均为 1247 字节、SHA-256 `5A33FEC6A510042BA1FEC86C86D56F42C51CAC28AAC82B904D287E60BB1407E5`，与仓库夹具一致。
+
+helper `run` 以 Debug 重建、部署并启动 Real-profile session `b9618e0fded14df4aaedcac164982bf0`，PID `31300`；系统进程对象记录启动于 `2027-01-01T10:58:13.7560049+08:00`，helper 清单记录进程启动于 `2027-01-01T10:58:14.274573+08:00`（原始 UTC `2027-01-01T02:58:14.274573+00:00`）。helper 记录 deployment `deployed`、launch `launched`、启动证据 `mod_loaded=True` / `ready=True` / 未超时，记录时间为 `2027-01-01T10:58:26.843319+08:00`（仅启动证据）。实际部署的本次新构建插件 `Modding\plugins\LevelFrameworkExtended.dll` 为 216064 字节、SHA-256 `724E90904EEC2485E5C79D393AA9F8270E7B96FF0B7976AD9308FE8713E31339`，与本次 `publish` 产物及玩家退出后的实际文件一致；数据依赖 `Modding\data\Blasphemous.NewbieEltonLibs.dll` 为 65536 字节、SHA-256 `79F362EA4DD2402C99F06401CF80C800985E90E5EBA46F22BB709F27AE7C2761`，同样一致。玩家报告时只读确认按名统计 Blasphemous 进程为 0；helper `snapshot` 返回状态 `complete`、进程状态 `exited`、`process_running=false`，捕获于 `2027-01-01T11:03:28.998187+08:00`，`stop_decision=not_requested`，未请求或执行停止游戏。完整快照 BepInEx `178042` 字节（1149 行），SHA-256 `5655CE431BAC82EC5C62573AEF9ED5636E95FEFC6C9221E5B51F36B5944F314A`；Unity `239675` 字节（3143 行），SHA-256 `370CCD2F4310CF7F3FB34B5D202E00E23945DA8CBE1B06ECB2A6232E6DAF951E`。
+
+日志核对版本与范围：BepInEx 第 29 行加载 `Level Framework Extended 0.2.0`，第 1041 行 `Applying level modifications for D08Z01S01`、第 1042–1045 行四条目标拒绝、第 1060 行 `Loaded level D08Z01S01`，其后持续有运行记录并切换到 MainMenu；该原始 BepInEx 快照止于第 1149 行不完整文本 `[Info   : Uni`，未见本文件内的 `All mods disposed!`，不补写或声称其自身清理记录完整。Unity 第 44 行加载插件，第 2830 行应用修改、第 2831–2834 行四条目标拒绝、第 2886 行完成加载，第 3130 行 `Saving global data`、第 3140 行 `All mods disposed!`，有保存全局数据及正常退出清理记录。快照不含逐对象安装清单或抓取计数；原平台碰撞、站立、移动及无任何抓边 hitbox 由玩家直接报告，日志用于核对这轮实际部署、范围、四条预期拒绝及所录异常。
+
+**R02 目标诊断与四个畸形数值均归于可预期的整实例拒绝。** BepInEx 第 1042–1045 行与 Unity 第 2831–2834 行逐行对应，每条在每份原始日志中各出现一次，原文如下：
+
+- BepInEx 1042／Unity 2831：`[Error  :Level Framework Extended] lg-number-text: properties[1]: the ledge-grab geometry key 'ledge_grab_left_size_x' has invalid value 'not-a-number'; it must be a finite number greater than zero, so no ledge grab was installed.`
+- BepInEx 1043／Unity 2832：`[Error  :Level Framework Extended] lg-number-zero-size: properties[1]: the ledge-grab geometry key 'ledge_grab_right_size_y' has invalid value '0'; it must be a finite number greater than zero, so no ledge grab was installed.`
+- BepInEx 1044／Unity 2833：`[Error  :Level Framework Extended] lg-number-offset-nan: properties[1]: the ledge-grab geometry key 'ledge_grab_left_offset_y' has invalid value 'NaN'; it must be a finite number, so no ledge grab was installed.`
+- BepInEx 1045／Unity 2834：`[Error  :Level Framework Extended] lg-number-anchor-infinity: properties[1]: the ledge-grab anchor key 'ledge_grab_right_anchor_x' has invalid value 'Infinity'; it must be a finite number, so no ledge grab was installed.`
+
+四条均位于 `Applying level modifications` 之后、加载完成之前；前三条由非数字、零大小、非有限 offset 触发 `InvalidGeometryValue`，第四条由非有限 anchor 触发 `InvalidAnchorValue`。两份原始日志中 `[Warning:Level Framework Extended]` 均为零匹配，没有只忽略坏值后仍安装看似有效侧的信息，也没有该实例的原平台通用畸形数值 Warning。它们与离线预期及“未安装”声明一致，是预期拒绝证据，不是玩法证明。
+
+**R02 日志边界及异常噪音。** 两份原始日志各恰有 6 条带 `[Error` 的记录：四条上述目标拒绝，加上既有的两类无关启动项，即损坏的 `Editor Mode\D03Z01S02.json`（BepInEx 第 75 行／Unity 第 147 行，`Newtonsoft.Json.JsonReaderException`）与 Custom Backgrounds 的 `probe-animated-invalid-duration`（BepInEx 第 106 行／Unity 第 178 行）。除这 6 条外无其它 `[Error`；原始日志中 `NullReferenceException`、`Ups! There was an unhandled exception`、StepDust 与 GhostTrail 栈均为 0，亦未见 `MethodAccessException`、`Scene.get_handle`、donor invalid handle、`MissingMethodException`、`FileNotFoundException`、`TypeInitializationException`、`InvalidOperationException`、`ArgumentException` 或其它未归类异常。其它模组的既有非 Error 提示或警告仍在（例如 Editor Mode 的导入诊断与 Debug Mod 提示），不归为本项抓边诊断；未删改任何原始日志。紧邻上一轮 R01 披露的 StepDust／GhostTrail 原生 NRE 本轮未出现，不据此推断其根因已解决。
+
+据此 **R02 四个畸形数值实例均整体拒绝，原平台碰撞、站立和移动仍正常，四个平台均无任何抓边 hitbox，玩家报告无其它可见异常；四条目标抓边 Error 各一条、无抓边 Warning 或部分安装证据，该证据记为玩家报告通过**。经玩家确认累计 **15/22 项通过**；尚余 R03–R08 共 6 项拒绝与 E01 1 项探索性观察，共 7 项。“判断测试是否通过，并继续任务”只授权归档本轮证据及准备后续项目，不构成 R03 或任何后续项目的启动批准。**#228 与 #220 保持 OPEN。**
+
 ## 运行前提
 
 - 夹具只属于测试项目：[夹具根目录](../../test/ledge-grab-fixtures/)。每个场景夹具是一个完整的候选 LevelEdit 文档，内部含合法的 `additions`、`modifications`、`deletions` 结构；需要观察的目标在 `additions`。自动测试已证明发布、`publish` 与 zip 包装不包含这些夹具，且仓库没有为测试启用永久部署 opt-in。人工执行时只把双方确认过的测试夹具交给获批的测试 profile，不把夹具或测试输出复制进发布包，不修改任何真实 profile。
@@ -179,7 +198,7 @@ helper `run` 以 Debug 重建、部署并启动 Real-profile session `c7704117dc
 
 ## 运行项目
 
-以下 22 项的初始状态均为**未执行**。目前 P01、P02、P03、修正后的 P04、修正后的 P05、修正后的 P06、修正后的 P07、修正后的 P08、修正后的 P09、修正后的 P10、修正后的 P11、P12、P13 与 R01 已取得玩家的实机通过报告，共 **14/22 项通过**；P04、P05 的各自首轮失败保留为历史，P06–P11 未启动的旧提案及离线修正记录只作历史，均不计入通过。其余 **8 项仍为未执行/待确认**：R02–R08 共 7 项拒绝，以及 E01 探索性观察 1 项（探索项不设保证性通过门槛，不能计入保证性实机通过）。这些项目的目标、起始、动作和预期须先由用户确认场景与可达性、实际操作与阈值；未取得新的当次启动批准前不启动游戏。P01、P04–P13、R01 的当次玩家通过与日志快照、P11 单帧静态几何核对、P02 的玩家手动重启观察及无 helper 快照边界见开头记录；“继续”只授权完成本轮证据归档及后续准备，不构成后续项目的启动批准。
+以下 22 项的初始状态均为**未执行**。目前 P01、P02、P03、修正后的 P04、修正后的 P05、修正后的 P06、修正后的 P07、修正后的 P08、修正后的 P09、修正后的 P10、修正后的 P11、P12、P13、R01 与 R02 已取得玩家的实机通过报告，共 **15/22 项通过**；P04、P05 的各自首轮失败保留为历史，P06–P11 未启动的旧提案及离线修正记录只作历史，均不计入通过。其余 **7 项仍为未执行/待确认**：R03–R08 共 6 项拒绝，以及 E01 探索性观察 1 项（探索项不设保证性通过门槛，不能计入保证性实机通过）。这些项目的目标、起始、动作和预期须先由用户确认场景与可达性、实际操作与阈值；未取得新的当次启动批准前不启动游戏。P01、P04–P13、R01、R02 的当次玩家通过与日志快照、P11 单帧静态几何核对、P02 的玩家手动重启观察及无 helper 快照边界见开头记录；“继续”只授权完成本轮证据归档及后续准备，不构成后续项目的启动批准。
 
 ### 1. P01 未配置的支持平台对照（`positive-unconfigured-control`）
 
@@ -328,9 +347,11 @@ helper `run` 以 Debug 重建、部署并启动 Real-profile session `c7704117dc
 - 夹具：[reject-malformed-numbers](../../test/ledge-grab-fixtures/reject-malformed-numbers/D08Z01S01.json)。
 - 目标（均由 `platform-solid-brotherhood-1` 承载）：`lg-number-text` `(-100,13,0)`，选择 `left`、`ledge_grab_left_size_x = not-a-number`；`lg-number-zero-size` `(-92,13,0)`，选择 `right`、`ledge_grab_right_size_y = 0`；`lg-number-offset-nan` `(-84,13,0)`，选择 `left`、`ledge_grab_left_offset_y = NaN`；`lg-number-anchor-infinity` `(-76,13,0)`，选择 `right`、`ledge_grab_right_anchor_x = Infinity`。
 - 起始：候选场景 `D08Z01S01` 的 S0；四个候选位置的顶面、可达性及安全逐目标观察路线待确认。
-- 动作（待确认）：每个 id 先 S；各做 A-left 与 A-right。对写了有效 `left`/`right` 的三个实例仍要观察另一侧，尤其确认没有“只忽略坏数字、仍装其余有效侧”。
+- 动作（待确认）：每个 id 先 S；各做 A-left 与 A-right。四个实例都写了看似有效的 `left`/`right`，仍要观察另一侧，尤其确认没有“只忽略坏数字、仍装其余有效侧”。
 - 预期可见结果（待实机核实）：四个实例全部整体拒绝，原实心平台保持原版可站立/可用，左右两侧均没有抓边/悬挂。离线为四条 `Rejected`、无计划；各 id 预期一条抓边 Error：`InvalidGeometryValue` 分别指出 `has invalid value 'not-a-number'; it must be a finite number greater than zero`、`has invalid value '0'; it must be a finite number greater than zero`、`has invalid value 'NaN'; it must be a finite number`（offset NaN 非有限）；以及 `InvalidAnchorValue` 指出 `has invalid value 'Infinity'; it must be a finite number`。不把拒绝或 Error 本身当失败，验收的是拒绝后无抓边残留且原平台不受损。
 - 回传证据：四个 id 各自 S/左右 A 的录屏/截图与原平台可用情况；各 id 日志原文与计数（离线预期各一条 Error、无抓边安装）；报告是否有异常堆栈、场景中止或只装一侧。
+
+- **运行状态（2027-01-01）：玩家报告通过，见开头 R02 实机记录。** 玩家亲报 `x = -100..-75` 内四个平台的原碰撞、站立和移动均正常，均无任何抓边 hitbox，无其它可见异常；每份原始日志各恰有四条对应整实例拒绝 Error，无目标 Warning，也无原生 NRE。玩法由玩家直接确认，本轮无新截图或连续录屏。
 
 ### 16. R03 无效枚举选择器拒绝（`reject-invalid-enums`）
 
