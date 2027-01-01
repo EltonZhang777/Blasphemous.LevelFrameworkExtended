@@ -193,6 +193,24 @@ helper `run` 以 Debug 重建、部署并启动 Real-profile session `fd318f2ad3
 
 据此 **R03 的 `off` 与 `none` 在两次实际加载中均被作为不支持的选择器整实例拒绝，而非静默禁用；每次加载各 id 一条目标 `UnsupportedSelector` Error，无抓边 Warning 或部分安装证据；两个平台的物理碰撞、站立和行走正常且均无任何抓边 hitbox，该证据记为玩家报告通过；37 次原生 StepDust／GhostTrail NRE 作为未解决归因的运行环境噪音单独披露**。经玩家确认累计 **16/22 项通过**；尚余 R04–R08 共 5 项拒绝与 E01 1 项探索性观察，共 6 项。“结合log判断是否通过。继续任务”只授权归档本轮证据及准备后续项目，不构成 R04 或任何后续项目的启动批准。**#228 与 #220 保持 OPEN。**
 
+**R04 重复键整实例拒绝且不损坏原平台的 Real-profile 实机记录（2027-01-01，玩家报告通过）。** 启动前按当次列出的三个重复键实例、预期原平台碰撞及抓边行为、三条目标 Error 的判定条件取得玩家文字批准“批准启动 R04”，批准仅用于 R04。此前离线复核无需修改生产代码、夹具或矩阵：`reject-duplicate-keys` 夹具为 1019 字节、SHA-256 `386A36A0C34E14B36E1BB9A99BE1E5E2CBF294384DB9241D984658F5B15AFF6A`，三个 `platform-solid-brotherhood-1` 实例分别覆盖重复选择器、重复几何键及大小写重复锚点键。矩阵期望三者均整体 `Rejected`、无安装计划、各一条抓边 Error 且无 Warning，最后出现的看似有效值不得覆盖前值后继续安装。当前同代码 Release 全量 `1560/1560` 与 `LedgeGrabFixture` 过滤 `51/51` 通过。启动前按名统计无运行中的游戏进程；工作树干净，HEAD 为 `a98ca8d6117db9168b5ec48101d416dc5290a9d1`。profile 当时仍为 R03 通过夹具，537 字节、SHA-256 `F15072BA34F307ED62B33C41F48D8E763637400BEC01F9390DAF1169FF39CADE`，独立备份 `.tmp\real-profile-228\D08Z01S01.r03-passed-f150.json` 校验一致。随后把仓库 R04 夹具部署到 profile 的 `Modding\levels\Level Framework Extended\D08Z01S01.json`；部署时、helper 重建部署后及玩家退出后复核均为 1019 字节、SHA-256 `386A36A0C34E14B36E1BB9A99BE1E5E2CBF294384DB9241D984658F5B15AFF6A`，与仓库夹具一致。
+
+helper `run` 以 Debug 重建、部署并启动 Real-profile session `08bd53385b0248fcb72cdb74ac8fa0f1`，PID `13508`；系统进程对象记录启动于 `2027-01-01T11:26:09.6255628+08:00`，helper 清单记录进程启动于 `2027-01-01T11:26:10.137091+08:00`（原始 UTC `2027-01-01T03:26:10.137091+00:00`）。helper 记录 deployment `deployed`、launch `launched`、启动证据 `mod_loaded=True` / `ready=True` / 未超时，记录时间为 `2027-01-01T11:26:22.414909+08:00`（仅启动证据）。实际部署的本次新构建插件 `Modding\plugins\LevelFrameworkExtended.dll` 为 216064 字节、SHA-256 `1527502A6E05F9EBA89ADE15698AC79D3E2048D1D10B8265AE2ED0FCD95CA27A`，与本次 `publish` 产物、部署清单及玩家退出后的实际文件一致；数据依赖 `Modding\data\Blasphemous.NewbieEltonLibs.dll` 为 65536 字节、SHA-256 `79F362EA4DD2402C99F06401CF80C800985E90E5EBA46F22BB709F27AE7C2761`，同样一致。玩家报告时只读确认按名统计 Blasphemous 进程为 0；helper `snapshot` 返回状态 `complete`、进程状态 `exited`、`process_running=false`，捕获于 `2027-01-01T11:28:22.868516+08:00`，`stop_decision=not_requested`，未请求或执行停止游戏。完整快照 BepInEx `180114` 字节（1137 行），SHA-256 `5C09C3F480006B3CA321B2419D6A7535CF956184044C28AAE114A6523D807225`；Unity `239414` 字节（3089 行），SHA-256 `8A0D92E2B3AFC9F4DB6092C5A83CDCF35EDEE8F841A424D3E6613FF17D3CD3C3`。
+
+日志核对版本与范围：BepInEx 第 29 行加载 `Level Framework Extended 0.2.0`，第 1066 行加载并激活 `D08Z01S01`、第 1069 行 `Applying level modifications for D08Z01S01`、第 1070–1072 行三条目标拒绝、第 1087 行 `Loaded level D08Z01S01`，第 1136 行 `Saving global data`、第 1137 行 `All mods disposed!`；Unity 第 44 行加载插件，第 2927 行加载并激活、第 2942 行应用修改、第 2943–2945 行三条目标拒绝、第 2997 行完成加载，第 3079 行 `Saving global data`、第 3089 行 `All mods disposed!`。两份日志均只记录一次 D08Z01S01 加载与一次应用修改，每个 id 的目标 Error 在每份原始日志中各出现一次；均有保存全局数据及正常退出清理记录。快照不含逐对象安装清单或抓取计数；所有测试平台的物理碰撞、站立和行走及无任何抓边 hitbox 由玩家直接报告，日志用于核对部署、范围、三条预期拒绝及所录异常。
+
+**R04 目标诊断与三个重复键均归于可预期的整实例拒绝。** BepInEx 第 1070–1072 行与 Unity 第 2943–2945 行逐行对应，每条在每份原始日志中各出现一次，原文如下：
+
+- BepInEx 1070／Unity 2943：`[Error  :Level Framework Extended] lg-duplicate-selector: properties[1]: the ledge-grab selector 'ledge_grab' was declared more than once; expected exactly one selector, so no ledge grab was installed.`
+- BepInEx 1071／Unity 2944：`[Error  :Level Framework Extended] lg-duplicate-geometry: properties[2]: the ledge-grab geometry key 'ledge_grab_left_size_x' was declared more than once, so no ledge grab was installed.`
+- BepInEx 1072／Unity 2945：`[Error  :Level Framework Extended] lg-duplicate-anchor-case: properties[2]: the ledge-grab anchor key 'LEDGE_GRAB_RIGHT_ANCHOR_Y' was declared more than once, so no ledge grab was installed.`
+
+三条均位于 `Applying level modifications` 之后、加载完成之前；重复选择器指认后一行索引 1，重复几何键指认后值索引 2，大小写重复锚点键指认后一行索引 2 并保留声明的大写拼写 `LEDGE_GRAB_RIGHT_ANCHOR_Y`。两份原始日志中 `[Warning:Level Framework Extended]` 均为零匹配，无最后值覆盖后仍安装（例如仍采用 `right`、尺寸 3 或锚点 -3）的信息，也无通用重复键 Warning。它们与离线 `DuplicateSelector`／`DuplicateGeometryKey`／`DuplicateAnchorKey` 的预期及“未安装”声明一致，是预期拒绝证据，不是玩法证明。
+
+**R04 日志边界及异常噪音。** 两份原始日志各恰有 5 条带 `[Error` 的记录：三条上述目标拒绝，加上既有的两类无关启动项，即损坏的 `Editor Mode\D03Z01S02.json`（BepInEx 第 75 行／Unity 第 147 行，`Newtonsoft.Json.JsonReaderException`）及 Custom Backgrounds 的 `probe-animated-invalid-duration`（BepInEx 第 106 行／Unity 第 178 行）。除这 5 条外无其它 `[Error`；原始日志中 `NullReferenceException`、`Ups! There was an unhandled exception`、StepDust 与 GhostTrail 栈均为 0，异常类型扫描也只见启动项的一次 `JsonReaderException`，未见 `MethodAccessException`、`Scene.get_handle`、donor invalid handle、`MissingMethodException`、`FileNotFoundException`、`TypeInitializationException`、`InvalidOperationException`、`ArgumentException` 或其它未归类异常。其它模组既有非 Error 提示或警告仍在，不归为本项抓边诊断，未删改任何原始日志。紧邻 R03 披露的 37 次原生 StepDust／GhostTrail NRE 本轮未出现，R02 亦为 0 次；R01 曾出现 52 次，历史频数不是受控 A/B，不据此推断根因已解决。玩家报告只陈述所有测试平台的物理碰撞、站立和行走均正常且无任何抓边 hitbox，未进一步说明其它可见异常；本轮无新截图或连续录屏。
+
+据此 **R04 三个重复键实例均整体拒绝，最后的看似有效值未被采用，原平台物理碰撞、站立和行走正常且所有测试平台均无任何抓边 hitbox；三条目标抓边 Error 各一条、无抓边 Warning 或部分安装证据；本轮无原生 NRE，仅保留既有无关启动项，该证据记为玩家报告通过**。经玩家确认累计 **17/22 项通过**；尚余 R05–R08 共 4 项拒绝与 E01 1 项探索性观察，共 5 项。“结合log判断是否通过。继续任务”只授权归档本轮证据及准备后续项目，不构成 R05 或任何后续项目的启动批准。**#228 与 #220 保持 OPEN。**
+
 ## 运行前提
 
 - 夹具只属于测试项目：[夹具根目录](../../test/ledge-grab-fixtures/)。每个场景夹具是一个完整的候选 LevelEdit 文档，内部含合法的 `additions`、`modifications`、`deletions` 结构；需要观察的目标在 `additions`。自动测试已证明发布、`publish` 与 zip 包装不包含这些夹具，且仓库没有为测试启用永久部署 opt-in。人工执行时只把双方确认过的测试夹具交给获批的测试 profile，不把夹具或测试输出复制进发布包，不修改任何真实 profile。
@@ -217,7 +235,7 @@ helper `run` 以 Debug 重建、部署并启动 Real-profile session `fd318f2ad3
 
 ## 运行项目
 
-以下 22 项的初始状态均为**未执行**。目前 P01、P02、P03、修正后的 P04、修正后的 P05、修正后的 P06、修正后的 P07、修正后的 P08、修正后的 P09、修正后的 P10、修正后的 P11、P12、P13、R01、R02 与 R03 已取得玩家的实机通过报告，共 **16/22 项通过**；P04、P05 的各自首轮失败保留为历史，P06–P11 未启动的旧提案及离线修正记录只作历史，均不计入通过。其余 **6 项仍为未执行/待确认**：R04–R08 共 5 项拒绝，以及 E01 探索性观察 1 项（探索项不设保证性通过门槛，不能计入保证性实机通过）。这些项目的目标、起始、动作和预期须先由用户确认场景与可达性、实际操作与阈值；未取得新的当次启动批准前不启动游戏。P01、P04–P13、R01、R02、R03 的当次玩家通过与日志快照、P11 单帧静态几何核对、P02 的玩家手动重启观察及无 helper 快照边界见开头记录；“继续”只授权完成本轮证据归档及后续准备，不构成后续项目的启动批准。
+以下 22 项的初始状态均为**未执行**。目前 P01、P02、P03、修正后的 P04、修正后的 P05、修正后的 P06、修正后的 P07、修正后的 P08、修正后的 P09、修正后的 P10、修正后的 P11、P12、P13、R01、R02、R03 与 R04 已取得玩家的实机通过报告，共 **17/22 项通过**；P04、P05 的各自首轮失败保留为历史，P06–P11 未启动的旧提案及离线修正记录只作历史，均不计入通过。其余 **5 项仍为未执行/待确认**：R05–R08 共 4 项拒绝，以及 E01 探索性观察 1 项（探索项不设保证性通过门槛，不能计入保证性实机通过）。这些项目的目标、起始、动作和预期须先由用户确认场景与可达性、实际操作与阈值；未取得新的当次启动批准前不启动游戏。P01、P04–P13、R01、R02、R03、R04 的当次玩家通过与日志快照、P11 单帧静态几何核对、P02 的玩家手动重启观察及无 helper 快照边界见开头记录；“继续”只授权完成本轮证据归档及后续准备，不构成后续项目的启动批准。
 
 ### 1. P01 未配置的支持平台对照（`positive-unconfigured-control`）
 
@@ -391,6 +409,8 @@ helper `run` 以 Debug 重建、部署并启动 Real-profile session `fd318f2ad3
 - 动作（待确认）：每个 id 先 S，再分别 A-left、A-right；对重复选择器的最后 `right`、几何最后值 3、大小写锚点最后值 -3 所指向的侧也照常尝试，确认错误不会退化为“后者覆盖仍安装”。
 - 预期可见结果（待实机核实）：三个实例均整体拒绝，原平台可站立/使用，左右无抓边残留；最后一个看似有效的值不能留下安装计划。离线均 `Rejected`、无计划，各 id 预期一条抓边 Error：`DuplicateSelector`（`selector 'ledge_grab' was declared more than once`，带后一行 `ledge_grab = right`）；`DuplicateGeometryKey`（`geometry key 'ledge_grab_left_size_x' was declared more than once`，后值 3）；`DuplicateAnchorKey`（`anchor key 'LEDGE_GRAB_RIGHT_ANCHOR_Y' was declared more than once`，保留声明拼写并识别大小写不敏感重复）。
 - 回传证据：三 id 各自 S 与左右 A 视频/截图；日志原文、幂等一条 Error 计数；原平台无外观/站立回归；将任何最后值被误安装的侧列为失败证据。
+
+- **运行状态（2027-01-01）：玩家报告通过，见开头 R04 实机记录。** 玩家亲报所有测试平台的物理碰撞、站立和行走均正常，均无任何抓边 hitbox；日志一次实际加载中各出现三条对应整实例拒绝 Error，无目标 Warning，无原生 NRE。玩法由玩家直接确认，本轮无新截图或连续录屏。
 
 ### 18. R05 保留 ledge_grab 命名空间缺 `=` 行拒绝（`reject-reserved-missing-separator`）
 
