@@ -34,11 +34,11 @@ rewrite their historical review evidence or turn any automated result into playe
   The separately approved controlled multi-Chime/shared-provider and non-interference
   diagnostics each passed **only within their disclosed facilities-unavailable scopes**;
   their player reports, snapshot evidence, and remaining boundaries are recorded in the
-  2027-01-01 sections at the end. Runtime acceptance for #217 overall remains open and
-  #217/#213 have not been closed: the controlled diagnostics are not unmodified final
-  Release runs, and the remaining unsupported-scene evidence or an explicit acceptance
-  decision has not been recorded. Every pass is player-performed evidence where claimed,
-  not an inference from startup or log success.
+  2027-01-01 sections at the end. After being shown that those diagnostics were not
+  unmodified final Release runs, the user explicitly accepted the existing controlled
+  diagnostics as the remaining #217 acceptance evidence. That user-owned scope decision is
+  recorded below; it does not relabel any controlled run as a final Release run. Every pass
+  is player-performed evidence where claimed, not an inference from startup or log success.
 - **Controlled-fault diagnostic amendment:** the user approved a test-only perturbation plan
   but initially limited approval to **one launch**. That animation-capability diagnostic
   (`fb24cb4d037347cfb28615c313f7bbed`) passed within its explicitly diagnostic scope, as
@@ -1084,3 +1084,19 @@ unchanged. The diagnostic plugin (202240 bytes, SHA-256 `A1C55BC9...`) and its d
 remain deployed in the disposable profile because no cleanup or redeployment was authorized
 or performed. No product source changed for this run; only this implementation record is
 updated.
+
+### User acceptance decision
+
+After the evidence above and the prior controlled diagnostic results were summarized, the
+user was explicitly asked how to complete #217 given that the controlled animation,
+facilities-unavailable, multi-Chime/shared-provider, and non-interference runs used
+test-instrumented packages rather than the unmodified final Release. The user selected:
+**“接受现有受控诊断作为验收”** — accept the existing controlled diagnostics as acceptance.
+
+This is the user's explicit acceptance/waiver of the remaining unmodified-final-Release,
+uninjected unsupported-scene evidence for #217. It accepts the controlled results for their
+disclosed scopes and closes the runtime acceptance evidence gap under that decision. It
+does not convert the diagnostic package into the frozen Release artifact, prove unexercised
+provider/animation states, or waive any separate merge approval. With the supported final
+Release runs, the bounded controlled diagnostics, their recorded limits, and this explicit
+user acceptance, the runtime evidence requested by #217 is complete for closeout.
