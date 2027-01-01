@@ -64,4 +64,26 @@ public class RegistryTests
             "Registered type ids must not collide with the ids Level Framework registers itself. " +
             $"Colliding ids: {string.Join(", ", collisions)}");
     }
+
+    /// <summary>
+    /// The two ringer-named enemies are published under the ids that describe the prefabs their
+    /// donors serialize. The misleading intermediate id is retired and must stay unregistered.
+    /// </summary>
+    [Fact]
+    public void Ev13AndEv14EnemyRegistrationsUseTheirTruthfulTypeIds()
+    {
+        IList<LevelObject> creators = LevelFrameworkExtended.Creators;
+        HashSet<string> ids = new(creators.Select(creator => creator.id), StringComparer.Ordinal);
+        _output.WriteLine($"registry-test: {creators.Count} registered creators.");
+
+        Assert.True(
+            ids.Contains("enemy-brassRinger"),
+            "The authentic EV13 ChimeRinger prefab must stay registered as enemy-brassRinger.");
+        Assert.True(
+            ids.Contains("enemy-cauldronNun"),
+            "The EV14 CauldronNun prefab must be registered as enemy-cauldronNun.");
+        Assert.False(
+            ids.Contains("enemy-chimeRinger"),
+            "enemy-chimeRinger is retired and must not be registered, aliased, or kept as a duplicate.");
+    }
 }

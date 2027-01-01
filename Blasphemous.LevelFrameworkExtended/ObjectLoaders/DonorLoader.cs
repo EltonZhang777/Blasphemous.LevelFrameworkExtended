@@ -132,27 +132,33 @@ internal sealed class DonorLoader : ILoader, ISceneLoadingLoader
         }
     }
 
-    /// <summary>Snapshots the handles of all scenes currently loaded.</summary>
+    /// <summary>Snapshots the runtime-accessible identity of all scenes currently loaded.</summary>
+    /// <remarks>
+    /// <c>Scene.handle</c> is internal to Unity's assembly and throws <c>MethodAccessException</c>
+    /// when this mod reads it at runtime, aborting the framework's sequential template-loading
+    /// coroutine. <see cref="Scene.GetHashCode"/> is public and returns that same numeric scene
+    /// identity in the game's Unity runtime, without crossing the assembly access boundary.
+    /// </remarks>
     private static int[] GetLoadedSceneHandles()
     {
         int count = SceneManager.sceneCount;
         int[] handles = new int[count];
         for (int index = 0; index < count; index++)
         {
-            handles[index] = SceneManager.GetSceneAt(index).handle;
+            handles[index] = SceneManager.GetSceneAt(index).GetHashCode();
         }
 
         return handles;
     }
 
-    /// <summary>Resolves a selected handle to its loaded scene without consulting any name.</summary>
+    /// <summary>Resolves a selected scene identity to its loaded scene without consulting any name.</summary>
     private static bool TryFindLoadedScene(int handle, out Scene scene)
     {
         int count = SceneManager.sceneCount;
         for (int index = 0; index < count; index++)
         {
             Scene candidate = SceneManager.GetSceneAt(index);
-            if (candidate.handle == handle)
+            if (candidate.GetHashCode() == handle)
             {
                 scene = candidate;
                 return candidate.IsValid();

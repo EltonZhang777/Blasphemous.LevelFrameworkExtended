@@ -17,6 +17,7 @@ internal readonly struct DonorSceneSelection
     internal bool IsSelected { get; }
 
     /// <summary>The selected scene handle; zero when the selection failed.</summary>
+    /// <remarks>A valid runtime scene handle is non-zero and may be negative.</remarks>
     internal int Handle { get; }
 
     /// <summary>The diagnostic for a failed selection; empty on success.</summary>
@@ -87,7 +88,7 @@ internal static class DonorSceneSelectionPolicy
         }
 
         int selected = additions[0];
-        if (selected <= 0)
+        if (selected == 0)
         {
             return DonorSceneSelection.Failed(
                 "the only new scene has invalid handle " + selected + ".");

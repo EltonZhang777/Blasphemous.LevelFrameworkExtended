@@ -97,9 +97,9 @@ public class TypeIdConventionTests
     private static readonly ClimbableWallArtExpectation SyntheticUprightWall = new(
         "climbableWall-test-upright", "D02Z01S06_DECO", "MIDDLEGROUND/AfterPlayer/WallClimb/cave_spritesheet_51", 0.6875f, 2.0625f);
 
-    // Ids removed from the creator sources, with the reason each one is gone. Two different cleanups
-    // put them here, and the message names which one, because "ticket #165 deleted it" would be
-    // wrong for the last entry.
+    // Ids removed from or retired in the creator sources, with the reason each one is gone. Three
+    // different cleanups put them here, and the message names which one, because "ticket #165
+    // deleted it" would be wrong for the later entries.
     //
     // Ticket #165 proved these could not work as a distinct creator, so none may come back:
     //   collectible -- Level Framework already provides the ground collectible as item-ground;
@@ -111,8 +111,13 @@ public class TypeIdConventionTests
     // that the registration was broken: the platform is an art duplicate of an id that already
     // exists, so the product owner dropped it. It may not be resurrected either.
     //
-    // This list records those two cleanups. It is not a census of the registry: ids added or removed
-    // by other specs are out of scope.
+    // Ticket #219 renamed the mislabelled EV14 registration from enemy-chimeRinger to the truthful
+    // enemy-cauldronNun. The object stays in the registry under its corrected id; the retired public
+    // type id must not return as a registration or a fixture reference, and no runtime alias may
+    // revive it.
+    //
+    // This list records those three cleanups. It is not a census of the registry: ids added or
+    // removed by other specs are out of scope.
     private static readonly Dictionary<string, string> DeletedTypeIds = new(StringComparer.Ordinal)
     {
         ["collectible"] =
@@ -129,7 +134,10 @@ public class TypeIdConventionTests
         ["platform-droppable-wasteland-rock"] =
             "removed by the lostdreams live review because it loads the same " +
             "churches-field-spritesheet-improved_0 sub-sprite as platform-solid-wasteland-floor, " +
-            "so the product owner dropped it as an art duplicate"
+            "so the product owner dropped it as an art duplicate",
+        ["enemy-chimeRinger"] =
+            "retired by ticket #219 because it was a misnomer for the EV14 Cauldron Nun " +
+            "(now enemy-cauldronNun), with no runtime alias"
     };
 
     private readonly ITestOutputHelper _output;

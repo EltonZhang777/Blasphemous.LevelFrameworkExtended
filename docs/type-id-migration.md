@@ -724,6 +724,19 @@ is also the prefix of the three messages that creator writes to the log, so a co
 the rename shows the old id; the messages themselves now say the new one. The first table above keeps the
 row that produced the old name, because that row records what the first pass did.
 
+`enemy-chimeRinger` is `enemy-cauldronNun` after this release. It is the EV14 Cauldron Nun registration,
+whose donor `D02Z03S02_LOGIC` / `CHARACTERS/ENEMIES/SPAWN` serializes `CauldronNun.prefab` (`EntityName:
+NOVICE_OF_THE_CHARRED_VISAGE`), not the Chime Ringer. The first pass gave it the id
+`enemy-chimeRinger`, taken from the `"Chime Ringer"` display label its donor row already carried; that
+name was a misnomer for this EV14 object. The first table above keeps its historical row
+`enemy-EV14` -> `enemy-chimeRinger`, because that row records what the first pass did. Ticket #219
+corrects the public type id to `enemy-cauldronNun` and the display label to `"Cauldron Nun"`, leaving
+the donor, lift and behavior unchanged. `enemy-EV13` -> `enemy-brassRinger` is unchanged, and
+`enemy-brassRinger` remains the sole registered id for the authentic ChimeRinger prefab, EV13
+`BRASS_RINGER`. There is no runtime alias or compatibility shim for `enemy-chimeRinger`: an edit that
+still names it places nothing and must be rewritten to `enemy-cauldronNun`. The durable evidence is in
+[the #219 implementation record](implementation-records/issue-219-cauldron-nun-identity.md).
+
 ## Related
 
 - The convention itself, the family and region vocabulary, and the current registry:
