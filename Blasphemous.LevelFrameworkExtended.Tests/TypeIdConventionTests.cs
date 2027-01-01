@@ -877,8 +877,9 @@ public class TypeIdConventionTests
 
     private static void CheckFixtures(string root, List<RegisteredId> registered, List<string> violations)
     {
-        // Read the fixtures from the checkout, not from the test output directory: only one fixture
-        // is copied to bin, so reading there would silently audit almost nothing.
+        // Read the fixtures from the checkout, not from the test output directory: that output holds
+        // copies of the properties and ledge-grab fixtures for consuming tests, but the audit must
+        // cover every fixture in the checkout's test tree.
         string testRoot = Path.Combine(root, "test");
         List<FixtureType> fixtureTypes = [];
         string[] fixtureFiles = Directory.GetFiles(testRoot, "*.json", SearchOption.AllDirectories);
