@@ -23,22 +23,28 @@ Rules the loader enforces:
   chosen for what it is, not for where it currently sits among its siblings.
 - Names are matched exactly, against direct children of the previous segment; only the first
   segment is matched against the scene's root objects. Duplicate names resolve to the first match.
-- The scene is loaded additively. `DonorLoader` snapshots every loaded scene identity before the
-  load and, when it completes, accepts exactly one valid identity that was not present before. It
-  reads Unity's public `Scene.GetHashCode()`, which returns the numeric scene handle in this
-  runtime; the internal `Scene.handle` property is inaccessible to the mod assembly at runtime and
-  throws `MethodAccessException` if read directly. Loaded runtime scenes can have a signed negative
-  handle (observed for additive donors); zero is the invalid identity. The scan never consults a
-  scene name.
+- The scene is loaded additively. `DonorLoader` snapshots every loaded scene's identity token
+  before the load and, when it completes, accepts exactly one valid token that was not present
+  before.
   It resolves and uses only that newly loaded scene; it never looks a donor up by name. An older
   same-name scene, including the level being played, is therefore excluded even though Unity can
-  hold several additive instances of one scene. No new handle, an invalid handle, or more than one
-  new handle logs one diagnostic and leaves every already loaded scene untouched. The selected
+  hold several additive instances of one scene. No new token, an invalid token, or more than one
+  new token logs one diagnostic and leaves every already loaded scene untouched. The selected
   scene's roots are disabled while it is read, the donor is instantiated while inactive, and that
   scene is unloaded. `DonorLoader` implements
   `ISceneLoadingLoader`, so `SceneLoaderScope` raises `LevelObject.IsLoadingSceneObject` for the
   whole window, and `DonorLevelInitPatch` skips `LevelInitializer.Awake` while
   `DonorLoader.IsLoadingDonorScene` is set.
+- The identity token comes from `Scene.GetHashCode()`, a public override that returns the scene's
+  stored signed handle. Real scenes can have negative handles, so every nonzero value is valid
+  identity and only zero is invalid. Do not read `Scene.handle` directly: the getter is internal in
+  the runtime `UnityEngine.CoreModule`, and although the publicized GameLibs compile-time reference
+  allows the call to compile, Mono rejects it from the mod with `MethodAccessException`. That
+  exception was observed live when a donor-backed creator loaded, and `DonorLoaderRuntimeApiTests`
+  inspects the compiled loader IL so a direct `get_handle` call cannot return unnoticed. After that
+  switch, a Real-profile run logged a newly loaded donor scene with handle `-17018`; the former
+  positive-only policy rejected it. `DonorSceneSelectionPolicyTests` pins negative signed handles,
+  including `-17018`, as valid and zero as invalid. The corrected path still awaits live confirmation.
 - The clone is given the donor's world position in that additive scene. An unparented
   `Object.Instantiate` copies the donor's local transform, which would put a donor that sits
   under a moved root at its local coordinates. `CompositeLoader(preserveOffset: true)` subtracts

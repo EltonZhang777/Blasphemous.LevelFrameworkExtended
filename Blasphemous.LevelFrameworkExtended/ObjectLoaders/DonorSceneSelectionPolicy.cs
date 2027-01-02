@@ -88,6 +88,8 @@ internal static class DonorSceneSelectionPolicy
         }
 
         int selected = additions[0];
+        // Scene.GetHashCode exposes the signed native scene handle. Real scenes can have a
+        // negative handle; only zero denotes an invalid handle.
         if (selected == 0)
         {
             return DonorSceneSelection.Failed(

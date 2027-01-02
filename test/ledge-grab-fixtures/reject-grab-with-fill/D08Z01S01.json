@@ -1,0 +1,23 @@
+{
+  "additions": [
+    {
+      "type": "platform-solid-brotherhood-1",
+      "id": "lg-grab-with-fill",
+      "position": {
+        "x": -100.0,
+        "y": 13.0,
+        "z": 0
+      },
+      "properties": [
+        "ledge_grab = both",
+        "object_method = fill",
+        "x_boundary = inner",
+        "x_adjust = left",
+        "left = -63",
+        "right = -57"
+      ]
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}

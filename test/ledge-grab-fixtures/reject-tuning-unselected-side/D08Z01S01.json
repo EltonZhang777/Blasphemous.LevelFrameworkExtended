@@ -1,0 +1,33 @@
+{
+  "additions": [
+    {
+      "type": "platform-solid-brotherhood-1",
+      "id": "lg-tuning-other-side-both-kinds",
+      "position": {
+        "x": -100.0,
+        "y": 13.0,
+        "z": 0
+      },
+      "properties": [
+        "ledge_grab = right",
+        "ledge_grab_left_size_x = 2",
+        "ledge_grab_left_anchor_y = 4"
+      ]
+    },
+    {
+      "type": "platform-solid-brotherhood-1",
+      "id": "lg-tuning-other-side-offset",
+      "position": {
+        "x": -90.0,
+        "y": 13.0,
+        "z": 0
+      },
+      "properties": [
+        "ledge_grab = left",
+        "ledge_grab_right_offset_y = 1.5"
+      ]
+    }
+  ],
+  "modifications": [],
+  "deletions": []
+}

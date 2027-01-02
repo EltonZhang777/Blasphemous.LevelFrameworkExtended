@@ -145,7 +145,7 @@ internal sealed class DonorLoader : ILoader, ISceneLoadingLoader
         int[] handles = new int[count];
         for (int index = 0; index < count; index++)
         {
-            handles[index] = SceneManager.GetSceneAt(index).GetHashCode();
+            handles[index] = GetSceneToken(SceneManager.GetSceneAt(index));
         }
 
         return handles;
@@ -158,7 +158,7 @@ internal sealed class DonorLoader : ILoader, ISceneLoadingLoader
         for (int index = 0; index < count; index++)
         {
             Scene candidate = SceneManager.GetSceneAt(index);
-            if (candidate.GetHashCode() == handle)
+            if (GetSceneToken(candidate) == handle)
             {
                 scene = candidate;
                 return candidate.IsValid();
@@ -167,6 +167,19 @@ internal sealed class DonorLoader : ILoader, ISceneLoadingLoader
 
         scene = default(Scene);
         return false;
+    }
+
+    /// <summary>Gets the loaded scene's identity through a public Unity API.</summary>
+    /// <remarks>
+    /// <c>Scene.handle</c> is an internal getter in the runtime <c>UnityEngine.CoreModule</c>.
+    /// The publicized compile-time reference lets that call compile, but Mono rejects it from this
+    /// assembly with <c>MethodAccessException</c>. The public <see cref="object.GetHashCode"/>
+    /// override returns the same stored handle token, so scene identity never touches the
+    /// inaccessible getter.
+    /// </remarks>
+    private static int GetSceneToken(Scene scene)
+    {
+        return scene.GetHashCode();
     }
 
     /// <summary>Walks the parsed path and reports the first segment that does not exist.</summary>

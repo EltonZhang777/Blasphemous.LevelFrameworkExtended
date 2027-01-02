@@ -1,4 +1,5 @@
 using Blasphemous.ModdingAPI;
+using System;
 using System.Collections.Generic;
 
 namespace Blasphemous.LevelFrameworkExtended.ObjectModifiers.Properties;
@@ -22,21 +23,42 @@ public static class PropertiesDiagnosticLog
     /// <param name="diagnostics">Diagnostics from either stage; may be empty.</param>
     public static void Report(string id, List<PropertiesDiagnostic> diagnostics)
     {
+        Report(id, diagnostics, Write);
+    }
+
+    /// <summary>Reports each diagnostic through an explicit severity-to-output writer.</summary>
+    /// <param name="id">Identifier of the object the properties belong to.</param>
+    /// <param name="diagnostics">Diagnostics to report; a null list is ignored.</param>
+    /// <param name="write">Receives the object id, original severity and original message of each entry.</param>
+    internal static void Report(
+        string id,
+        List<PropertiesDiagnostic> diagnostics,
+        Action<string, PropertiesDiagnosticSeverity, string> write)
+    {
         if (diagnostics == null)
         {
             return;
         }
+        if (write == null)
+        {
+            throw new ArgumentNullException(nameof(write));
+        }
 
         foreach (PropertiesDiagnostic diagnostic in diagnostics)
         {
-            if (diagnostic.Severity == PropertiesDiagnosticSeverity.Error)
-            {
-                ModLog.Error(id + ": " + diagnostic.Message);
-            }
-            else
-            {
-                ModLog.Warn(id + ": " + diagnostic.Message);
-            }
+            write(id, diagnostic.Severity, diagnostic.Message);
+        }
+    }
+
+    private static void Write(string id, PropertiesDiagnosticSeverity severity, string message)
+    {
+        if (severity == PropertiesDiagnosticSeverity.Error)
+        {
+            ModLog.Error(id + ": " + message);
+        }
+        else
+        {
+            ModLog.Warn(id + ": " + message);
         }
     }
 }
