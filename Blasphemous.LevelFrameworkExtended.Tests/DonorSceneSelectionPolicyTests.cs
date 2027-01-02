@@ -37,6 +37,20 @@ public class DonorSceneSelectionPolicyTests
     }
 
     [Fact]
+    public void NegativeHandleOfNewlyLoadedRuntimeSceneIsAccepted()
+    {
+        // Real-profile evidence (session b38ad4aa68714482b0fb4d8c377eda4c): Unity's additive
+        // donor scenes have signed negative handles. Zero is the invalid/default identity.
+        DonorSceneSelection selection = DonorSceneSelectionPolicy.Select(
+            new[] { 11, 17 },
+            new[] { 11, 17, -16992 });
+
+        Assert.True(selection.IsSelected);
+        Assert.Equal(-16992, selection.Handle);
+        Assert.Empty(selection.Diagnostic);
+    }
+
+    [Fact]
     public void LoadThatAddsNoSceneIsRejected()
     {
         DonorSceneSelection selection = DonorSceneSelectionPolicy.Select(
